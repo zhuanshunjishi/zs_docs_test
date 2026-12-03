@@ -23,11 +23,11 @@
     <tr>
       <th style="text-align:left;vertical-align:bottom;">对比项目</th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1.jpeg"><img src="../assets/images/products/l1.jpeg" alt="L1 点足四足机器人" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1.png"><img class="product-cutout" src="../assets/images/products/l1-thumb.png" alt="L1 点足四足机器人" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>L1</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-w.jpeg"><img src="../assets/images/products/l1-w.jpeg" alt="L1-W 轮足四足机器人" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-w.png"><img class="product-cutout" src="../assets/images/products/l1-w-thumb.png" alt="L1-W 轮足四足机器人" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>L1-W</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">

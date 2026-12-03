@@ -23,11 +23,11 @@
     <tr>
       <th style="text-align:left;vertical-align:bottom;"> Specification </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1.jpeg"> <img src="../assets/images/products/l1.jpeg" alt="Genisom L1 point-foot Quadruped Robot" style="width:110px;height:90px;object-fit:contain;"> </a>
+        <a href="../assets/images/products/l1.png"> <img class="product-cutout" src="../assets/images/products/l1-thumb.png" alt="Genisom L1 point-foot Quadruped Robot" style="width:110px;height:90px;object-fit:contain;"> </a>
         <br><strong>Genisom L1</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-w.jpeg"> <img src="../assets/images/products/l1-w.jpeg" alt="Genisom L1-W Wheeled-Legged Robot" style="width:110px;height:90px;object-fit:contain;"> </a>
+        <a href="../assets/images/products/l1-w.png"> <img class="product-cutout" src="../assets/images/products/l1-w-thumb.png" alt="Genisom L1-W Wheeled-Legged Robot" style="width:110px;height:90px;object-fit:contain;"> </a>
         <br><strong>Genisom L1-W</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
