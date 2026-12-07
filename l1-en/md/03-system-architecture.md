@@ -1,5 +1,9 @@
 # System Architecture
 
+<script setup>
+import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
+</script>
+
 [Back to Home](../index.md) | [Hardware interface](./04-hardware-interfaces.md) | [SDK service interfaces](./06-sdk-service-interfaces.md) | [SDK Development Guide](./08-sdk-development-guide.md) | [Onboard Camera Stream](./07-onboard-camera-stream.md)
 
 ## System Architecture
@@ -16,7 +20,7 @@ The diagram shows the robot’s functional layers. See the SDK reference for pub
 
 ### Genisom L1 Size and Installation Reference
 
-![ L1 Body size and installation hole (mm)](../assets/images/dimensions/zsl-1-dimensions.png)
+<p><a :href="dimensionsImage" target="_blank" rel="noopener" aria-label="Open the original L1 dimensions in a new tab"><img class="dimension-diagram" :src="dimensionsImage" alt="L1 body dimensions and mounting holes (mm)" /></a></p>
 
 <a id="payload-model-downloads"></a>
 

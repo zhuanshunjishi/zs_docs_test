@@ -1,5 +1,9 @@
 # 硬件、软件与结构架构
 
+<script setup>
+import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
+</script>
+
 [返回首页](../index.md) | [硬件接口](./04-hardware-interfaces.md) | [SDK 软件服务接口](./06-sdk-service-interfaces.md) | [SDK 开发与运行指南](./08-sdk-development-guide.md) | [本体相机视频流](./07-onboard-camera-stream.md)
 
 ## 系统架构
@@ -16,7 +20,7 @@
 
 ### 钢镚L1 尺寸与安装参考
 
-![钢镚L1 本体尺寸与安装孔位（单位：mm）](../assets/images/dimensions/zsl-1-dimensions.png)
+<p><a :href="dimensionsImage" target="_blank" rel="noopener" aria-label="在新标签页查看钢镚L1 尺寸原图"><img class="dimension-diagram" :src="dimensionsImage" alt="钢镚L1 本体尺寸与安装孔位（单位：mm）" /></a></p>
 
 <a id="payload-model-downloads"></a>
 

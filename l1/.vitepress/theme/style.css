@@ -1,3 +1,19 @@
+.vp-doc {
+  --vp-code-lang-color: var(--vp-c-text-2);
+}
+
+.vp-doc .dimension-diagram {
+  filter: invert(1) brightness(8) invert(1);
+}
+
+.vp-doc .port-diagram {
+  filter: invert(1) brightness(2) invert(1);
+}
+
+.vp-doc .controller-diagram {
+  filter: url('../../assets/images/diagrams/controller-contrast.svg#label-contrast');
+}
+
 .vp-doc .specification-table {
   max-width: 100%;
   overflow-x: auto;
