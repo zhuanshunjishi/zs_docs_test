@@ -50,10 +50,6 @@
     border-radius: 8px;
     background: #f7f7f7;
   }
-
-  tbody tr:nth-child(even) td {
-    background: #fbfbfc;
-  }
 </style>
 
 ## Quick Directory

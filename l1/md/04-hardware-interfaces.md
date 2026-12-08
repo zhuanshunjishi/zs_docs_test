@@ -23,7 +23,7 @@
 | SBUS | 1 | 连接 SBUS 设备 |
 | UART | 1 | 异步串行通信 |
 
-![机身拓展接口及位置](../assets/images/expansion-ports.png)
+<p><img class="port-diagram" src="../assets/images/expansion-ports.png" alt="机身拓展接口及位置" /></p>
 
 ## 电源接口
 

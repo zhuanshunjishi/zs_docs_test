@@ -102,7 +102,7 @@
 
 带屏遥控器同时提供实体摇杆、方向键、功能键和触摸屏应用。它适合现场接管、基础动作测试、状态查看和视频画面操作。开发 SDK 前，建议先用遥控器确认机器人能够正常开机、连接、站立和趴下。
 
-![带屏遥控器按键与开关机键](../assets/images/screen-controller.png)
+<p><img class="controller-diagram" src="../assets/images/screen-controller.png" alt="带屏遥控器按键与开关机键" /></p>
 
 ### 开机并进入控制应用
 

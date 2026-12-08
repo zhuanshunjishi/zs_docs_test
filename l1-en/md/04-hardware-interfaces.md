@@ -23,7 +23,7 @@ The expansion area on top of the robot provides Ethernet, USB, power, and serial
 | SBUS | 1 | Connect SBUS devices |
 | UART | 1 | Asynchronous serial communication |
 
-![Locations of the expansion ports](../assets/images/expansion-ports.png)
+<p><img class="port-diagram" src="../assets/images/expansion-ports.png" alt="Locations of the expansion ports" /></p>
 
 ## Power Interfaces
 

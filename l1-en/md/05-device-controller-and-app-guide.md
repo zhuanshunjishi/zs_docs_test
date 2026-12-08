@@ -102,7 +102,7 @@ While charging, the LED for the current range flashes. All four LEDs stay on whe
 
 The controller has physical joysticks, directional and function buttons, and a touchscreen app. Use it for on-site takeover, basic motion tests, state checks, and video. Before developing with the SDK, verify that the robot can power on, connect, stand up, and lie down using the controller.
 
-![Buttons and power switch on the remote controller](../assets/images/screen-controller.png)
+<p><img class="controller-diagram" src="../assets/images/screen-controller.png" alt="Buttons and power switch on the remote controller" /></p>
 
 ### Power on and Open the Control App
 

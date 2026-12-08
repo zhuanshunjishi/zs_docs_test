@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Preserve neutral shades and reduce the brightness of the pink labels. -->
+    <filter id="label-contrast" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        0     1     0   0 0
+       -1.10  2.10  0   0 0
+       -1.10  1.10  1   0 0
+        0     0     0   1 0" />
+    </filter>
+  </defs>
+</svg>
