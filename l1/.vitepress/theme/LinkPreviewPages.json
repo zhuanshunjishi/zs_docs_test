@@ -1,0 +1,2264 @@
+{
+  "l1": {
+    "index": {
+      "title": "智身钢镚L1 SDK 开发文档",
+      "topics": [
+        "关于本指南",
+        "从这里开始",
+        "文档目录"
+      ],
+      "anchors": {
+        "智身钢镚l1-sdk-开发文档": {
+          "title": "智身钢镚L1 SDK 开发文档",
+          "index": 0
+        },
+        "关于本指南": {
+          "title": "关于本指南",
+          "index": 1
+        },
+        "从这里开始": {
+          "title": "从这里开始",
+          "index": 2
+        },
+        "文档目录": {
+          "title": "文档目录",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/01-product-specifications": {
+      "title": "产品规格对比",
+      "topics": [
+        "L1 系列纵向规格对比",
+        "尺寸、负载与模型资料",
+        "快速选型结论"
+      ],
+      "anchors": {
+        "产品规格对比": {
+          "title": "产品规格对比",
+          "index": 0
+        },
+        "l1-系列纵向规格对比": {
+          "title": "L1 系列纵向规格对比",
+          "index": 1
+        },
+        "尺寸、负载与模型资料": {
+          "title": "尺寸、负载与模型资料",
+          "index": 2
+        },
+        "快速选型结论": {
+          "title": "快速选型结论",
+          "index": 3
+        },
+        "开发者需要关注的机型差异": {
+          "title": "开发者需要关注的机型差异",
+          "index": 4
+        },
+        "sdk-机型识别": {
+          "title": "SDK 机型识别",
+          "index": 5
+        },
+        "功能与安全边界": {
+          "title": "功能与安全边界",
+          "index": 6
+        },
+        "标准包装与选配": {
+          "title": "标准包装与选配",
+          "index": 7
+        },
+        "参数说明": {
+          "title": "参数说明",
+          "index": 8
+        },
+        "developer-differences": {
+          "title": "开发者需要关注的机型差异",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/02-accessories": {
+      "title": "配件列表",
+      "topics": [
+        "快速目录",
+        "电池 L1 系列",
+        "带屏遥控器 L1 系列"
+      ],
+      "anchors": {
+        "配件列表": {
+          "title": "配件列表",
+          "index": 0
+        },
+        "快速目录": {
+          "title": "快速目录",
+          "index": 1
+        },
+        "电池-l1-系列": {
+          "title": "电池 L1 系列",
+          "index": 2
+        },
+        "基本信息": {
+          "title": "基本信息",
+          "index": 3
+        },
+        "使用建议": {
+          "title": "使用建议",
+          "index": 4
+        },
+        "带屏遥控器-l1-系列": {
+          "title": "带屏遥控器 L1 系列",
+          "index": 5
+        },
+        "基本信息-1": {
+          "title": "基本信息",
+          "index": 6
+        },
+        "使用建议-1": {
+          "title": "使用建议",
+          "index": 7
+        },
+        "手持遥控器-l1-系列": {
+          "title": "手持遥控器 L1 系列",
+          "index": 8
+        },
+        "基本信息-2": {
+          "title": "基本信息",
+          "index": 9
+        },
+        "使用建议-2": {
+          "title": "使用建议",
+          "index": 10
+        },
+        "航空箱": {
+          "title": "航空箱",
+          "index": 11
+        },
+        "基本信息-3": {
+          "title": "基本信息",
+          "index": 12
+        },
+        "运输建议": {
+          "title": "运输建议",
+          "index": 13
+        },
+        "智航-pro": {
+          "title": "智航 Pro",
+          "index": 14
+        },
+        "基本信息-4": {
+          "title": "基本信息",
+          "index": 15
+        },
+        "远距图传套装-l1-系列": {
+          "title": "远距图传套装 L1 系列",
+          "index": 16
+        },
+        "基本信息-5": {
+          "title": "基本信息",
+          "index": 17
+        },
+        "使用建议-3": {
+          "title": "使用建议",
+          "index": 18
+        },
+        "充电桩-l1-系列": {
+          "title": "充电桩 L1 系列",
+          "index": 19
+        },
+        "基本信息-6": {
+          "title": "基本信息",
+          "index": 20
+        },
+        "充电电极片": {
+          "title": "充电电极片",
+          "index": 21
+        },
+        "battery": {
+          "title": "电池 L1 系列",
+          "index": 2
+        },
+        "screen-controller": {
+          "title": "带屏遥控器 L1 系列",
+          "index": 5
+        },
+        "handheld-controller": {
+          "title": "手持遥控器 L1 系列",
+          "index": 8
+        },
+        "flight-case": {
+          "title": "航空箱",
+          "index": 11
+        },
+        "navigation-pro": {
+          "title": "智航 Pro",
+          "index": 14
+        },
+        "video-kit": {
+          "title": "远距图传套装 L1 系列",
+          "index": 16
+        },
+        "charging-dock": {
+          "title": "充电桩 L1 系列",
+          "index": 19
+        },
+        "electrode": {
+          "title": "充电电极片",
+          "index": 21
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "md/03-system-architecture": {
+      "title": "硬件、软件与结构架构",
+      "topics": [
+        "系统架构",
+        "结构与安装",
+        "SDK 与控制权"
+      ],
+      "anchors": {
+        "硬件、软件与结构架构": {
+          "title": "硬件、软件与结构架构",
+          "index": 0
+        },
+        "系统架构": {
+          "title": "系统架构",
+          "index": 1
+        },
+        "结构与安装": {
+          "title": "结构与安装",
+          "index": 2
+        },
+        "钢镚l1-尺寸与安装参考": {
+          "title": "钢镚L1 尺寸与安装参考",
+          "index": 3
+        },
+        "负载设计参考与模型下载": {
+          "title": "负载设计参考与模型下载",
+          "index": 4
+        },
+        "钢镚l1": {
+          "title": "钢镚L1",
+          "index": 5
+        },
+        "钢镚l1-w": {
+          "title": "钢镚L1-W",
+          "index": 6
+        },
+        "钢镚l1-edu": {
+          "title": "钢镚L1 EDU",
+          "index": 7
+        },
+        "sdk-与控制权": {
+          "title": "SDK 与控制权",
+          "index": 8
+        },
+        "sdk-能力": {
+          "title": "SDK 能力",
+          "index": 9
+        },
+        "控制权类型": {
+          "title": "控制权类型",
+          "index": 10
+        },
+        "通信与连接": {
+          "title": "通信与连接",
+          "index": 11
+        },
+        "highlevel-通信结构": {
+          "title": "HighLevel 通信结构",
+          "index": 12
+        },
+        "json-over-udp": {
+          "title": "JSON over UDP",
+          "index": 13
+        },
+        "心跳与连接": {
+          "title": "心跳与连接",
+          "index": 14
+        },
+        "工程目录与静态库": {
+          "title": "工程目录与静态库",
+          "index": 15
+        },
+        "dimensions": {
+          "title": "钢镚L1 尺寸与安装参考",
+          "index": 3
+        },
+        "payload-model-downloads": {
+          "title": "负载设计参考与模型下载",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "md/04-hardware-interfaces": {
+      "title": "二次开发硬件接口说明",
+      "topics": [
+        "机身拓展接口",
+        "电源接口",
+        "网络接口"
+      ],
+      "anchors": {
+        "二次开发硬件接口说明": {
+          "title": "二次开发硬件接口说明",
+          "index": 0
+        },
+        "适用范围": {
+          "title": "适用范围",
+          "index": 1
+        },
+        "机身拓展接口": {
+          "title": "机身拓展接口",
+          "index": 2
+        },
+        "电源接口": {
+          "title": "电源接口",
+          "index": 3
+        },
+        "_12-v-输出": {
+          "title": "12 V 输出",
+          "index": 4
+        },
+        "bat-43-2-v-输出": {
+          "title": "BAT 43.2 V 输出",
+          "index": 5
+        },
+        "网络接口": {
+          "title": "网络接口",
+          "index": 6
+        },
+        "usb-接口": {
+          "title": "USB 接口",
+          "index": 7
+        },
+        "串行接口": {
+          "title": "串行接口",
+          "index": 8
+        },
+        "sbus": {
+          "title": "SBUS",
+          "index": 9
+        },
+        "uart": {
+          "title": "UART",
+          "index": 10
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    "md/05-device-controller-and-app-guide": {
+      "title": "设备操作、遥控器与 App 使用说明",
+      "topics": [
+        "安全说明",
+        "开机、充电与关机",
+        "带屏遥控器操作指南"
+      ],
+      "anchors": {
+        "设备操作、遥控器与-app-使用说明": {
+          "title": "设备操作、遥控器与 App 使用说明",
+          "index": 0
+        },
+        "安全说明": {
+          "title": "安全说明",
+          "index": 1
+        },
+        "开发前检查": {
+          "title": "开发前检查",
+          "index": 2
+        },
+        "运动与特技风险": {
+          "title": "运动与特技风险",
+          "index": 3
+        },
+        "尾灯状态": {
+          "title": "尾灯状态",
+          "index": 4
+        },
+        "电池与充电": {
+          "title": "电池与充电",
+          "index": 5
+        },
+        "环境与接口": {
+          "title": "环境与接口",
+          "index": 6
+        },
+        "开机、充电与关机": {
+          "title": "开机、充电与关机",
+          "index": 7
+        },
+        "电源位置": {
+          "title": "电源位置",
+          "index": 8
+        },
+        "首次开机": {
+          "title": "首次开机",
+          "index": 9
+        },
+        "电量指示": {
+          "title": "电量指示",
+          "index": 10
+        },
+        "充电": {
+          "title": "充电",
+          "index": 11
+        },
+        "关机": {
+          "title": "关机",
+          "index": 12
+        },
+        "带屏遥控器操作指南": {
+          "title": "带屏遥控器操作指南",
+          "index": 13
+        },
+        "开机并进入控制应用": {
+          "title": "开机并进入控制应用",
+          "index": 14
+        },
+        "连接机器人": {
+          "title": "连接机器人",
+          "index": 15
+        },
+        "基础控制": {
+          "title": "基础控制",
+          "index": 16
+        },
+        "常规模式与狂暴模式": {
+          "title": "常规模式与狂暴模式",
+          "index": 17
+        },
+        "连接机器狗-wi-fi": {
+          "title": "连接机器狗 Wi-Fi",
+          "index": 18
+        },
+        "_1-在-ubuntu-中连接设备热点": {
+          "title": "1. 在 Ubuntu 中连接设备热点",
+          "index": 19
+        },
+        "_2-查看开发电脑的-ipv4-地址": {
+          "title": "2. 查看开发电脑的 IPv4 地址",
+          "index": 20
+        },
+        "_3-检查与机器狗的网络连通性": {
+          "title": "3. 检查与机器狗的网络连通性",
+          "index": 21
+        },
+        "ssh-登录": {
+          "title": "SSH 登录",
+          "index": 22
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "md/06-01-control-commands": {
+      "title": "控制指令接口",
+      "topics": [
+        "通信参数",
+        "创建 SDK 执行器",
+        "发送离散命令"
+      ],
+      "anchors": {
+        "控制指令接口": {
+          "title": "控制指令接口",
+          "index": 0
+        },
+        "接口说明": {
+          "title": "接口说明",
+          "index": 1
+        },
+        "通信参数": {
+          "title": "通信参数",
+          "index": 2
+        },
+        "创建-sdk-执行器": {
+          "title": "创建 SDK 执行器",
+          "index": 3
+        },
+        "发送离散命令": {
+          "title": "发送离散命令",
+          "index": 4
+        },
+        "常用命令": {
+          "title": "常用命令",
+          "index": 5
+        },
+        "控制权及适用场景": {
+          "title": "控制权及适用场景",
+          "index": 6
+        },
+        "cmdcode-相关定义": {
+          "title": "CmdCode 相关定义",
+          "index": 7
+        },
+        "设置连续运动输入": {
+          "title": "设置连续运动输入",
+          "index": 8
+        },
+        "推荐调用顺序": {
+          "title": "推荐调用顺序",
+          "index": 9
+        },
+        "安全注意事项": {
+          "title": "安全注意事项",
+          "index": 10
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    "md/06-02-real-time-sensor-data": {
+      "title": "传感器实时上报接口",
+      "topics": [
+        "通信参数",
+        "上报消息类型",
+        "获取基础信息"
+      ],
+      "anchors": {
+        "传感器实时上报接口": {
+          "title": "传感器实时上报接口",
+          "index": 0
+        },
+        "接口说明": {
+          "title": "接口说明",
+          "index": 1
+        },
+        "通信参数": {
+          "title": "通信参数",
+          "index": 2
+        },
+        "上报消息类型": {
+          "title": "上报消息类型",
+          "index": 3
+        },
+        "获取基础信息": {
+          "title": "获取基础信息",
+          "index": 4
+        },
+        "相关数据类型": {
+          "title": "相关数据类型",
+          "index": 5
+        },
+        "versioninfo": {
+          "title": "VersionInfo",
+          "index": 6
+        },
+        "model": {
+          "title": "Model",
+          "index": 7
+        },
+        "获取速度和模式": {
+          "title": "获取速度和模式",
+          "index": 8
+        },
+        "相关数据类型-1": {
+          "title": "相关数据类型",
+          "index": 9
+        },
+        "speedinfo": {
+          "title": "SpeedInfo",
+          "index": 10
+        },
+        "speedlevel": {
+          "title": "SpeedLevel",
+          "index": 11
+        },
+        "functionmode": {
+          "title": "FunctionMode",
+          "index": 12
+        },
+        "controlmode": {
+          "title": "ControlMode",
+          "index": 13
+        },
+        "motionmode": {
+          "title": "MotionMode",
+          "index": 14
+        },
+        "motiontype": {
+          "title": "MotionType",
+          "index": 15
+        },
+        "获取-imu-和姿态数据": {
+          "title": "获取 IMU 和姿态数据",
+          "index": 16
+        },
+        "获取里程计数据": {
+          "title": "获取里程计数据",
+          "index": 17
+        },
+        "获取电机和关节数据": {
+          "title": "获取电机和关节数据",
+          "index": 18
+        },
+        "获取电池信息": {
+          "title": "获取电池信息",
+          "index": 19
+        },
+        "batteryinfo-结构体": {
+          "title": "BatteryInfo 结构体",
+          "index": 20
+        },
+        "使用注意事项": {
+          "title": "使用注意事项",
+          "index": 21
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "md/06-03-heartbeat": {
+      "title": "心跳检测接口",
+      "topics": [
+        "通信参数",
+        "工作方式",
+        "检查连接状态"
+      ],
+      "anchors": {
+        "心跳检测接口": {
+          "title": "心跳检测接口",
+          "index": 0
+        },
+        "接口说明": {
+          "title": "接口说明",
+          "index": 1
+        },
+        "通信参数": {
+          "title": "通信参数",
+          "index": 2
+        },
+        "工作方式": {
+          "title": "工作方式",
+          "index": 3
+        },
+        "检查连接状态": {
+          "title": "检查连接状态",
+          "index": 4
+        },
+        "连接判定": {
+          "title": "连接判定",
+          "index": 5
+        },
+        "断开后的处理": {
+          "title": "断开后的处理",
+          "index": 6
+        },
+        "与控制权的区别": {
+          "title": "与控制权的区别",
+          "index": 7
+        },
+        "开发注意事项": {
+          "title": "开发注意事项",
+          "index": 8
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/06-04-wifi-hotspot-configuration": {
+      "title": "WiFi 热点配置接口",
+      "topics": [
+        "通信参数",
+        "设置 WiFi 信息",
+        "读取 WiFi 配置结果"
+      ],
+      "anchors": {
+        "wifi-热点配置接口": {
+          "title": "WiFi 热点配置接口",
+          "index": 0
+        },
+        "接口说明": {
+          "title": "接口说明",
+          "index": 1
+        },
+        "通信参数": {
+          "title": "通信参数",
+          "index": 2
+        },
+        "设置-wifi-信息": {
+          "title": "设置 WiFi 信息",
+          "index": 3
+        },
+        "wifiinfo-结构体": {
+          "title": "WifiInfo 结构体",
+          "index": 4
+        },
+        "读取-wifi-配置结果": {
+          "title": "读取 WiFi 配置结果",
+          "index": 5
+        },
+        "调用示例": {
+          "title": "调用示例",
+          "index": 6
+        },
+        "推荐操作流程": {
+          "title": "推荐操作流程",
+          "index": 7
+        },
+        "注意事项": {
+          "title": "注意事项",
+          "index": 8
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/06-05-fault-information": {
+      "title": "故障信息查询接口",
+      "topics": [
+        "通信参数",
+        "获取故障信息",
+        "调用示例"
+      ],
+      "anchors": {
+        "故障信息查询接口": {
+          "title": "故障信息查询接口",
+          "index": 0
+        },
+        "接口说明": {
+          "title": "接口说明",
+          "index": 1
+        },
+        "通信参数": {
+          "title": "通信参数",
+          "index": 2
+        },
+        "获取故障信息": {
+          "title": "获取故障信息",
+          "index": 3
+        },
+        "faultinfo-结构体": {
+          "title": "FaultInfo 结构体",
+          "index": 4
+        },
+        "调用示例": {
+          "title": "调用示例",
+          "index": 5
+        },
+        "推荐检查时机": {
+          "title": "推荐检查时机",
+          "index": 6
+        },
+        "处理建议": {
+          "title": "处理建议",
+          "index": 7
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/06-sdk-service-interfaces": {
+      "title": "SDK 软件服务接口",
+      "topics": [
+        "五个接口文档",
+        "默认网络配置",
+        "推荐调用顺序"
+      ],
+      "anchors": {
+        "sdk-软件服务接口": {
+          "title": "SDK 软件服务接口",
+          "index": 0
+        },
+        "接口说明": {
+          "title": "接口说明",
+          "index": 1
+        },
+        "五个接口文档": {
+          "title": "五个接口文档",
+          "index": 2
+        },
+        "默认网络配置": {
+          "title": "默认网络配置",
+          "index": 3
+        },
+        "推荐调用顺序": {
+          "title": "推荐调用顺序",
+          "index": 4
+        },
+        "最小流程示例": {
+          "title": "最小流程示例",
+          "index": 5
+        },
+        "使用注意事项": {
+          "title": "使用注意事项",
+          "index": 6
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/07-onboard-camera-stream": {
+      "title": "本体相机视频流",
+      "topics": [
+        "视频流信息",
+        "使用前准备",
+        "使用 FFplay 播放"
+      ],
+      "anchors": {
+        "本体相机视频流": {
+          "title": "本体相机视频流",
+          "index": 0
+        },
+        "视频流信息": {
+          "title": "视频流信息",
+          "index": 1
+        },
+        "账号认证": {
+          "title": "账号认证",
+          "index": 2
+        },
+        "使用前准备": {
+          "title": "使用前准备",
+          "index": 3
+        },
+        "使用-ffplay-播放": {
+          "title": "使用 FFplay 播放",
+          "index": 4
+        },
+        "安装-ffmpeg": {
+          "title": "安装 FFmpeg",
+          "index": 5
+        },
+        "播放视频流": {
+          "title": "播放视频流",
+          "index": 6
+        },
+        "使用-gstreamer-播放": {
+          "title": "使用 GStreamer 播放",
+          "index": 7
+        },
+        "安装-gstreamer": {
+          "title": "安装 GStreamer",
+          "index": 8
+        },
+        "播放视频流-1": {
+          "title": "播放视频流",
+          "index": 9
+        },
+        "使用-vlc-播放": {
+          "title": "使用 VLC 播放",
+          "index": 10
+        },
+        "使用-opencv-读取": {
+          "title": "使用 OpenCV 读取",
+          "index": 11
+        },
+        "安装依赖": {
+          "title": "安装依赖",
+          "index": 12
+        },
+        "python-示例": {
+          "title": "Python 示例",
+          "index": 13
+        },
+        "opencv-使用-gstreamer": {
+          "title": "OpenCV 使用 GStreamer",
+          "index": 14
+        },
+        "检查-opencv-是否支持-gstreamer": {
+          "title": "检查 OpenCV 是否支持 GStreamer",
+          "index": 15
+        },
+        "python-示例-1": {
+          "title": "Python 示例",
+          "index": 16
+        },
+        "延迟优化": {
+          "title": "延迟优化",
+          "index": 17
+        },
+        "常见问题": {
+          "title": "常见问题",
+          "index": 18
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 4
+      }
+    },
+    "md/08-sdk-development-guide": {
+      "title": "SDK 开发与运行指南",
+      "topics": [
+        "最小使用流程",
+        "构建说明",
+        "调试与排查"
+      ],
+      "anchors": {
+        "sdk-开发与运行指南": {
+          "title": "SDK 开发与运行指南",
+          "index": 0
+        },
+        "最小使用流程": {
+          "title": "最小使用流程",
+          "index": 1
+        },
+        "_1-安装编译工具": {
+          "title": "1. 安装编译工具",
+          "index": 2
+        },
+        "_2-进入-sdk-根目录": {
+          "title": "2. 进入 SDK 根目录",
+          "index": 3
+        },
+        "_3-确认处理器架构": {
+          "title": "3. 确认处理器架构",
+          "index": 4
+        },
+        "_4-编译-sdk-demo": {
+          "title": "4. 编译 SDK Demo",
+          "index": 5
+        },
+        "_5-检查机器人网络": {
+          "title": "5. 检查机器人网络",
+          "index": 6
+        },
+        "_6-运行-remote-demo": {
+          "title": "6. 运行 Remote Demo",
+          "index": 7
+        },
+        "_7-运行-sdk-demo": {
+          "title": "7. 运行 SDK Demo",
+          "index": 8
+        },
+        "_8-恢复终端": {
+          "title": "8. 恢复终端",
+          "index": 9
+        },
+        "开发路线": {
+          "title": "开发路线",
+          "index": 10
+        },
+        "构建说明": {
+          "title": "构建说明",
+          "index": 11
+        },
+        "构建要求": {
+          "title": "构建要求",
+          "index": 12
+        },
+        "可选安装": {
+          "title": "可选安装",
+          "index": 13
+        },
+        "demo-说明": {
+          "title": "Demo 说明",
+          "index": 14
+        },
+        "创建自己的-highlevel-工程": {
+          "title": "创建自己的 HighLevel 工程",
+          "index": 15
+        },
+        "cmake-集成": {
+          "title": "CMake 集成",
+          "index": 16
+        },
+        "调试与排查": {
+          "title": "调试与排查",
+          "index": 17
+        },
+        "常见问题": {
+          "title": "常见问题",
+          "index": 18
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 4
+      }
+    },
+    "md/09-official-examples": {
+      "title": "官方示例使用说明",
+      "topics": [
+        "示例来源与选择",
+        "运行准备",
+        "Remote 示例使用流程"
+      ],
+      "anchors": {
+        "官方示例使用说明": {
+          "title": "官方示例使用说明",
+          "index": 0
+        },
+        "示例来源与选择": {
+          "title": "示例来源与选择",
+          "index": 1
+        },
+        "运行准备": {
+          "title": "运行准备",
+          "index": 2
+        },
+        "下载与编译": {
+          "title": "下载与编译",
+          "index": 3
+        },
+        "确认网络": {
+          "title": "确认网络",
+          "index": 4
+        },
+        "remote-示例使用流程": {
+          "title": "Remote 示例使用流程",
+          "index": 5
+        },
+        "启动与读取状态": {
+          "title": "启动与读取状态",
+          "index": 6
+        },
+        "站立、移动与停止": {
+          "title": "站立、移动与停止",
+          "index": 7
+        },
+        "sdk-示例使用流程": {
+          "title": "SDK 示例使用流程",
+          "index": 8
+        },
+        "常用按键": {
+          "title": "常用按键",
+          "index": 9
+        },
+        "其他功能按键": {
+          "title": "其他功能按键",
+          "index": 10
+        },
+        "如何阅读和修改示例": {
+          "title": "如何阅读和修改示例",
+          "index": 11
+        },
+        "退出与常见问题": {
+          "title": "退出与常见问题",
+          "index": 12
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "md/11-l1-base-secondary-development": {
+      "title": "钢镚 L1 基础版二次开发指南",
+      "topics": [
+        "概述",
+        "基础版配置",
+        "1. 确认设备和开发路径"
+      ],
+      "anchors": {
+        "钢镚-l1-基础版二次开发指南": {
+          "title": "钢镚 L1 基础版二次开发指南",
+          "index": 0
+        },
+        "概述": {
+          "title": "概述",
+          "index": 1
+        },
+        "从哪里开始": {
+          "title": "从哪里开始",
+          "index": 2
+        },
+        "公开资源与下载": {
+          "title": "公开资源与下载",
+          "index": 3
+        },
+        "基础版配置": {
+          "title": "基础版配置",
+          "index": 4
+        },
+        "_1-确认设备和开发路径": {
+          "title": "1. 确认设备和开发路径",
+          "index": 5
+        },
+        "_1-1-识别本体、开发电脑和遥控器": {
+          "title": "1.1 识别本体、开发电脑和遥控器",
+          "index": 6
+        },
+        "_1-2-核对拓展接口": {
+          "title": "1.2 核对拓展接口",
+          "index": 7
+        },
+        "_2-首次联网与环境检查": {
+          "title": "2. 首次联网与环境检查",
+          "index": 8
+        },
+        "_2-1-将开发电脑接入本体网络": {
+          "title": "2.1 将开发电脑接入本体网络",
+          "index": 9
+        },
+        "_2-2-核对-sdk-双向-udp": {
+          "title": "2.2 核对 SDK 双向 UDP",
+          "index": 10
+        },
+        "_2-3-通过-ssh-登录运控板": {
+          "title": "2.3 通过 SSH 登录运控板",
+          "index": 11
+        },
+        "_2-4-记录设备与开发环境": {
+          "title": "2.4 记录设备与开发环境",
+          "index": 12
+        },
+        "_3-l1-sdk-构建、状态读取与控制": {
+          "title": "3. L1 SDK 构建、状态读取与控制",
+          "index": 13
+        },
+        "_3-1-准备-sdk-并构建官方示例": {
+          "title": "3.1 准备 SDK 并构建官方示例",
+          "index": 14
+        },
+        "_3-2-认识两个官方示例": {
+          "title": "3.2 认识两个官方示例",
+          "index": 15
+        },
+        "_3-3-编写第一个只读-c-程序": {
+          "title": "3.3 编写第一个只读 C++ 程序",
+          "index": 16
+        },
+        "_3-4-配置只读程序的-cmake-工程": {
+          "title": "3.4 配置只读程序的 CMake 工程",
+          "index": 17
+        },
+        "_3-5-构建并运行只读程序": {
+          "title": "3.5 构建并运行只读程序",
+          "index": 18
+        },
+        "_3-6-核对状态和退出结果": {
+          "title": "3.6 核对状态和退出结果",
+          "index": 19
+        },
+        "_3-7-验证控制权、停止与交还": {
+          "title": "3.7 验证控制权、停止与交还",
+          "index": 20
+        },
+        "_3-8-处理停止、失联和接管异常": {
+          "title": "3.8 处理停止、失联和接管异常",
+          "index": 21
+        },
+        "_4-本体视频与联调数据记录": {
+          "title": "4. 本体视频与联调数据记录",
+          "index": 22
+        },
+        "_4-1-启用本体相机": {
+          "title": "4.1 启用本体相机",
+          "index": 23
+        },
+        "_4-2-用-vlc-确认视频能持续更新": {
+          "title": "4.2 用 VLC 确认视频能持续更新",
+          "index": 24
+        },
+        "_4-3-用-opencv-读取视频帧": {
+          "title": "4.3 用 OpenCV 读取视频帧",
+          "index": 25
+        },
+        "_4-4-记录-sdk-状态、故障与视频结果": {
+          "title": "4.4 记录 SDK 状态、故障与视频结果",
+          "index": 26
+        },
+        "base-start-configuration": {
+          "title": "基础版配置",
+          "index": 4
+        },
+        "base-start-connection": {
+          "title": "2. 首次联网与环境检查",
+          "index": 8
+        },
+        "base-start-control": {
+          "title": "3.7 验证控制权、停止与交还",
+          "index": 20
+        },
+        "base-start-video": {
+          "title": "4. 本体视频与联调数据记录",
+          "index": 22
+        }
+      },
+      "sectionGrid": {
+        "columns": 6,
+        "rows": 5
+      }
+    }
+  },
+  "l1-en": {
+    "index": {
+      "title": "Genisom L1 SDK Documentation",
+      "topics": [
+        "About This Guide",
+        "Start Here",
+        "Documentation Contents"
+      ],
+      "anchors": {
+        "genisom-l1-sdk-documentation": {
+          "title": "Genisom L1 SDK Documentation",
+          "index": 0
+        },
+        "about-this-guide": {
+          "title": "About This Guide",
+          "index": 1
+        },
+        "start-here": {
+          "title": "Start Here",
+          "index": 2
+        },
+        "documentation-contents": {
+          "title": "Documentation Contents",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/01-product-specifications": {
+      "title": "Product Specifications",
+      "topics": [
+        "Genisom L1 Series Specifications",
+        "Dimensions, Loads and Model Information",
+        "Choosing a Genisom L1 Model"
+      ],
+      "anchors": {
+        "product-specifications": {
+          "title": "Product Specifications",
+          "index": 0
+        },
+        "genisom-l1-series-specifications": {
+          "title": "Genisom L1 Series Specifications",
+          "index": 1
+        },
+        "dimensions-loads-and-model-information": {
+          "title": "Dimensions, Loads and Model Information",
+          "index": 2
+        },
+        "choosing-a-genisom-l1-model": {
+          "title": "Choosing a Genisom L1 Model",
+          "index": 3
+        },
+        "model-differences-for-sdk-developers": {
+          "title": "Model Differences for SDK Developers",
+          "index": 4
+        },
+        "identify-the-model-in-the-sdk": {
+          "title": "Identify the Model in the SDK",
+          "index": 5
+        },
+        "functions-and-security-boundaries": {
+          "title": "Features and Safety Limits",
+          "index": 6
+        },
+        "standard-packaging-selection": {
+          "title": "Standard Package and Options",
+          "index": 7
+        },
+        "parameter-description": {
+          "title": "Parameter Description",
+          "index": 8
+        },
+        "developer-differences": {
+          "title": "Model Differences for SDK Developers",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/02-accessories": {
+      "title": "Accessories",
+      "topics": [
+        "Quick Directory",
+        "Battery Genisom L1 Series",
+        "Screen Remote Control Genisom L1 Series"
+      ],
+      "anchors": {
+        "accessories": {
+          "title": "Accessories",
+          "index": 0
+        },
+        "quick-directory": {
+          "title": "Quick Directory",
+          "index": 1
+        },
+        "battery-genisom-l1-series": {
+          "title": "Battery Genisom L1 Series",
+          "index": 2
+        },
+        "basic-information": {
+          "title": "Basic Information",
+          "index": 3
+        },
+        "use-recommendations": {
+          "title": "Use Recommendations",
+          "index": 4
+        },
+        "screen-remote-control-genisom-l1-series": {
+          "title": "Screen Remote Control Genisom L1 Series",
+          "index": 5
+        },
+        "basic-information-1": {
+          "title": "Basic Information",
+          "index": 6
+        },
+        "use-recommendations-1": {
+          "title": "Use Recommendations",
+          "index": 7
+        },
+        "handheld-remote-control-genisom-l1-series": {
+          "title": "Handheld Remote Control Genisom L1 Series",
+          "index": 8
+        },
+        "basic-information-2": {
+          "title": "Basic Information",
+          "index": 9
+        },
+        "use-recommendations-2": {
+          "title": "Use Recommendations",
+          "index": 10
+        },
+        "flight-case": {
+          "title": "Flight Case",
+          "index": 11
+        },
+        "basic-information-3": {
+          "title": "Basic Information",
+          "index": 12
+        },
+        "recommendations-on-transport": {
+          "title": "Recommendations on Transport",
+          "index": 13
+        },
+        "roamerx-pro": {
+          "title": "RoamerX Pro",
+          "index": 14
+        },
+        "basic-information-4": {
+          "title": "Basic Information",
+          "index": 15
+        },
+        "long-range-video-transmission-kit-genisom-l1-series": {
+          "title": "Long-Range Video Transmission Kit Genisom L1 Series",
+          "index": 16
+        },
+        "basic-information-5": {
+          "title": "Basic Information",
+          "index": 17
+        },
+        "use-recommendations-3": {
+          "title": "Use Recommendations",
+          "index": 18
+        },
+        "charging-dock-genisom-l1-series": {
+          "title": "Charging Dock Genisom L1 Series",
+          "index": 19
+        },
+        "basic-information-6": {
+          "title": "Basic Information",
+          "index": 20
+        },
+        "charging-contacts": {
+          "title": "Charging Contacts",
+          "index": 21
+        },
+        "battery": {
+          "title": "Battery Genisom L1 Series",
+          "index": 2
+        },
+        "screen-controller": {
+          "title": "Screen Remote Control Genisom L1 Series",
+          "index": 5
+        },
+        "handheld-controller": {
+          "title": "Handheld Remote Control Genisom L1 Series",
+          "index": 8
+        },
+        "navigation-pro": {
+          "title": "RoamerX Pro",
+          "index": 14
+        },
+        "video-kit": {
+          "title": "Long-Range Video Transmission Kit Genisom L1 Series",
+          "index": 16
+        },
+        "charging-dock": {
+          "title": "Charging Dock Genisom L1 Series",
+          "index": 19
+        },
+        "electrode": {
+          "title": "Charging Contacts",
+          "index": 21
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "md/03-system-architecture": {
+      "title": "System Architecture",
+      "topics": [
+        "System Architecture",
+        "Structure and Installation",
+        "SDK and Control"
+      ],
+      "anchors": {
+        "system-architecture": {
+          "title": "System Architecture",
+          "index": 0
+        },
+        "system-architecture-1": {
+          "title": "System Architecture",
+          "index": 1
+        },
+        "structure-and-installation": {
+          "title": "Structure and Installation",
+          "index": 2
+        },
+        "genisom-l1-size-and-installation-reference": {
+          "title": "Genisom L1 Size and Installation Reference",
+          "index": 3
+        },
+        "load-design-reference-and-model-download": {
+          "title": "Load Design Reference and Model Download",
+          "index": 4
+        },
+        "genisom-l1": {
+          "title": "Genisom L1",
+          "index": 5
+        },
+        "genisom-l1-w": {
+          "title": "Genisom L1-W",
+          "index": 6
+        },
+        "genisom-l1-edu": {
+          "title": "Genisom L1 EDU",
+          "index": 7
+        },
+        "sdk-and-control": {
+          "title": "SDK and Control",
+          "index": 8
+        },
+        "sdk-capacity": {
+          "title": "SDK Capacity",
+          "index": 9
+        },
+        "type-of-control": {
+          "title": "Type of Control",
+          "index": 10
+        },
+        "communications-and-connectivity": {
+          "title": "Communications and Connectivity",
+          "index": 11
+        },
+        "highlevel-communications-structure": {
+          "title": "HighLevel Communications Structure",
+          "index": 12
+        },
+        "json-over-udp": {
+          "title": "JSON Over UDP",
+          "index": 13
+        },
+        "heartbeat-and-connection-status": {
+          "title": "Heartbeat and Connection Status",
+          "index": 14
+        },
+        "project-directory-and-static-library": {
+          "title": "Project Directory and Static Library",
+          "index": 15
+        },
+        "dimensions": {
+          "title": "Genisom L1 Size and Installation Reference",
+          "index": 3
+        },
+        "payload-model-downloads": {
+          "title": "Load Design Reference and Model Download",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "md/04-hardware-interfaces": {
+      "title": "Hardware Interfaces",
+      "topics": [
+        "Expansion Interfaces",
+        "Power Interfaces",
+        "Ethernet"
+      ],
+      "anchors": {
+        "hardware-interfaces": {
+          "title": "Hardware Interfaces",
+          "index": 0
+        },
+        "scope": {
+          "title": "Scope",
+          "index": 1
+        },
+        "expansion-interfaces": {
+          "title": "Expansion Interfaces",
+          "index": 2
+        },
+        "power-interfaces": {
+          "title": "Power Interfaces",
+          "index": 3
+        },
+        "_12-v-output": {
+          "title": "12 V Output",
+          "index": 4
+        },
+        "bat-43-2-v-output": {
+          "title": "BAT 43.2 V Output",
+          "index": 5
+        },
+        "ethernet": {
+          "title": "Ethernet",
+          "index": 6
+        },
+        "usb": {
+          "title": "USB",
+          "index": 7
+        },
+        "serial-interfaces": {
+          "title": "Serial Interfaces",
+          "index": 8
+        },
+        "sbus": {
+          "title": "SBUS",
+          "index": 9
+        },
+        "uart": {
+          "title": "UART",
+          "index": 10
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    "md/05-device-controller-and-app-guide": {
+      "title": "Robot, Controller, and App Operation",
+      "topics": [
+        "Safety",
+        "Power on, Charge, and Power Off",
+        "Remote Controller with Display"
+      ],
+      "anchors": {
+        "robot-controller-and-app-operation": {
+          "title": "Robot, Controller, and App Operation",
+          "index": 0
+        },
+        "safety": {
+          "title": "Safety",
+          "index": 1
+        },
+        "pre-test-checks": {
+          "title": "Pre-Test Checks",
+          "index": 2
+        },
+        "motion-and-stunt-risks": {
+          "title": "Motion and Stunt Risks",
+          "index": 3
+        },
+        "tail-light-indicators": {
+          "title": "Tail-Light Indicators",
+          "index": 4
+        },
+        "battery-and-charging": {
+          "title": "Battery and Charging",
+          "index": 5
+        },
+        "operating-environment-and-connectors": {
+          "title": "Operating Environment and Connectors",
+          "index": 6
+        },
+        "power-on-charge-and-power-off": {
+          "title": "Power on, Charge, and Power Off",
+          "index": 7
+        },
+        "power-button-location": {
+          "title": "Power Button Location",
+          "index": 8
+        },
+        "first-startup": {
+          "title": "First Startup",
+          "index": 9
+        },
+        "battery-charge-indicator": {
+          "title": "Battery Charge Indicator",
+          "index": 10
+        },
+        "charging": {
+          "title": "Charging",
+          "index": 11
+        },
+        "shutdown": {
+          "title": "Shutdown",
+          "index": 12
+        },
+        "remote-controller-with-display": {
+          "title": "Remote Controller with Display",
+          "index": 13
+        },
+        "power-on-and-open-the-control-app": {
+          "title": "Power on and Open the Control App",
+          "index": 14
+        },
+        "connect-to-the-robot": {
+          "title": "Connect to the Robot",
+          "index": 15
+        },
+        "basic-control": {
+          "title": "Basic Control",
+          "index": 16
+        },
+        "standard-and-high-performance-modes": {
+          "title": "Standard and High-Performance Modes",
+          "index": 17
+        },
+        "connect-to-robot-wi-fi": {
+          "title": "Connect to the Robot Over Wi-Fi",
+          "index": 18
+        },
+        "_1-join-the-hotspot-in-ubuntu": {
+          "title": "1. Join the Hotspot in Ubuntu",
+          "index": 19
+        },
+        "_2-check-the-development-computer-s-ipv4-address": {
+          "title": "2. Check the Development Computer's IPv4 Address",
+          "index": 20
+        },
+        "_3-check-connectivity-to-the-robot": {
+          "title": "3. Check Connectivity to the Robot",
+          "index": 21
+        },
+        "ssh-login": {
+          "title": "SSH Login",
+          "index": 22
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "md/06-01-control-commands": {
+      "title": "Control Command Interface",
+      "topics": [
+        "Communications Parameters",
+        "Create SDK Executor",
+        "Send a Discrete Command"
+      ],
+      "anchors": {
+        "control-command-interface": {
+          "title": "Control Command Interface",
+          "index": 0
+        },
+        "interface-description": {
+          "title": "Interface Description",
+          "index": 1
+        },
+        "communications-parameters": {
+          "title": "Communications Parameters",
+          "index": 2
+        },
+        "create-sdk-executor": {
+          "title": "Create SDK Executor",
+          "index": 3
+        },
+        "send-a-discrete-command": {
+          "title": "Send a Discrete Command",
+          "index": 4
+        },
+        "common-commands": {
+          "title": "Common Commands",
+          "index": 5
+        },
+        "control-and-application": {
+          "title": "Control and Application",
+          "index": 6
+        },
+        "cmdcode-related-definitions": {
+          "title": "CmdCode Related Definitions",
+          "index": 7
+        },
+        "set-continuous-movement-input": {
+          "title": "Set Continuous Movement Input",
+          "index": 8
+        },
+        "recommended-call-order": {
+          "title": "Recommended Call Order",
+          "index": 9
+        },
+        "safety-precautions": {
+          "title": "Safety Precautions",
+          "index": 10
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 3
+      }
+    },
+    "md/06-02-real-time-sensor-data": {
+      "title": "Real-Time Sensor Data Interface",
+      "topics": [
+        "Communications Parameters",
+        "Type of Reporting Message",
+        "Access to Basic Information"
+      ],
+      "anchors": {
+        "real-time-sensor-data-interface": {
+          "title": "Real-Time Sensor Data Interface",
+          "index": 0
+        },
+        "interface-description": {
+          "title": "Interface Description",
+          "index": 1
+        },
+        "communications-parameters": {
+          "title": "Communications Parameters",
+          "index": 2
+        },
+        "type-of-reporting-message": {
+          "title": "Type of Reporting Message",
+          "index": 3
+        },
+        "access-to-basic-information": {
+          "title": "Access to Basic Information",
+          "index": 4
+        },
+        "relevant-data-type": {
+          "title": "Relevant Data Type",
+          "index": 5
+        },
+        "versioninfo": {
+          "title": "VersionInfo",
+          "index": 6
+        },
+        "model": {
+          "title": "Model",
+          "index": 7
+        },
+        "retrieving-speed-and-mode": {
+          "title": "Retrieving Speed and Mode",
+          "index": 8
+        },
+        "relevant-data-type-1": {
+          "title": "Relevant Data Type",
+          "index": 9
+        },
+        "speedinfo": {
+          "title": "SpeedInfo",
+          "index": 10
+        },
+        "speedlevel": {
+          "title": "SpeedLevel",
+          "index": 11
+        },
+        "functionmode": {
+          "title": "FunctionMode",
+          "index": 12
+        },
+        "controlmode": {
+          "title": "ControlMode",
+          "index": 13
+        },
+        "motionmode": {
+          "title": "MotionMode",
+          "index": 14
+        },
+        "motiontype": {
+          "title": "MotionType",
+          "index": 15
+        },
+        "accessing-imu-and-attitude-data": {
+          "title": "Accessing IMU and Attitude Data",
+          "index": 16
+        },
+        "retrieving-mileage-data": {
+          "title": "Retrieving Odometry Data",
+          "index": 17
+        },
+        "access-to-electrical-and-joint-data": {
+          "title": "Retrieving Motor and Joint Data",
+          "index": 18
+        },
+        "get-battery-information": {
+          "title": "Get Battery Information",
+          "index": 19
+        },
+        "batteryinfo-structure": {
+          "title": "BatteryInfo Structure",
+          "index": 20
+        },
+        "use-of-caution": {
+          "title": "Use of Caution",
+          "index": 21
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 5
+      }
+    },
+    "md/06-03-heartbeat": {
+      "title": "Heartbeat Interface",
+      "topics": [
+        "Communication Parameters",
+        "How It Works",
+        "Check the Connection State"
+      ],
+      "anchors": {
+        "heartbeat-interface": {
+          "title": "Heartbeat Interface",
+          "index": 0
+        },
+        "interface-description": {
+          "title": "Interface Description",
+          "index": 1
+        },
+        "communication-parameters": {
+          "title": "Communication Parameters",
+          "index": 2
+        },
+        "how-it-works": {
+          "title": "How It Works",
+          "index": 3
+        },
+        "check-the-connection-state": {
+          "title": "Check the Connection State",
+          "index": 4
+        },
+        "connection-criteria": {
+          "title": "Connection Criteria",
+          "index": 5
+        },
+        "handling-a-disconnect": {
+          "title": "Handling a Disconnect",
+          "index": 6
+        },
+        "connection-state-and-control-ownership": {
+          "title": "Connection State and Control Ownership",
+          "index": 7
+        },
+        "implementation-notes": {
+          "title": "Implementation Notes",
+          "index": 8
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/06-04-wifi-hotspot-configuration": {
+      "title": "Wi-Fi Hotspot Configuration Interface",
+      "topics": [
+        "Communications Parameters",
+        "Set Wi-Fi Information",
+        "Read Wi-Fi Configuration Results"
+      ],
+      "anchors": {
+        "wi-fi-hotspot-configuration-interface": {
+          "title": "Wi-Fi Hotspot Configuration Interface",
+          "index": 0
+        },
+        "interface-description": {
+          "title": "Interface Description",
+          "index": 1
+        },
+        "communications-parameters": {
+          "title": "Communications Parameters",
+          "index": 2
+        },
+        "set-wifi-info": {
+          "title": "Set Wi-Fi Information",
+          "index": 3
+        },
+        "wifiinfo-structure": {
+          "title": "WifiInfo Structure",
+          "index": 4
+        },
+        "read-wifi-configuration-results": {
+          "title": "Read Wi-Fi Configuration Results",
+          "index": 5
+        },
+        "call-example": {
+          "title": "Call Example",
+          "index": 6
+        },
+        "recommended-operation-process": {
+          "title": "Recommended Operation Process",
+          "index": 7
+        },
+        "attention": {
+          "title": "Attention",
+          "index": 8
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/06-05-fault-information": {
+      "title": "Fault Information Interface",
+      "topics": [
+        "Communications Parameters",
+        "Reading Fault Information",
+        "Call Example"
+      ],
+      "anchors": {
+        "fault-information-interface": {
+          "title": "Fault Information Interface",
+          "index": 0
+        },
+        "interface-description": {
+          "title": "Interface Description",
+          "index": 1
+        },
+        "communications-parameters": {
+          "title": "Communications Parameters",
+          "index": 2
+        },
+        "retrieving-malfunction-information": {
+          "title": "Reading Fault Information",
+          "index": 3
+        },
+        "faultinfo-structure": {
+          "title": "FaultInfo Structure",
+          "index": 4
+        },
+        "call-example": {
+          "title": "Call Example",
+          "index": 5
+        },
+        "recommended-time-for-inspection": {
+          "title": "When to Check Faults",
+          "index": 6
+        },
+        "treatment-of-recommendations": {
+          "title": "Responding to Faults",
+          "index": 7
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/06-sdk-service-interfaces": {
+      "title": "SDK Service Interfaces",
+      "topics": [
+        "Five Interface Documents",
+        "Default Network Configuration",
+        "Recommended Call Order"
+      ],
+      "anchors": {
+        "sdk-service-interfaces": {
+          "title": "SDK Service Interfaces",
+          "index": 0
+        },
+        "interface-description": {
+          "title": "Interface Description",
+          "index": 1
+        },
+        "five-interface-documents": {
+          "title": "Five Interface Documents",
+          "index": 2
+        },
+        "default-network-configuration": {
+          "title": "Default Network Configuration",
+          "index": 3
+        },
+        "recommended-call-order": {
+          "title": "Recommended Call Order",
+          "index": 4
+        },
+        "minimal-process-example": {
+          "title": "Minimal Process Example",
+          "index": 5
+        },
+        "usage-notes": {
+          "title": "Usage Notes",
+          "index": 6
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 3
+      }
+    },
+    "md/07-onboard-camera-stream": {
+      "title": "Onboard Camera Stream",
+      "topics": [
+        "Video Stream Information",
+        "Preparation for Use",
+        "Play with FFplay"
+      ],
+      "anchors": {
+        "onboard-camera-stream": {
+          "title": "Onboard Camera Stream",
+          "index": 0
+        },
+        "video-stream-information": {
+          "title": "Video Stream Information",
+          "index": 1
+        },
+        "account-authentication": {
+          "title": "Account Authentication",
+          "index": 2
+        },
+        "preparation-for-use": {
+          "title": "Preparation for Use",
+          "index": 3
+        },
+        "play-with-ffplay": {
+          "title": "Play with FFplay",
+          "index": 4
+        },
+        "install-ffmpeg": {
+          "title": "Install FFmpeg",
+          "index": 5
+        },
+        "play-video-stream": {
+          "title": "Play Video Stream",
+          "index": 6
+        },
+        "play-with-gstreamer": {
+          "title": "Play with GStreamer",
+          "index": 7
+        },
+        "install-gstreamer": {
+          "title": "Install GStreamer",
+          "index": 8
+        },
+        "play-video-stream-1": {
+          "title": "Play Video Stream",
+          "index": 9
+        },
+        "play-with-vlc": {
+          "title": "Play with VLC",
+          "index": 10
+        },
+        "read-with-open-cv": {
+          "title": "Read with OpenCV",
+          "index": 11
+        },
+        "installation-dependence": {
+          "title": "Installation Dependence",
+          "index": 12
+        },
+        "python-example": {
+          "title": "Python Example",
+          "index": 13
+        },
+        "open-cv-using-gstreamer": {
+          "title": "OpenCV with GStreamer",
+          "index": 14
+        },
+        "check-whether-open-cv-supports-gstreamer": {
+          "title": "Check Whether OpenCV Supports GStreamer",
+          "index": 15
+        },
+        "python-example-1": {
+          "title": "Python Example",
+          "index": 16
+        },
+        "delay-optimization": {
+          "title": "Delay Optimization",
+          "index": 17
+        },
+        "common-problems": {
+          "title": "Common Problems",
+          "index": 18
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 4
+      }
+    },
+    "md/08-sdk-development-guide": {
+      "title": "SDK Development Guide",
+      "topics": [
+        "Quick Setup",
+        "Development of Routes",
+        "Build Description"
+      ],
+      "anchors": {
+        "sdk-development-guide": {
+          "title": "SDK Development Guide",
+          "index": 0
+        },
+        "quick-setup": {
+          "title": "Quick Setup",
+          "index": 1
+        },
+        "_1-installation-of-compilation-tools": {
+          "title": "1. Installation of Compilation Tools",
+          "index": 2
+        },
+        "_2-enter-sdk-root-directory": {
+          "title": "2. Enter SDK Root Directory",
+          "index": 3
+        },
+        "_3-confirm-processor-structure": {
+          "title": "3. Confirm Processor Structure",
+          "index": 4
+        },
+        "_4-compiled-sdk-demo": {
+          "title": "4. Compiled SDK Demo",
+          "index": 5
+        },
+        "_5-check-the-network-connection-to-the-robot": {
+          "title": "5. Check the Network Connection to the Robot",
+          "index": 6
+        },
+        "_6-run-remote-demo": {
+          "title": "6. Run Remote Demo",
+          "index": 7
+        },
+        "_7-run-sdk-demo": {
+          "title": "7. Run SDK Demo",
+          "index": 8
+        },
+        "_8-restore-terminal": {
+          "title": "8. Restore Terminal",
+          "index": 9
+        },
+        "development-of-routes": {
+          "title": "Development of Routes",
+          "index": 10
+        },
+        "build-description": {
+          "title": "Build Description",
+          "index": 11
+        },
+        "build-requirements": {
+          "title": "Build Requirements",
+          "index": 12
+        },
+        "optional-installations": {
+          "title": "Optional Installations",
+          "index": 13
+        },
+        "demo-description": {
+          "title": "Demo Description",
+          "index": 14
+        },
+        "create-your-own-highlevel-project": {
+          "title": "Create Your Own HighLevel Project",
+          "index": 15
+        },
+        "cmake-integration": {
+          "title": "CMake Integration",
+          "index": 16
+        },
+        "debugging-and-troubleshooting": {
+          "title": "Debugging and Troubleshooting",
+          "index": 17
+        },
+        "common-problems": {
+          "title": "Common Problems",
+          "index": 18
+        }
+      },
+      "sectionGrid": {
+        "columns": 5,
+        "rows": 4
+      }
+    },
+    "md/09-official-examples": {
+      "title": "Official Examples",
+      "topics": [
+        "Example Source and Selection",
+        "Run Preparation",
+        "Remote Example Usage Process"
+      ],
+      "anchors": {
+        "official-examples": {
+          "title": "Official Examples",
+          "index": 0
+        },
+        "example-source-and-selection": {
+          "title": "Example Source and Selection",
+          "index": 1
+        },
+        "run-preparation": {
+          "title": "Run Preparation",
+          "index": 2
+        },
+        "download-and-compile": {
+          "title": "Download and Compile",
+          "index": 3
+        },
+        "confirm-network": {
+          "title": "Confirm Network",
+          "index": 4
+        },
+        "remote-example-usage-process": {
+          "title": "Remote Example Usage Process",
+          "index": 5
+        },
+        "start-and-read-status": {
+          "title": "Start and Read Status",
+          "index": 6
+        },
+        "stand-move-and-stop": {
+          "title": "Stand, Move and Stop",
+          "index": 7
+        },
+        "sdk-example-uses-process": {
+          "title": "SDK Example Uses Process",
+          "index": 8
+        },
+        "common-keys": {
+          "title": "Common Keys",
+          "index": 9
+        },
+        "other-function-keys": {
+          "title": "Other Function Keys",
+          "index": 10
+        },
+        "how-to-read-and-modify-examples": {
+          "title": "How to Read and Modify Examples",
+          "index": 11
+        },
+        "exit-and-common-problems": {
+          "title": "Exit and Common Problems",
+          "index": 12
+        }
+      },
+      "sectionGrid": {
+        "columns": 4,
+        "rows": 4
+      }
+    }
+  }
+}

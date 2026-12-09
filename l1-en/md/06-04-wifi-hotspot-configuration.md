@@ -42,7 +42,7 @@ The SDK sends the request over UDP port `8081` and receives the configuration re
 | --- | --- | --- |
 | `GetWifiResutlf` | `std::optional<bool> GetWifiResutlf() const` | Returns `true` if the Wi-Fi change succeeded, `false` if it failed, or `std::nullopt` while the result is pending |
 | `IsRecvWifiResult` | `bool IsRecvWifiResult() const` | Checks whether the SDK has received the Wi-Fi configuration result |
-| `GetWifiSsid` | `std::string GetWifiSsid() const` | Reads the Wi-Fi SSID from the current robot state |
+| `GetWifiSsid` ([basic state queries](./06-02-real-time-sensor-data.md#access-to-basic-information)) | `std::string GetWifiSsid() const` | Reads the Wi-Fi SSID from the current robot state |
 
 > `GetWifiResutlf` is the existing spelling of the current public header file. The application code should be called by the function name of the header file and should not be changed to `GetWifiResult`.
 
@@ -65,17 +65,17 @@ if (robot.IsRecvWifiResult()) {
 
 ## Recommended Operation Process
 
-1. Create the SDK executor and verify that `IsConnected()` returns `true`.
+1. Create the SDK executor and verify that `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) returns `true`.
 2. Check the current Wi-Fi status to confirm you are connected to the intended robot.
-3. Set the new SSID and password, then call `SetWifi()`.
-4. Wait until `IsRecvWifiResult()` returns `true`.
+3. Set the new SSID and password, then call `SetWifi()` ([Wi-Fi configuration](#set-wifi-info)).
+4. Wait until `IsRecvWifiResult()` ([Wi-Fi configuration result](#read-wifi-configuration-results)) returns `true`.
 5. Use `GetWifiResutlf()` to judge if the configuration is successful.
 6. After a successful change, reconnect to the robot’s new hotspot.
 7. Recheck IP reachability, the SDK connection, and the robot’s fault status.
 
 ## Attention
 
-- Do not assume that the new configuration is effective immediately after `SetWifi()` calls.
+- Do not assume that the new configuration is effective immediately after `SetWifi()` ([Wi-Fi configuration](#set-wifi-info)) calls.
 - Changing Wi-Fi settings interrupts UDP communication. Allow time for the application to reconnect.
 - Use characters and lengths that the device supports for the SSID and password. The specific limits depend on the installed firmware.
 - Keep Wi-Fi passwords out of public code repositories, logs, and commit records.

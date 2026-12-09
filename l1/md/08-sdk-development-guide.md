@@ -72,7 +72,7 @@ ping -c 4 192.168.234.1
 ./build/example/remote_control
 ```
 
-该 Demo 使用 `ROLE_REMOTE` 身份。程序启动后可使用以下基础按键：
+该 Demo 使用 `ROLE_REMOTE`（[通信身份与控制权](./03-system-architecture.md#控制权类型)） 身份。程序启动后可使用以下基础按键：
 
 | 按键 | 操作 |
 | --- | --- |
@@ -95,7 +95,7 @@ ping -c 4 192.168.234.1
 ./build/example/sdk_control
 ```
 
-`sdk_control` 使用 `ROLE_SDK` 身份，必须先申请 SDK 控制权：
+`sdk_control` 使用 `ROLE_SDK`（[通信身份与控制权](./03-system-architecture.md#控制权类型)） 身份，必须先申请 SDK 控制权：
 
 1. 按 `k` 发送 SDK 控制权请求。
 2. 按 `i` 查看功能模式反馈，确认控制权已经切换。
@@ -104,7 +104,7 @@ ping -c 4 192.168.234.1
 5. 按 `r` 请求恢复 Remote 控制权，并再次查看模式反馈。
 6. 按 `Ctrl+C` 退出程序。
 
-创建 `ZsibotExecutor(Role::ROLE_SDK)` 只设置通信身份，不代表程序已经取得运动控制权。
+创建 `ZsibotExecutor(Role::ROLE_SDK)`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） 只设置通信身份，不代表程序已经取得运动控制权。
 
 ### 8. 恢复终端
 
@@ -119,7 +119,7 @@ reset
 
 | 开发目标 | 使用接口 | 运行位置 | 建议起点 |
 | --- | --- | --- | --- |
-| 状态读取、姿态切换、连续运动和任务控制 | HighLevel `ZsibotExecutor` | Linux x86_64 或 aarch64 开发主机 | 先运行官方 HighLevel 示例 |
+| 状态读取、姿态切换、连续运动和任务控制 | HighLevel `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） | Linux x86_64 或 aarch64 开发主机 | 先运行官方 HighLevel 示例 |
 
 ## 构建说明
 
@@ -169,10 +169,10 @@ sudo cmake --build build --target install
 
 | 示例 | 构造身份 | 主要用途 | 控制权要求 |
 | --- | --- | --- | --- |
-| `remote_control.cpp` | 默认 `ROLE_REMOTE` | 键盘遥控和 HighLevel 状态读取 | 遥控流程 |
+| `remote_control.cpp` | 默认 `ROLE_REMOTE`（[通信身份与控制权](./03-system-architecture.md#控制权类型)） | 键盘遥控和 HighLevel 状态读取 | 遥控流程 |
 | `sdk_control.cpp` | `ROLE_SDK` | 算法程序和自动控制流程验证 | 发送 SDK 控制权命令并确认模式反馈 |
 
-两个示例都使用非阻塞终端输入，通过 `SetRemote()` 发送连续运动量，通过 `SetCmd()` 发送离散命令。控制权定义见[硬件、软件与结构架构](./03-system-architecture.md)，命令和状态确认方式见[控制指令接口](./06-01-control-commands.md)。Demo 用于接口验证，正式应用仍需实现连接检查、控制权确认、超时停止和异常退出保护。
+两个示例都使用非阻塞终端输入，通过 `SetRemote()`（[连续运动输入](./06-01-control-commands.md#设置连续运动输入)） 发送连续运动量，通过 `SetCmd()`（[离散命令](./06-01-control-commands.md#发送离散命令)） 发送离散命令。控制权定义见[硬件、软件与结构架构](./03-system-architecture.md)，命令和状态确认方式见[控制指令接口](./06-01-control-commands.md)。Demo 用于接口验证，正式应用仍需实现连接检查、控制权确认、超时停止和异常退出保护。
 
 ## 创建自己的 HighLevel 工程
 
@@ -221,8 +221,8 @@ cmake --build .
 | 找不到 `CMakeLists.txt` | 当前目录 | 回到 SDK 根目录后重新配置 |
 | 找不到 `libzsibot.a` | SDK 包完整性、`uname -m`、`ZSIBOT_ARCH` | 使用与目标架构一致的静态库 |
 | 出现 C++ 标准相关错误 | 编译器和工程标准 | 使用支持 C++20 的编译器，并保持 `CMAKE_CXX_STANDARD 20` |
-| `ping` 成功但 `IsConnected()` 为 `false` | UDP 双向通信、接收端口、防火墙、机器人状态 | 继续检查 8080/UDP 接收和 8081/UDP 发送链路 |
-| `sdk_control` 可以连接但运动命令无效 | 控制权和功能模式 | 请求 SDK 控制权并确认 `GetFunctionMode()` 反馈 |
+| `ping` 成功但 `IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)） 为 `false` | UDP 双向通信、接收端口、防火墙、机器人状态 | 继续检查 8080/UDP 接收和 8081/UDP 发送链路 |
+| `sdk_control` 可以连接但运动命令无效 | 控制权和功能模式 | 请求 SDK 控制权并确认 `GetFunctionMode()`（[速度与模式查询](./06-02-real-time-sensor-data.md#获取速度和模式)） 反馈 |
 | 程序退出后终端不显示输入 | 终端回显状态 | 执行 `stty sane`，必要时执行 `reset` |
 | Windows 链接静态库失败 | 平台格式 | 当前静态库仅支持 Linux x86_64 和 aarch64 |
 | SSH 正常但示例无法连接 | SSH 与 SDK UDP 是不同通道 | 单独检查 SDK IP、端口、状态接收和防火墙 |

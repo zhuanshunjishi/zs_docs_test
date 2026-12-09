@@ -10,17 +10,17 @@ SDK 源码、版本说明和示例程序见 GitHub：[zsibot/genisom_l1_sdk](htt
 
 按照接口功能，本部分拆分为五个独立文档。五个文档对应红框中的“控制指令端口、传感器实时上报端口、心跳检测端口、WiFi 热点配置端口和故障信息查询端口”。
 
-需要注意：当前 SDK 的五类服务不是五个互相独立的网络端口，而是共用同一组 UDP 通信通道。应用程序统一通过 `ZsibotExecutor` 使用这些接口，不需要自行创建多个 socket，也不应重复绑定 SDK 正在使用的端口。
+需要注意：当前 SDK 的五类服务不是五个互相独立的网络端口，而是共用同一组 UDP 通信通道。应用程序统一通过 `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） 使用这些接口，不需要自行创建多个 socket，也不应重复绑定 SDK 正在使用的端口。
 
 ## 五个接口文档
 
 | 接口文档 | 主要内容 | 主要 SDK 入口 |
 | --- | --- | --- |
-| [控制指令接口](./06-01-control-commands.md) | 发送离散动作命令和连续运动输入，申请 SDK 控制权 | `SetCmd()`、`SetRemote()`、`ZsibotExecutor` |
-| [传感器实时上报接口](./06-02-real-time-sensor-data.md) | 读取电量、姿态、速度、里程计、电机和关节状态 | `GetPower()`、`GetQuaternion()`、`GetLeg*Joint()` |
-| [心跳检测接口](./06-03-heartbeat.md) | 维护通信心跳并判断 SDK 与机器人是否连接 | `IsConnected()` |
-| [WiFi 热点配置接口](./06-04-wifi-hotspot-configuration.md) | 修改机器人 WiFi 名称和密码，读取异步配置结果 | `SetWifi()`、`GetWifiResutlf()`、`IsRecvWifiResult()` |
-| [故障信息查询接口](./06-05-fault-information.md) | 读取机器人最近一次上报的故障列表 | `GetFaultInfo()` |
+| [控制指令接口](./06-01-control-commands.md) | 发送离散动作命令和连续运动输入，申请 SDK 控制权 | `SetCmd()`（[离散命令](./06-01-control-commands.md#发送离散命令)）、`SetRemote()`（[连续运动输入](./06-01-control-commands.md#设置连续运动输入)）、`ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） |
+| [传感器实时上报接口](./06-02-real-time-sensor-data.md) | 读取电量、姿态、速度、里程计、电机和关节状态 | `GetPower()`（[基础信息查询](./06-02-real-time-sensor-data.md#获取基础信息)）、`GetQuaternion()`（[IMU 与姿态接口](./06-02-real-time-sensor-data.md#获取-imu-和姿态数据)）、`GetLeg*Joint()`（[电机与关节接口](./06-02-real-time-sensor-data.md#获取电机和关节数据)） |
+| [心跳检测接口](./06-03-heartbeat.md) | 维护通信心跳并判断 SDK 与机器人是否连接 | `IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)） |
+| [WiFi 热点配置接口](./06-04-wifi-hotspot-configuration.md) | 修改机器人 WiFi 名称和密码，读取异步配置结果 | `SetWifi()`（[Wi-Fi 设置接口](./06-04-wifi-hotspot-configuration.md#设置-wifi-信息)）、`GetWifiResutlf()`、`IsRecvWifiResult()`（[Wi-Fi 配置结果](./06-04-wifi-hotspot-configuration.md#读取-wifi-配置结果)） |
+| [故障信息查询接口](./06-05-fault-information.md) | 读取机器人最近一次上报的故障列表 | `GetFaultInfo()`（[故障查询接口](./06-05-fault-information.md#获取故障信息)） |
 
 ## 默认网络配置
 
@@ -34,16 +34,16 @@ SDK 源码、版本说明和示例程序见 GitHub：[zsibot/genisom_l1_sdk](htt
 | 心跳周期 | 50 ms |
 | 连接超时判断 | SDK 内部心跳计时超过 5 s，或尚未收到机器人数据时视为未连接 |
 
-如果需要修改 IP 或端口，应在构造 `ZsibotExecutor` 时传入参数。应用层一般不需要自己创建 UDP socket，也不需要重复发送心跳。
+如果需要修改 IP 或端口，应在构造 `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） 时传入参数。应用层一般不需要自己创建 UDP socket，也不需要重复发送心跳。
 
 ## 推荐调用顺序
 
-1. 创建 `ZsibotExecutor`。
-2. 等待 [心跳检测接口](./06-03-heartbeat.md)中的 `IsConnected()` 返回 `true`。
-3. 调用 [控制指令接口](./06-01-control-commands.md)中的 `CMD_SDK_CONTROL_RIGHT` 请求控制权。
-4. 读取 [传感器实时上报接口](./06-02-real-time-sensor-data.md)中的功能模式，确认 `GetFunctionMode() == FunctionMode::FM_SDK`；控制模式只用于判断站立、趴下、移动等状态。
+1. 创建 `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)）。
+2. 等待 [心跳检测接口](./06-03-heartbeat.md#检查连接状态)中的 `IsConnected()` 返回 `true`。
+3. 调用 [控制指令接口](./06-01-control-commands.md#cmdcode-相关定义)中的 `CMD_SDK_CONTROL_RIGHT` 请求控制权。
+4. 读取 [传感器实时上报接口](./06-02-real-time-sensor-data.md#获取速度和模式)中的功能模式，确认 `GetFunctionMode() == FunctionMode::FM_SDK`；控制模式只用于判断站立、趴下、移动等状态。
 5. 读取 [故障信息查询接口](./06-05-fault-information.md)确认当前没有需要处理的故障。
-6. 根据需要发送 `SetCmd()` 或 `SetRemote()`。
+6. 根据需要发送 `SetCmd()`（[离散命令](./06-01-control-commands.md#发送离散命令)） 或 `SetRemote()`（[连续运动输入](./06-01-control-commands.md#设置连续运动输入)）。
 7. 运行期间持续读取传感器、连接状态和故障信息。
 8. 断网、心跳超时、故障等级升高或程序异常时，停止发送运动指令并进入安全状态。
 
@@ -100,7 +100,7 @@ int main()
 
 - 五个文档按服务功能拆分，不代表当前 SDK 存在五个独立 UDP socket。
 - 发送端口 `8081` 和接收端口 `8080` 由 SDK 执行器统一管理。
-- `IsConnected()` 只能说明通信链路有效，不能代替控制权确认。现场测试时应保留遥控器接管方式。
+- `IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)） 只能说明通信链路有效，不能代替控制权确认。现场测试时应保留遥控器接管方式。
 - 状态读取函数获取的是最近一次缓存数据，使用前应检查连接状态和数据是否合理。
 - WiFi 配置会导致网络连接变化，程序应做好重连处理。
 - 故障信息应在启动、运动前和运行过程中持续检查。

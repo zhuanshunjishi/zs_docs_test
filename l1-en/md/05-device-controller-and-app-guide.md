@@ -12,7 +12,7 @@
 - Limit the first test to reading the robot state, standing up, lying down, and making small movements.
 - If the software stops responding, have someone on site take over using physical controls. Do not rely solely on the remote program.
 
-`CMD_EMERGENCY_STOP` triggers a software emergency stop. Keep the remote controller available for on-site takeover during tests.
+When controlling the robot through the L1 HighLevel SDK, the application can send the [software emergency stop command](./06-01-control-commands.md#send-a-discrete-command) `CmdCode::CMD_EMERGENCY_STOP`. Before on-site testing, verify that the operator can take over using a connected physical remote controller.
 
 ### Motion and Stunt Risks
 
@@ -169,7 +169,7 @@ ping -c 4 192.168.234.1
 
 ![Successful ping to the robot](../assets/images/ping-success.png)
 
-A successful `ping` verifies IP reachability only. Use `IsConnected()` to check whether the SDK has received UDP state data.
+A successful `ping` verifies IP reachability only. Use `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) to check whether the SDK has received UDP state data.
 
 ## SSH Login
 

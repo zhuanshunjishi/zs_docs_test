@@ -19,6 +19,16 @@
   overflow-x: auto;
 }
 
+.vp-doc .specification-table-scrollable {
+  cursor: grab;
+}
+
+.vp-doc .specification-table-dragging,
+.vp-doc .specification-table-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
 .vp-doc .specification-table table {
   display: table;
   width: 100%;

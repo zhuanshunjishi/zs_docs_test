@@ -24,7 +24,7 @@ The fault information interface is marked in red in the diagram. Faults arrive w
 | Function Prototype | `std::vector<FaultInfo> GetFaultInfo() const` |
 | Function Overview | Read the fault list in the latest `fault_info` status message |
 | Parameter | None |
-| Return value | A list of `FaultInfo` entries, typically empty when there are no faults |
+| Return value | A list of `FaultInfo` ([fault information fields](#faultinfo-structure)) entries, typically empty when there are no faults |
 | Notes | Current public API provides a status-read function, with no separate `QueryFault()` request function |
 
 ### FaultInfo Structure
@@ -70,4 +70,4 @@ The application should check faults at least at the following times.
 - When a fault is reported, determine the response using `level`, `error_code`, motor temperature, battery state, and current motion mode.
 - If fault severity increases or you observe loss of control, unusual noise, odor, or overheating, stop movement immediately and take over using the available on-site safety controls.
 - Retain the original module, submodule, code, severity, and description for unknown faults so they can be investigated.
-- Fault information is part of the status report. Confirm that `IsConnected()` returns `true` before reading the fault list.
+- Fault information is part of the status report. Confirm that `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) returns `true` before reading the fault list.

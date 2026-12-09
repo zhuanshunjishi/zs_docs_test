@@ -31,19 +31,19 @@
         <br><strong>L1-W</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-edu.jpeg"><img src="../assets/images/products/l1-edu.jpeg" alt="L1 EDU" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-edu.png"><img class="product-cutout" src="../assets/images/products/l1-edu-thumb.png" alt="L1 EDU" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>L1 EDU</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-w-edu.jpeg"><img src="../assets/images/products/l1-w-edu.jpeg" alt="L1-W EDU" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-w-edu.png"><img class="product-cutout" src="../assets/images/products/l1-w-edu-thumb.png" alt="L1-W EDU" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>L1-W EDU</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-edu.jpeg"><img src="../assets/images/products/l1-edu.jpeg" alt="L1 EDU 智航 Pro 版" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-edu.png"><img class="product-cutout" src="../assets/images/products/l1-edu-thumb.png" alt="L1 EDU 智航 Pro 版" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>L1 EDU<br>智航 Pro 版</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-w-edu.jpeg"><img src="../assets/images/products/l1-w-edu.jpeg" alt="L1-W EDU 智航 Pro 版" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-w-edu.png"><img class="product-cutout" src="../assets/images/products/l1-w-edu-thumb.png" alt="L1-W EDU 智航 Pro 版" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>L1-W EDU<br>智航 Pro 版</strong>
       </th>
     </tr>
@@ -213,8 +213,8 @@
     </tr>
     <tr>
       <th class="specification-label">最长续航里程</th>
-      <td>6 km</td>
-      <td>9 km</td>
+      <td>6 km<br><small>1 m/s，无负载</small></td>
+      <td>9 km<br><small>1 m/s，无负载</small></td>
       <td>/</td>
       <td>/</td>
       <td>/</td>
@@ -382,10 +382,10 @@
 
 - 重点是步态、平衡、关节控制或通用四足开发时，优先选择 L1。
 - 重点是轮式移动、低噪音、较长续航里程和轮足控制时，选择 L1-W。
-- 需要激光雷达、深度相机、Orin NX、GNSS/RTK、5G 或 ROS 导航开发环境时，选择 EDU。
-- 希望直接获得建图、定位、导航、规划、避障和回充软件能力时，选择智航 Pro 版。
-- EDU 上装会占用本体载荷并增加功耗。计算可用载荷和续航时，不能直接照搬裸机参数。
-- 智航 Pro包含的“回充”是软件能力，实际自动回充还需要充电桩、机身电极片和正确配置的地图定位环境，详见[配件列表](./02-accessories.md#charging-dock)。
+- 需要激光雷达、深度相机、Orin NX、GNSS/RTK、5G 或 ROS 导航开发环境时，选择 EDU 版本。
+- 希望直接获得建图、定位、导航、规划、避障和回充软件集成功能时，选择EDU--智航 Pro 版本。
+- EDU 版本 上装会占用本体载荷并增加功耗。计算可用载荷和续航时，不能直接照搬裸机参数。
+- 智航 Pro 包含的“回充”是软件能力，实际自动回充还需要充电桩、机身电极片和正确配置的地图定位环境，详见[配件列表](./02-accessories.md#charging-dock)。
 
 <a id="developer-differences"></a>
 
@@ -393,7 +393,7 @@
 
 ### SDK 机型识别
 
-钢镚L1 SDK 的 <code>Model</code> 枚举可区分点足和轮足机型：
+钢镚L1 SDK 的 <code>Model</code>（[机型枚举](./06-02-real-time-sensor-data.md#model)） 枚举可区分点足和轮足机型：
 
 <div class="specification-table model-table" role="region" aria-label="SDK 机型枚举表" tabindex="0">
 <table>
@@ -419,7 +419,7 @@
 </table>
 </div>
 
-程序启动后应先调用 <code>GetModel()</code>，再按返回机型启用对应功能：
+程序启动后应先调用 <code>GetModel()</code>（[基础信息查询](./06-02-real-time-sensor-data.md#获取基础信息)），再按返回机型启用对应功能：
 
 ```cpp
 const auto model = robot.GetModel();

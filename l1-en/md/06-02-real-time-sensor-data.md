@@ -6,7 +6,7 @@
 
 The real-time sensor reporting interface is marked in red in the diagram. The robot sends state data to the SDK on UDP receive port `8080`. The SDK receive thread parses and caches the latest data. Applications read the cache through SDK getters.
 
-Check `IsConnected()` before reading state. Getters typically read cached data. How recent the data is depends on the robot’s reporting interval and when the application reads it.
+Check `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) before reading state. Getters typically read cached data. How recent the data is depends on the robot’s reporting interval and when the application reads it.
 
 ## Communications Parameters
 
@@ -21,14 +21,14 @@ Check `IsConnected()` before reading state. Getters typically read cached data. 
 
 | Message Type | Corresponding | Common SDK functions |
 | --- | --- | --- |
-| `dog_state` | Basic information on electricity, temperature, equipment name, WiFi SSID, serial number, model, etc. | `GetPower()`, `GetTemperature()`, `GetSn()`, `GetDevName()`, `GetWifiSsid()`, `GetModel()` |
+| `dog_state` | Basic information on electricity, temperature, equipment name, WiFi SSID, serial number, model, etc. | `GetPower()`, `GetTemperature()`, `GetSn()`, `GetDevName()`, `GetWifiSsid()`, `GetModel()` ([basic state queries](#access-to-basic-information)) |
 | `version` | Motion control and task software versions | `GetVersion()` |
-| `speed_set` | Current speed level | `GetSpeedLevel()` |
-| `feedback` | Function mode, control mode, motion mode, motion type, and motor temperatures | `GetFunctionMode()`, `GetControlMode()`, `GetMotionMode()`, `GetMotionType()`, `GetMotorTemp()` |
-| `imu_info` | Quaternion, roll, pitch, and yaw, plus body-frame linear acceleration and angular velocity | `GetQuaternion()`, `GetRPY()`, `GetBodyAcc()`, `GetBodyGyro()` |
-| `odom_info` | Position and velocity in the world and body frames | `GetPosition()`, `GetWorldVelocity()`, `GetBodyVelocity()` |
+| `speed_set` | Current speed level | `GetSpeedLevel()` ([speed and mode queries](#retrieving-speed-and-mode)) |
+| `feedback` | Function mode, control mode, motion mode, motion type, and motor temperatures | `GetFunctionMode()`, `GetControlMode()`, `GetMotionMode()`, `GetMotionType()`, `GetMotorTemp()` ([motor and joint queries](#access-to-electrical-and-joint-data)) |
+| `imu_info` | Quaternion, roll, pitch, and yaw, plus body-frame linear acceleration and angular velocity | `GetQuaternion()`, `GetRPY()`, `GetBodyAcc()`, `GetBodyGyro()` ([IMU and attitude queries](#accessing-imu-and-attitude-data)) |
+| `odom_info` | Position and velocity in the world and body frames | `GetPosition()`, `GetWorldVelocity()`, `GetBodyVelocity()` ([odometry queries](#retrieving-mileage-data)) |
 | `leg_joint_info` | Joint angles, angular velocities, and torques for all 4 legs | `GetLeg*Joint()`, `GetLeg*JointVel()`, `GetLeg*JointTorque()` |
-| `dev_info` | Battery voltage, current, temperature, charge level, and error codes | `GetBatteryInfo()` |
+| `dev_info` | Battery voltage, current, temperature, charge level, and error codes | `GetBatteryInfo()` ([battery status query](#get-battery-information)) |
 
 ## Access to Basic Information
 
@@ -180,7 +180,7 @@ The joint name of each leg is `abad`, `hip`, `knee`, `foot`. Angles are in rad, 
 | Function Overview | Read battery detail status |
 | Parameter | None |
 | Return value | `current`: current; `error`: battery code error; `power`: percentage of electricity; `temp`: temperature; `volt`: voltage |
-| Notes | Unit and specific security thresholds based on `BatteryInfo` definitions and actual hardware specifications |
+| Notes | Unit and specific security thresholds based on `BatteryInfo` ([battery status fields](#batteryinfo-structure)) definitions and actual hardware specifications |
 
 ### BatteryInfo Structure
 
@@ -196,5 +196,5 @@ The joint name of each leg is `abad`, `hip`, `knee`, `foot`. Angles are in rad, 
 
 - Status data are the most recently reported caches and do not guarantee that each call triggers a new network reception.
 - When using attitude, velocity and joint data to participate in control, the state of connection, data time and data should be checked for reasonable range.
-- The type of machine may differ from the sensor, rotor and load, and the application should be read `GetModel()` before the corresponding function is activated.
+- The type of machine may differ from the sensor, rotor and load, and the application should be read `GetModel()` ([basic state queries](#access-to-basic-information)) before the corresponding function is activated.
 - Information on electrical temperature, battery state and failure shall be continuously checked before and during operation.

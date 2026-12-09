@@ -51,7 +51,7 @@ The diagram shows the robot’s functional layers. See the SDK reference for pub
 
 ### SDK Capacity
 
-The Genisom L1 SDK exposes a unified HighLevel C++ interface through `zsibot::ZsibotExecutor`.
+The Genisom L1 SDK exposes a unified HighLevel C++ interface through `zsibot::ZsibotExecutor` ([executor setup](./06-01-control-commands.md#create-sdk-executor)).
 
 The SDK supports these operations.
 
@@ -70,7 +70,7 @@ The SDK supports these operations.
 | SDK | Secondary development of navigation control | Responds to lower speed commands, such as 0.05 m/s during return-to-dock maneuvers |
 | General SDK | Universal secondary development navigation control | Respond to larger speed commands (e.g. 3 m/s, climbing stairs etc.) |
 
-`Role` identifies how the program connects to the SDK. Control ownership indicates which control source the robot currently accepts. After constructing the executor with `ROLE_SDK`, send the appropriate control request and confirm the switch with `GetFunctionMode()`.
+`Role` identifies how the program connects to the SDK. Control ownership indicates which control source the robot currently accepts. After constructing the executor with `ROLE_SDK`, send the appropriate control request and confirm the switch with `GetFunctionMode()` ([speed and mode queries](./06-02-real-time-sensor-data.md#retrieving-speed-and-mode)).
 
 ![L1 SDK Scheduling of requests for control](../diagrams/sdk-control-sequence.svg)
 
@@ -80,7 +80,7 @@ The SDK supports these operations.
 
 ![L1 HighLevel communications structure](../diagrams/highlevel-communication.svg)
 
-Constructing `ZsibotExecutor` starts the communication threads. Public getters return the latest cached state. The destructor stops communication and waits for the threads to exit.
+Constructing `ZsibotExecutor` ([executor setup](./06-01-control-commands.md#create-sdk-executor)) starts the communication threads. Public getters return the latest cached state. The destructor stops communication and waits for the threads to exit.
 
 ### JSON Over UDP
 
@@ -101,7 +101,7 @@ JSON structures commands, communication roles, remote control inputs, and state 
 
 The SDK sends periodic heartbeats to maintain its communication role and check whether the connection is still valid.
 
-`IsConnected()` returns `true` when both conditions are met.
+`IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) returns `true` when both conditions are met.
 
 1. The SDK has received at least one packet from the robot.
 2. The SDK’s heartbeat timer is within the connection timeout.

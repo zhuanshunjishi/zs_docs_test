@@ -171,7 +171,7 @@ if __name__ == "__main__":
     main()
 ```
 
-运行脚本后按 `q` 退出。`CAP_PROP_BUFFERSIZE` 是否生效取决于当前 OpenCV 和 FFmpeg 后端；出现画面累积延迟时，可改用下一节的 GStreamer 管道。
+运行脚本后按 `q` 退出。`CAP_PROP_BUFFERSIZE`（[OpenCV 缓冲属性](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html#:~:text=CAP_PROP_BUFFERSIZE)） 是否生效取决于当前 OpenCV 和 FFmpeg 后端；出现画面累积延迟时，可改用下一节的 GStreamer 管道。
 
 ## OpenCV 使用 GStreamer
 
@@ -183,7 +183,7 @@ if __name__ == "__main__":
 python3 -c "import cv2; print(cv2.getBuildInformation())" | grep GStreamer
 ```
 
-输出中应显示 `GStreamer: YES`。如果显示 `NO`，当前 OpenCV 无法使用 `cv2.CAP_GSTREAMER`，应改用 FFmpeg 后端或安装带 GStreamer 支持的 OpenCV。
+输出中应显示 `GStreamer: YES`。如果显示 `NO`，当前 OpenCV 无法使用 `cv2.CAP_GSTREAMER`（[OpenCV 后端说明](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html#:~:text=CAP_GSTREAMER)），应改用 FFmpeg 后端或安装带 GStreamer 支持的 OpenCV。
 
 ### Python 示例
 
@@ -225,13 +225,13 @@ if __name__ == "__main__":
     main()
 ```
 
-`drop=true max-buffers=1` 会丢弃积压帧，适合优先保证实时性的显示和视觉处理场景。
+`drop=true max-buffers=1`（[GStreamer 缓冲队列](https://gstreamer.freedesktop.org/documentation/app/appsink.html#appsink:max-buffers)） 会丢弃积压帧，适合优先保证实时性的显示和视觉处理场景。
 
 ## 延迟优化
 
 - 优先使用有线网络或信号稳定的 Wi-Fi，避免开发设备同时进行大流量下载。
 - FFplay 使用 `-rtsp_transport tcp`、`-fflags nobuffer` 和 `-flags low_delay`。
-- GStreamer 将 `latency` 设为较小值，并在 `appsink` 中设置 `drop=true max-buffers=1`。
+- GStreamer 将 `latency`（[GStreamer 延迟属性](https://gstreamer.freedesktop.org/documentation/rtsp/rtspsrc.html#rtspsrc:latency)） 设为较小值，并在 `appsink` 中设置 `drop=true max-buffers=1`（[GStreamer 缓冲队列](https://gstreamer.freedesktop.org/documentation/app/appsink.html#appsink:max-buffers)）。
 - OpenCV 处理循环不要执行耗时阻塞操作；推理、存盘和显示可拆分到不同线程。
 - 只需要算法输入时，不要额外执行 `resize` 或重复颜色转换。
 - TCP 在丢包环境下通常更稳定，但可能因重传增加延迟；应结合现场网络情况测试。

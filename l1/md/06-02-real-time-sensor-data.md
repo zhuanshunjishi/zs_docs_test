@@ -6,7 +6,7 @@
 
 传感器实时上报接口用于接收机器人本体状态，对应红框中的“传感器实时上报端口”。机器人通过 UDP 接收端口 `8080` 向 SDK 上报状态，SDK 在接收线程中解析并缓存最近一次数据，应用程序通过查询函数读取缓存。
 
-读取状态前应先检查 `IsConnected()`。状态读取函数通常不会主动触发新的网络请求，数据是否最新取决于机器人上报周期和应用读取时间。
+读取状态前应先检查 `IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)）。状态读取函数通常不会主动触发新的网络请求，数据是否最新取决于机器人上报周期和应用读取时间。
 
 ## 通信参数
 
@@ -21,14 +21,14 @@
 
 | 消息类型 | 对应内容 | 常用 SDK 函数 |
 | --- | --- | --- |
-| `dog_state` | 电量、温度、设备名、WiFi SSID、序列号、型号等基础信息 | `GetPower()`、`GetTemperature()`、`GetSn()`、`GetDevName()`、`GetWifiSsid()`、`GetModel()` |
+| `dog_state` | 电量、温度、设备名、WiFi SSID、序列号、型号等基础信息 | `GetPower()`、`GetTemperature()`、`GetSn()`、`GetDevName()`、`GetWifiSsid()`、`GetModel()`（[基础信息查询](#获取基础信息)） |
 | `version` | 运控版本和任务版本 | `GetVersion()` |
-| `speed_set` | 当前速度等级 | `GetSpeedLevel()` |
-| `feedback` | 功能模式、控制模式、运动模式、运动类型和电机温度 | `GetFunctionMode()`、`GetControlMode()`、`GetMotionMode()`、`GetMotionType()`、`GetMotorTemp()` |
-| `imu_info` | 四元数、RPY、机体加速度和机体角速度 | `GetQuaternion()`、`GetRPY()`、`GetBodyAcc()`、`GetBodyGyro()` |
-| `odom_info` | 位置、世界速度和机体速度 | `GetPosition()`、`GetWorldVelocity()`、`GetBodyVelocity()` |
+| `speed_set` | 当前速度等级 | `GetSpeedLevel()`（[速度与模式查询](#获取速度和模式)） |
+| `feedback` | 功能模式、控制模式、运动模式、运动类型和电机温度 | `GetFunctionMode()`、`GetControlMode()`、`GetMotionMode()`、`GetMotionType()`、`GetMotorTemp()`（[电机与关节接口](#获取电机和关节数据)） |
+| `imu_info` | 四元数、RPY、机体加速度和机体角速度 | `GetQuaternion()`、`GetRPY()`、`GetBodyAcc()`、`GetBodyGyro()`（[IMU 与姿态接口](#获取-imu-和姿态数据)） |
+| `odom_info` | 位置、世界速度和机体速度 | `GetPosition()`、`GetWorldVelocity()`、`GetBodyVelocity()`（[里程计接口](#获取里程计数据)） |
 | `leg_joint_info` | 4 条腿的角度、角速度和力矩 | `GetLeg*Joint()`、`GetLeg*JointVel()`、`GetLeg*JointTorque()` |
-| `dev_info` | 电池电压、电流、温度、电量和错误码 | `GetBatteryInfo()` |
+| `dev_info` | 电池电压、电流、温度、电量和错误码 | `GetBatteryInfo()`（[电池状态接口](#获取电池信息)） |
 
 ## 获取基础信息
 
@@ -180,7 +180,7 @@
 | 功能概述 | 读取电池详细状态 |
 | 参数 | 无 |
 | 返回值 | `current`：电流；`error`：电池错误码；`power`：电量百分比；`temp`：温度；`volt`：电压 |
-| 备注 | 单位和具体安全阈值以 `BatteryInfo` 定义及实际硬件规格为准 |
+| 备注 | 单位和具体安全阈值以 `BatteryInfo`（[电池状态字段](#batteryinfo-结构体)） 定义及实际硬件规格为准 |
 
 ### BatteryInfo 结构体
 
@@ -196,5 +196,5 @@
 
 - 状态数据是最近一次上报的缓存，不保证每次调用都触发新的网络接收。
 - 使用姿态、速度和关节数据参与控制时，应检查连接状态、数据时间和数据是否处于合理范围。
-- 机型不同，传感器、轮毂电机和上装状态可能不同，应用应先读取 `GetModel()` 再启用对应功能。
+- 机型不同，传感器、轮毂电机和上装状态可能不同，应用应先读取 `GetModel()`（[基础信息查询](#获取基础信息)） 再启用对应功能。
 - 电机温度、电池状态和故障信息应在运动前和运行过程中持续检查。

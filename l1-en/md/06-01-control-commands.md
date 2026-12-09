@@ -4,7 +4,7 @@
 
 ## Interface Description
 
-The control command interface is marked in red in the diagram. Use it to send discrete actions and continuous motion input. `ZsibotExecutor` manages UDP send port `8081` for the application.
+The control command interface is marked in red in the diagram. Use it to send discrete actions and continuous motion input. `ZsibotExecutor` ([executor setup](#create-sdk-executor)) manages UDP send port `8081` for the application.
 
 Before sending motion commands, confirm that the robot is connected and in the correct control mode, then request SDK control.
 
@@ -26,9 +26,9 @@ Before sending motion commands, confirm that the robot is connected and in the c
 | Function Overview | Create the SDK executor and start the send, receive, and heartbeat threads |
 | Parameter | `role`: communication role; `send_ip`: Robot IP;  `send_port`: sending port; `recv_port`: Receiving port |
 | Return value | None. If construction fails, the SDK may throw an exception. |
-| Notes | When using SDK control instructions, it is recommended to enter `Role::ROLE_SDK` and then send `CMD_SDK_CONTROL_RIGHT` requesting control |
+| Notes | When using SDK control instructions, it is recommended to enter `Role::ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) and then send `CMD_SDK_CONTROL_RIGHT` ([command values](#cmdcode-related-definitions)) requesting control |
 
-The destructor stops the communication thread and releases network resources. Before exiting, stop the robot, send `CMD_REMOTE_CONTROL_RIGHT`, and check `GetFunctionMode()` to confirm remote control has been restored.
+The destructor stops the communication thread and releases network resources. Before exiting, stop the robot, send `CMD_REMOTE_CONTROL_RIGHT`, and check `GetFunctionMode()` ([speed and mode queries](./06-02-real-time-sensor-data.md#retrieving-speed-and-mode)) to confirm remote control has been restored.
 
 | Field | Contents |
 | --- | --- |
@@ -46,7 +46,7 @@ The destructor stops the communication thread and releases network resources. Be
 | Function Name | `SetCmd` |
 | Function Prototype | `void SetCmd(CmdCode cmd_code)` |
 | Function Overview | Send commands for standing, lying down, emergency stop, mode changes, and stunts. |
-| Parameter | `cmd_code`: `CmdCode` Enumeration values |
+| Parameter | `cmd_code`: `CmdCode` ([command values](#cmdcode-related-definitions)) Enumeration values |
 | Return value | None. Commands accepted by robots need to read feedback confirmation |
 | Notes | `CMD_SDK_CONTROL_RIGHT` For application of SDK control; jumps, forward jumps, back flips, etc. require entry into laboratory mode and confirmation of current type support |
 
@@ -72,9 +72,9 @@ The destructor stops the communication thread and releases network resources. Be
 | `CMD_SDK_CONTROL_RIGHT` | Secondary development of navigation control | Responds to lower speed commands, such as 0.05 m/s during return-to-dock maneuvers |
 | `CMD_GENERAL_SDK_CONTROL_RIGHT` | Universal secondary development navigation control | Respond to larger speed commands (e.g. 3 m/s, climbing stairs etc.) |
 
-> **Choosing an SDK mode:** SDK mode (`CMD_SDK_CONTROL_RIGHT`) and General SDK mode (`CMD_GENERAL_SDK_CONTROL_RIGHT`) use different gaits. SDK mode accepts lower speeds for mapping and returning to charge. General SDK mode supports higher speeds for running and climbing stairs. Choose the mode for the task and verify the mode feedback before testing motion.
+> **Choosing an SDK mode:** SDK mode (`CMD_SDK_CONTROL_RIGHT`) and General SDK mode (`CMD_GENERAL_SDK_CONTROL_RIGHT` ([command values](#cmdcode-related-definitions))) use different gaits. SDK mode accepts lower speeds for mapping and returning to charge. General SDK mode supports higher speeds for running and climbing stairs. Choose the mode for the task and verify the mode feedback before testing motion.
 
-After requesting control, use `GetFunctionMode()` to verify the transition. The communication `Role` and control ownership are separate.
+After requesting control, use `GetFunctionMode()` ([speed and mode queries](./06-02-real-time-sensor-data.md#retrieving-speed-and-mode)) to verify the transition. The communication `Role` ([communication roles and control](./03-system-architecture.md#type-of-control)) and control ownership are separate.
 
 ### CmdCode Related Definitions
 
@@ -106,7 +106,7 @@ After requesting control, use `GetFunctionMode()` to verify the transition. The 
 | `CMD_GENERAL_SDK_CONTROL_RIGHT` | `0xB5` | Request universal SDK control |
 
 > Note: Call `CMD_ENTER_LAB_MODE` before executing jumps, forward jumps, backflips, greeting gestures, two-leg stands, or unloading crouches.
-> Wheeled-legged models (`MODEL_XGW` / `MODEL_XGWHSPD`) cannot jump, jump forward, greet, backflip, or stand on two legs.
+> Wheeled-legged models (`MODEL_XGW` / `MODEL_XGWHSPD` ([model values](./06-02-real-time-sensor-data.md#model))) cannot jump, jump forward, greet, backflip, or stand on two legs.
 
 ## Set Continuous Movement Input
 
@@ -119,7 +119,7 @@ After requesting control, use `GetFunctionMode()` to verify the transition. The 
 | Return value | None |
 | Notes | Joystick values with an absolute value greater than 1 are automatically normalized to `[-1, 1]`. Send `0` for all joystick axes to stop motion. |
 
-Head angle control is available only when the reported control mode is Balance Standing Mode (`CM_BALANCE_STAND_MODE`). In this mode, the third `joy_stick` value controls head yaw, and the fourth controls head pitch.
+Head angle control is available only when the reported control mode is Balance Standing Mode (`CM_BALANCE_STAND_MODE` ([control mode values](./06-02-real-time-sensor-data.md#controlmode))). In this mode, the third `joy_stick` value controls head yaw, and the fourth controls head pitch.
 
 The keyboard example reads direction input from `w`, `s`, `a`, `d`, `q`, and `e`. After 200 ms without any of these inputs, it sends zero for every joystick axis. Pressing `c` also sends all-zero joystick input immediately. This timeout belongs to the keyboard example. Implement your own timeout that resets motion inputs to zero when writing a separate application.
 
@@ -165,17 +165,17 @@ int main()
 
 ## Recommended Call Order
 
-1. Create `ZsibotExecutor`.
-2. Wait for `IsConnected()` to return `true`.
-3. Send `CMD_SDK_CONTROL_RIGHT` to request control.
-4. Verify `GetFunctionMode() == FunctionMode::FM_SDK`. Use `GetControlMode()` to check whether the robot is standing, lying down, or moving.
-5. Call `SetCmd()` or `SetRemote()` as needed.
+1. Create `ZsibotExecutor` ([executor setup](#create-sdk-executor)).
+2. Wait for `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) to return `true`.
+3. Send `CMD_SDK_CONTROL_RIGHT` ([command values](#cmdcode-related-definitions)) to request control.
+4. Verify `GetFunctionMode() == FunctionMode::FM_SDK`. Use `GetControlMode()` ([speed and mode queries](./06-02-real-time-sensor-data.md#retrieving-speed-and-mode)) to check whether the robot is standing, lying down, or moving.
+5. Call `SetCmd()` ([discrete commands](#send-a-discrete-command)) or `SetRemote()` ([continuous motion input](#set-continuous-movement-input)) as needed.
 6. Keep checking the connection state and fault reports during operation.
 7. Stop motion, send `CMD_REMOTE_CONTROL_RIGHT`, and confirm `GetFunctionMode() == FunctionMode::FM_REMOTE` before destroying the executor.
 
 ## Safety Precautions
 
-- `SetCmd()` returns before the action result is available. Check robot feedback to verify that the action completed.
-- Check control ownership separately from `IsConnected()`.
+- `SetCmd()` ([discrete commands](#send-a-discrete-command)) returns before the action result is available. Check robot feedback to verify that the action completed.
+- Check control ownership separately from `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)).
 - Before sending a motion command, clear people, cables, and obstacles. Keep the controller's software emergency stop or damping switch available.
 - Stop sending motion commands and enter a safe state if the network drops, the heartbeat times out, fault severity increases, or the program behaves unexpectedly.
