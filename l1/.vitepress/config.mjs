@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
+import { buildLinkPreviews } from './build-link-previews.mjs'
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -20,7 +21,8 @@ export default defineConfig({
       },
     }],
   },
-  async buildEnd({ srcDir, outDir }) {
+  async buildEnd(config) {
+    const { srcDir, outDir } = config
     // 保留直接下载和点击产品图时使用的原文件路径。
     await Promise.all(
       ['downloads', 'images/products'].map((directory) =>
@@ -29,6 +31,7 @@ export default defineConfig({
         }),
       ),
     )
+    await buildLinkPreviews(config)
   },
   themeConfig: {
     nav: docsNav('l1'),

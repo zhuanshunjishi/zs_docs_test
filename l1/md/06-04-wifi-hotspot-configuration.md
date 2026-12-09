@@ -42,7 +42,7 @@ WiFi 热点配置接口对应红框中的“WiFi 热点配置端口”，用于�
 | --- | --- | --- |
 | `GetWifiResutlf` | `std::optional<bool> GetWifiResutlf() const` | 返回 WiFi 配置结果；`true` 成功，`false` 失败，`std::nullopt` 表示尚未收到结果 |
 | `IsRecvWifiResult` | `bool IsRecvWifiResult() const` | 判断是否已经收到 WiFi 配置结果 |
-| `GetWifiSsid` | `std::string GetWifiSsid() const` | 读取当前状态中的 WiFi SSID |
+| `GetWifiSsid`（[基础信息查询](./06-02-real-time-sensor-data.md#获取基础信息)） | `std::string GetWifiSsid() const` | 读取当前状态中的 WiFi SSID |
 
 > `GetWifiResutlf` 是当前公共头文件中的既有拼写。应用代码应按头文件中的函数名调用，不要自行改成 `GetWifiResult`。
 
@@ -65,17 +65,17 @@ if (robot.IsRecvWifiResult()) {
 
 ## 推荐操作流程
 
-1. 创建 SDK 执行器并确认 `IsConnected()` 为 `true`。
+1. 创建 SDK 执行器并确认 `IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)） 为 `true`。
 2. 读取当前 WiFi 状态，确认当前连接对象正确。
-3. 设置新的 SSID 和密码并调用 `SetWifi()`。
-4. 等待 `IsRecvWifiResult()` 返回 `true`。
+3. 设置新的 SSID 和密码并调用 `SetWifi()`（[Wi-Fi 设置接口](#设置-wifi-信息)）。
+4. 等待 `IsRecvWifiResult()`（[Wi-Fi 配置结果](#读取-wifi-配置结果)） 返回 `true`。
 5. 使用 `GetWifiResutlf()` 判断配置是否成功。
 6. 配置成功后，重新连接新的机器人热点。
 7. 重新确认 IP 可达、SDK 连接状态和机器人故障状态。
 
 ## 注意事项
 
-- 不要在 `SetWifi()` 调用后立即假定新配置已经生效。
+- 不要在 `SetWifi()`（[Wi-Fi 设置接口](#设置-wifi-信息)） 调用后立即假定新配置已经生效。
 - 修改 WiFi 会导致当前 UDP 通信中断，程序应允许一段时间进行重连。
 - SSID 和密码应使用设备支持的字符和长度，具体限制以当前固件为准。
 - 不要把 WiFi 配置密码写入公开代码、日志或提交记录。

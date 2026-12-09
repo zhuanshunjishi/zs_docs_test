@@ -1,0 +1,398 @@
+<script setup>
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, watch } from 'vue'
+import { useData, useRoute, withBase } from 'vitepress'
+import pages from './LinkPreviewPages.json'
+
+const previewId = 'l1-link-preview'
+const { isDark, lang } = useData()
+const route = useRoute()
+const docsRoot = withBase('/').replace(/l1(?:-en)?\/$/, '')
+const imageExtensions = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i
+const attachmentExtensions = /\.(?:7z|csv|docx?|dwg|dxf|gz|pdf|pptx?|rar|stl|step|stp|tar|xlsx?|zip)$/i
+const labels = computed(() => lang.value === 'en'
+  ? { image: 'Image', file: 'File' }
+  : { image: '图片', file: '文件' })
+
+const active = shallowRef(null)
+const panel = shallowRef(null)
+const position = shallowRef(null)
+const failedImage = shallowRef('')
+const imageSrc = computed(() => {
+  const candidate = active.value
+  if (!candidate) return ''
+  if (candidate.image) return candidate.image
+  if (!candidate.thumbnail) return ''
+
+  const theme = isDark.value ? 'dark' : 'light'
+  const extension = candidate.section ? 'webp' : 'jpg'
+  return candidate.thumbnail + '-' + theme + '.' + extension
+})
+const sectionImageStyle = computed(() => {
+  const section = active.value?.section
+  if (!section) return
+
+  const { columns, rows, index } = section
+  return {
+    width: columns * 100 + '%',
+    height: rows * 100 + '%',
+    left: -(index % columns) * 100 + '%',
+    top: -Math.floor(index / columns) * 100 + '%',
+  }
+})
+
+let hoveredLink
+let focusedLink
+let hoveringPanel = false
+let openTimer
+let closeTimer
+
+function findLink(target) {
+  const link = target instanceof Element ? target.closest('a[href]') : null
+  if (!(link instanceof HTMLAnchorElement) || !link.closest('.Layout, .VPLocalSearchBox')) return null
+
+  const href = link.getAttribute('href').trim()
+  return href && href !== '#' && ['http:', 'https:', 'mailto:', 'tel:'].includes(link.protocol)
+    ? link
+    : null
+}
+
+function decode(value) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
+function documentPreview(url, linkTitle) {
+  if (!url.pathname.startsWith(docsRoot)) return null
+
+  const [site, ...segments] = url.pathname.slice(docsRoot.length).split('/')
+  if (!Object.hasOwn(pages, site)) return null
+
+  const relativePath = decode(segments.join('/')).replace(/\/$/, '').replace(/\.(?:html|md)$/i, '')
+  const key = relativePath || 'index'
+  if (!Object.hasOwn(pages[site], key)) return null
+
+  const page = pages[site][key]
+  const slug = key.split('/').pop()
+  const imageRoot = docsRoot + site + '/link-previews/'
+  const fragment = decode(url.hash.slice(1))
+  if (!fragment) return { title: page.title, topics: page.topics, thumbnail: imageRoot + slug }
+
+  const section = Object.hasOwn(page.anchors, fragment) ? page.anchors[fragment] : null
+  const title = section?.title || linkTitle || page.title
+  const detail = title === page.title ? '' : page.title
+  if (!section) return { title, detail }
+
+  return {
+    title,
+    detail,
+    thumbnail: imageRoot + 'sections/' + slug,
+    section: { ...page.sectionGrid, index: section.index },
+  }
+}
+
+function previewContent(link) {
+  const url = new URL(link.href)
+  const linkTitle = [
+    link.textContent,
+    link.getAttribute('aria-label'),
+    link.querySelector('img')?.alt,
+    link.title,
+  ].map(value => value?.replace(/\s+/g, ' ').trim()).find(Boolean)
+
+  if (url.protocol === 'mailto:' || url.protocol === 'tel:') {
+    const address = decode(url.pathname)
+    return { title: linkTitle || address, detail: linkTitle === address ? '' : address }
+  }
+  if (url.origin !== window.location.origin) {
+    return { title: linkTitle || url.host, detail: linkTitle && linkTitle !== url.host ? url.host : '' }
+  }
+
+  const chapter = documentPreview(url, linkTitle)
+  if (chapter) return chapter
+
+  const path = decode(url.pathname)
+  const filename = path.split('/').pop()
+  if (imageExtensions.test(filename)) {
+    return { title: linkTitle || filename, detail: labels.value.image, image: url.href }
+  }
+  if (link.hasAttribute('download') || attachmentExtensions.test(filename) || path.includes('/downloads/')) {
+    return { title: linkTitle || filename, detail: labels.value.file + ' · ' + filename }
+  }
+
+  const destination = path + decode(url.hash)
+  return { title: linkTitle || destination, detail: linkTitle ? destination : '' }
+}
+
+function setDescription(link, enabled) {
+  const ids = (link.getAttribute('aria-describedby') ?? '').split(/\s+/)
+    .filter(id => id && id !== previewId)
+  if (enabled) ids.push(previewId)
+  if (ids.length) link.setAttribute('aria-describedby', ids.join(' '))
+  else link.removeAttribute('aria-describedby')
+}
+
+function closePreview() {
+  clearTimeout(openTimer)
+  clearTimeout(closeTimer)
+  if (active.value) setDescription(active.value.link, false)
+  active.value = null
+  position.value = null
+  hoveringPanel = false
+}
+
+function resetPreview() {
+  hoveredLink = null
+  focusedLink = null
+  closePreview()
+}
+
+function placePreview() {
+  const candidate = active.value
+  if (!candidate || !panel.value) return
+  const anchor = candidate.link.getBoundingClientRect()
+  if (!anchor.width || !anchor.height || anchor.bottom <= 0 || anchor.top >= window.innerHeight) {
+    closePreview()
+    return
+  }
+  const gap = 8
+  const margin = 12
+  const { width, height } = panel.value.getBoundingClientRect()
+  const maxLeft = Math.max(margin, document.documentElement.clientWidth - width - margin)
+  const maxTop = Math.max(margin, window.innerHeight - height - margin)
+  const below = anchor.bottom + gap
+  const top = below <= maxTop ? below : anchor.top - height - gap
+  position.value = {
+    left: Math.min(Math.max(anchor.left, margin), maxLeft) + 'px',
+    top: Math.min(Math.max(top, margin), maxTop) + 'px',
+  }
+}
+
+async function showPreview(link) {
+  clearTimeout(openTimer)
+  clearTimeout(closeTimer)
+  if (active.value?.link === link) return
+
+  closePreview()
+  failedImage.value = ''
+  const candidate = { link, ...previewContent(link) }
+  active.value = candidate
+  await nextTick()
+  if (active.value !== candidate) return
+
+  placePreview()
+  if (active.value === candidate) setDescription(link, true)
+}
+
+function scheduleClose() {
+  clearTimeout(closeTimer)
+  closeTimer = setTimeout(() => {
+    const link = active.value?.link
+    if (link && link !== hoveredLink && link !== focusedLink && !hoveringPanel) closePreview()
+  }, 160)
+}
+
+function enterLink(event) {
+  if (event.pointerType !== 'mouse') return
+
+  const link = findLink(event.target)
+  if (!link || link === hoveredLink) return
+  hoveredLink = link
+  clearTimeout(openTimer)
+  clearTimeout(closeTimer)
+  if (active.value?.link === link) return
+  if (active.value?.link !== focusedLink) closePreview()
+  openTimer = setTimeout(() => {
+    if (hoveredLink === link && link.matches(':hover')) showPreview(link)
+  }, 250)
+}
+
+function leaveLink(event) {
+  if (event.pointerType !== 'mouse' || !hoveredLink) return
+  if (!hoveredLink.contains(event.target)) return
+  if (event.relatedTarget instanceof Node && hoveredLink.contains(event.relatedTarget)) return
+
+  hoveredLink = null
+  clearTimeout(openTimer)
+  scheduleClose()
+}
+
+function focusLink(event) {
+  const link = findLink(event.target)
+  if (!link?.matches(':focus-visible')) return
+  focusedLink = link
+  showPreview(link)
+}
+
+function blurLink(event) {
+  if (event.target !== focusedLink) return
+  focusedLink = null
+  scheduleClose()
+}
+
+function enterPanel() {
+  hoveringPanel = true
+  clearTimeout(closeTimer)
+}
+
+function leavePanel() {
+  hoveringPanel = false
+  scheduleClose()
+}
+
+function dismissOnEscape(event) {
+  if (event.key === 'Escape') resetPreview()
+}
+
+function followLink(event) {
+  if (findLink(event.target)) resetPreview()
+}
+
+function updateOnViewportChange(event) {
+  if (event.type === 'scroll' && event.target instanceof Node && panel.value?.contains(event.target)) return
+  placePreview()
+}
+
+function handleImageError(event) {
+  if (event.currentTarget.getAttribute('src') !== imageSrc.value) return
+  failedImage.value = imageSrc.value
+  nextTick(placePreview)
+}
+
+const pageEvents = {
+  pointerover: enterLink,
+  pointerout: leaveLink,
+  focusin: focusLink,
+  focusout: blurLink,
+  click: followLink,
+  keydown: dismissOnEscape,
+}
+
+watch(() => route.path, resetPreview)
+watch(imageSrc, () => nextTick(placePreview))
+
+onMounted(() => {
+  for (const [event, listener] of Object.entries(pageEvents)) {
+    document.addEventListener(event, listener)
+  }
+  window.addEventListener('hashchange', resetPreview)
+  window.addEventListener('scroll', updateOnViewportChange, true)
+  window.addEventListener('resize', updateOnViewportChange)
+})
+
+onUnmounted(() => {
+  resetPreview()
+  for (const [event, listener] of Object.entries(pageEvents)) {
+    document.removeEventListener(event, listener)
+  }
+  window.removeEventListener('hashchange', resetPreview)
+  window.removeEventListener('scroll', updateOnViewportChange, true)
+  window.removeEventListener('resize', updateOnViewportChange)
+})
+</script>
+
+<template>
+  <Teleport to="body">
+    <aside
+      v-if="active"
+      :id="previewId"
+      ref="panel"
+      class="link-preview"
+      :class="{ 'above-search': active.link.closest('.VPLocalSearchBox') }"
+      :style="position ?? { visibility: 'hidden' }"
+      role="tooltip"
+      @pointerenter="enterPanel"
+      @pointerleave="leavePanel"
+    >
+      <p class="preview-title">{{ active.title }}</p>
+      <p v-if="active.detail" class="preview-detail">{{ active.detail }}</p>
+      <ul v-if="active.topics?.length" class="preview-topics">
+        <li v-for="topic in active.topics" :key="topic">{{ topic }}</li>
+      </ul>
+      <div v-if="imageSrc && failedImage !== imageSrc" class="preview-image">
+        <img
+          :key="imageSrc"
+          :class="{ 'preview-image-original': active.image, 'preview-image-sheet': active.section }"
+          :style="sectionImageStyle"
+          :src="imageSrc"
+          alt=""
+          decoding="async"
+          @error="handleImageError"
+        >
+      </div>
+    </aside>
+  </Teleport>
+</template>
+
+<style scoped>
+.link-preview {
+  position: fixed;
+  z-index: 80;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg-elv, var(--vp-c-bg));
+  color: var(--vp-c-text-1);
+  box-shadow: var(--vp-shadow-3);
+  line-height: 1.5;
+}
+
+.link-preview.above-search {
+  z-index: 1100;
+}
+
+.preview-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.preview-detail,
+.preview-topics {
+  margin: 5px 0 0;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+}
+
+.preview-topics {
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+
+.preview-image {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-top: 9px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+}
+
+.preview-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-image .preview-image-original {
+  object-fit: contain;
+}
+
+.preview-image .preview-image-sheet {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+}
+</style>

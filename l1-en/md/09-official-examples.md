@@ -8,7 +8,7 @@ This chapter describes the process of using two examples of HighLevel in the off
 
 | Example: | Source | Communications identity | Use scene |
 | --- | --- | --- | --- |
-| Remote Example | [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp) | Default `ROLE_REMOTE` | Get familiar with keyboard remote control, attitude switching and status reading |
+| Remote Example | [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp) | Default `ROLE_REMOTE` ([communication roles and control](./03-system-architecture.md#type-of-control)) | Get familiar with keyboard remote control, attitude switching and status reading |
 | SDK Example: | [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp) | `ROLE_SDK` | Validation SDK Request for control, movement control and surrender process |
 
 Both examples are keyboard interactive programs, and SDK examples also require manual buttons, which do not automatically perform tasks after startup. It is suggested that the Remote example be completed and the SDK example be validated.
@@ -76,7 +76,7 @@ The first test proposal is to proceed item by item in the following order and co
 2. Press `2` Request to stand to see if the robot is standing.
 3. Briefly press `w` to test forward motion, then press `c` immediately to send zero motion. Verify that the robot stops.
 4. The other direction will be separately verified as required and will be stopped after each operation by `c`.
-5. Press `1` to get down and confirm that the posture is stable and then press `Ctrl+C` to close the procedure.
+5. Once the robot has stopped moving, press `1` to request the prone posture. When the robot is stable in that posture, press `Ctrl+C` in the example’s terminal to exit.
 
 **Do not rely on releasing a direction key to stop the robot.** The example reads characters and does not send zero motion on key release itself. Press `c` to send zero motion immediately. If something goes wrong, press `0` to request a software emergency stop and use a separate means of taking control if required on site.
 
@@ -88,7 +88,7 @@ Stop the robot and exit the Remote example first, then from SDK Root directory s
 ./build/example/sdk_control
 ```
 
-The example creates an executor with the `ROLE_SDK` role. Setting the role is the first step. The program then requests control.
+The example creates an executor with the `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) role. Setting the role is the first step. The program then requests control.
 
 | Step | Action | What to Verify |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ The example creates an executor with the `ROLE_SDK` role. Setting the role is th
 | 5 | Briefly press a movement key once, then immediately press `c` | Verify that the robot moves in the intended direction and then stops. |
 | 6 | Press `1` | Verify that the robot lies down and stays still. |
 | 7 | Press `r`, then press `i` | Request that control return to the remote controller and verify the reported function mode. |
-| 8 | Press `Ctrl+C` | Exit the program. |
+| 8 | Press `Ctrl+C` in the example’s terminal | Exit once the robot is stable in the prone posture and remote control has been restored. |
 
 Confirm control ownership before sending motion commands. After you press `k`, the terminal message indicates that the command was sent. Check the function-mode enum and its values in the supplied SDK headers and the [control command interface](./06-01-control-commands.md).
 
@@ -113,18 +113,18 @@ Both examples use the same main control keys. Whether a motion command takes eff
 | --- | --- |
 | `i` | Print Device Status |
 | `2` | Please stand. |
-| `1` | Please, get down. |
+| `1` | Request the prone posture |
 | `w` | Forward! |
 | `s` | Back |
 | `a` | Shift left |
 | `d` | Shift right |
 | `q` | Turn left. |
 | `e` | Turn right. |
-| `c` | Send zero motion, stop moving |
-| `0` | Request a software emergency stop. The robot disables motion and lies down. |
+| `c` | Send zero motion input |
+| `0` | Request a software emergency stop |
 | `k` | Request SDK control ownership |
 | `r` | Request remote control ownership |
-| `Ctrl+C` | Termination of program; robots should be stopped before exit |
+| `Ctrl+C` | Exit the running example process |
 
 Press `q` to turn left and `0` to request a software emergency stop. Both keys leave the program running.
 
@@ -152,11 +152,11 @@ The Remote example also has `o` buttons, but only Wi-Fi function demonstration t
 
 ## How to Read and Modify Examples
 
-Read the source in this order: executor construction, keyboard loop, `SetRemote()`, `SetCmd()`, and the status-reading branches.
+Read the source in this order: executor construction, keyboard loop, `SetRemote()` ([continuous motion input](./06-01-control-commands.md#set-continuous-movement-input)), `SetCmd()` ([discrete commands](./06-01-control-commands.md#send-a-discrete-command)), and the status-reading branches.
 
 | Code Position | Concerns |
 | --- | --- |
-| Executor Structure | Remote uses default identity;SDK visible designation `ROLE_SDK` |
+| Executor Structure | Remote uses default identity;SDK visible designation `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) |
 | `switch (ch)` | Operations corresponding to each input character |
 | `SetRemote()` | Sending direction motion;`c` for four full zeros |
 | `SetCmd()` | Request posturing, functional mode and control switch |
@@ -169,6 +169,8 @@ The state output is used only for debugging: the current example of some joint o
 For an automated task, replace the keyboard input branches with task logic. Check the connection, confirm control ownership from feedback, reset motion inputs to zero on timeout, and handle unexpected exits. The examples lack a complete automated task and safe shutdown workflow. Implement explicit motion stop and control release before exiting instead of relying on `Ctrl+C`.
 
 ## Exit and Common Problems
+
+To end a test normally, press `c` to send zero motion input. Once the on-site operator confirms that the robot has stopped, press `1` to request the prone posture. When using the SDK example, verify that the robot is stable in the prone posture and that remote control has been restored before pressing `Ctrl+C` in the example’s terminal.
 
 Both programs modify the terminal input mode and, if the content is not shown after exit, you can type the following commands and return to the car:
 
@@ -184,7 +186,7 @@ Refurbish `reset` terminals as necessary.
 | Failed to compile or link | Check C+ +20 Support, architecture and corresponding static libraries; see chapter VIII for further details |
 | Program runs but does not respond to buttons | Confirm terminal focus using interactive terminals, English input methods and lowercase letters |
 | Terminal printing actions but robots don't move | Inspection UDP Connection, current control, mode, failure and type support |
-| SDK Example motion invalid | Press `k`; read functional mode to confirm; setting only `ROLE_SDK` is not sufficient |
+| SDK Example motion invalid | Press `k`; read functional mode to confirm; setting only `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) is not sufficient |
 | Zero or long-term. | Inspection IP, UDP Ports, firewalls and robotic services, suspension of exercise tests |
 | The robot is still moving after the break. | Actively press `c`; for example, no key release automatically to zero |
 | Could not bind receiving port | Try again after exiting another SDK example or occupying the machine 8080/ UDP |

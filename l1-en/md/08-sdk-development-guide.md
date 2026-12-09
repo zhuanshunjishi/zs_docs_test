@@ -72,7 +72,7 @@ If `ping` fails, check that the Linux device is connected to the robot’s netwo
 ./build/example/remote_control
 ```
 
-The demo uses `ROLE_REMOTE`. After it starts, use the following keys.
+The demo uses `ROLE_REMOTE` ([communication roles and control](./03-system-architecture.md#type-of-control)). After it starts, use the following keys.
 
 | Button | Action |
 | --- | --- |
@@ -95,7 +95,7 @@ Press `Ctrl+C` to close `remote_control` and then execute:
 ./build/example/sdk_control
 ```
 
-`sdk_control` uses `ROLE_SDK`. Request SDK control ownership before testing motion.
+`sdk_control` uses `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)). Request SDK control ownership before testing motion.
 
 1. Press `k` to send the SDK control request.
 2. Press `i` to check the reported function mode and confirm that control has switched to the SDK.
@@ -104,7 +104,7 @@ Press `Ctrl+C` to close `remote_control` and then execute:
 5. Press `r` to request that control return to the remote controller. Verify the reported function mode again.
 6. Press `Ctrl+C` to exit the program.
 
-Constructing `ZsibotExecutor(Role::ROLE_SDK)` sets the communication role only. Request control and confirm ownership before sending motion commands.
+Constructing `ZsibotExecutor(Role::ROLE_SDK)` ([executor setup](./06-01-control-commands.md#create-sdk-executor)) sets the communication role only. Request control and confirm ownership before sending motion commands.
 
 ### 8. Restore Terminal
 
@@ -119,7 +119,7 @@ reset
 
 | Development objectives | Use interface | Run Location | Suggested starting point |
 | --- | --- | --- | --- |
-| Status reading, attitude switching, continuous movement and task control | HighLevel `ZsibotExecutor` | Linux x86_64 or aarch64 develop host | Run the official HighLevel example first |
+| Status reading, attitude switching, continuous movement and task control | HighLevel `ZsibotExecutor` ([executor setup](./06-01-control-commands.md#create-sdk-executor)) | Linux x86_64 or aarch64 develop host | Run the official HighLevel example first |
 
 ## Build Description
 
@@ -169,10 +169,10 @@ See [Official Examples](./09-official-examples.md) for the full procedures, key 
 
 | Example: | Construct Identity | Main uses | Control ownership requirement |
 | --- | --- | --- | --- |
-| `remote_control.cpp` | Default `ROLE_REMOTE` | Keyboard Remote Control and HighLevel Status Read | Remote Control Process |
+| `remote_control.cpp` | Default `ROLE_REMOTE` ([communication roles and control](./03-system-architecture.md#type-of-control)) | Keyboard Remote Control and HighLevel Status Read | Remote Control Process |
 | `sdk_control.cpp` | `ROLE_SDK` | Algorithms program and automated control process validation | Send SDK control orders and confirm mode feedback |
 
-Both examples use non-blocking terminal input. They send continuous motion input through `SetRemote()` and discrete commands through `SetCmd()`. See [System Architecture](./03-system-architecture.md) for control ownership and [Control Command Interface](./06-01-control-commands.md) for commands and state confirmation. The demos validate the interfaces. Applications must check the connection, confirm control ownership, stop motion on timeout, and handle unexpected exits safely.
+Both examples use non-blocking terminal input. They send continuous motion input through `SetRemote()` ([continuous motion input](./06-01-control-commands.md#set-continuous-movement-input)) and discrete commands through `SetCmd()` ([discrete commands](./06-01-control-commands.md#send-a-discrete-command)). See [System Architecture](./03-system-architecture.md) for control ownership and [Control Command Interface](./06-01-control-commands.md) for commands and state confirmation. The demos validate the interfaces. Applications must check the connection, confirm control ownership, stop motion on timeout, and handle unexpected exits safely.
 
 ## Create Your Own HighLevel Project
 
@@ -221,8 +221,8 @@ cmake --build .
 | Not found `CMakeLists.txt` | Current Directory | Go back. SDK Reconfigure after root directory |
 | Not found `libzsibot.a` | SDK Package integrity, `uname -m`, `ZSIBOT_ARCH` | Use static libraries consistent with target structures |
 | A C++ standard-related error occurred | Compilers and engineering standards | Use a compiler that supports C+ +20 and maintains `CMAKE_CXX_STANDARD 20` |
-| `ping` Success but `IsConnected()` is `false` | UDP Two-way communications, receiving ports, firewalls, robotic state | Continue to check 8080 / UDP Receiving and 8081 / UDP Transmission links |
-| `sdk_control` Connectable, but no motion order. | Control and functional model | Request SDK Control and confirmation `GetFunctionMode()` Feedback |
+| `ping` Success but `IsConnected()` ([connection check](./06-03-heartbeat.md#check-the-connection-state)) is `false` | UDP Two-way communications, receiving ports, firewalls, robotic state | Continue to check 8080 / UDP Receiving and 8081 / UDP Transmission links |
+| `sdk_control` Connectable, but no motion order. | Control and functional model | Request SDK Control and confirmation `GetFunctionMode()` ([speed and mode queries](./06-02-real-time-sensor-data.md#retrieving-speed-and-mode)) Feedback |
 | Do not show input at terminal after program exit | Terminal Revisiting Status | Implementation `stty sane`, if necessary `reset` |
 | Windows Link Static Library failed | Platform format | The current static library only supports Linux x86_64 and aarch64 |
 | SSH Normal but example cannot be connected | SSH Different channel with SDK UDP | Individual inspection SDK IP, port, status reception and firewall |

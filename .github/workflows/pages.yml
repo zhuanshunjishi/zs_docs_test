@@ -22,6 +22,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: 安装生成悬浮预览所需的 Chromium
+        run: npm exec -- playwright-core install --with-deps --only-shell chromium
       - name: 构建 L1、M1 和 L2 文档
         run: |
           npm run docs:build

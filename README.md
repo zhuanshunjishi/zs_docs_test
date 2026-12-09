@@ -31,3 +31,14 @@
 <img src="./pages/assets/l2.png" alt="智身钢镚L2" width="320">
 
 [查看文档 →](https://zsibot.github.io/genisom_docs/l2/)
+
+## 构建 L1 文档与悬浮预览
+
+```bash
+npm ci
+npm exec -- playwright-core install --only-shell chromium
+npm run docs:build
+npm run docs:l1-en:build
+```
+
+中英文 L1 构建会生成深浅两套悬浮预览图。发布时从构建结果取图，本地开发使用 `public/link-previews/` 中的生成缓存。新增或重命名需要预览的章节时，请同步更新 [预览索引](./l1/.vitepress/theme/LinkPreviewPages.json)。

@@ -12,7 +12,7 @@
 - 第一次只测试状态读取、站立、趴下和小幅度移动
 - 软件失去响应时应由现场人员使用实体控制手段接管，不要只依赖远程程序
 
-程序中的 `CMD_EMERGENCY_STOP` 是软件急停。现场测试时应保留遥控器接管方式。
+使用 L1 HighLevel SDK 控制机器人时，应用程序可向机器人发送[软件急停指令](./06-01-control-commands.md#发送离散命令) `CmdCode::CMD_EMERGENCY_STOP`。现场测试前，应确认操作人员可以使用已连接的实体遥控器接管机器人。
 
 ### 运动与特技风险
 
@@ -169,7 +169,7 @@ ping -c 4 192.168.234.1
 
 ![ping 机器狗成功](../assets/images/ping-success.png)
 
-`ping` 成功只能证明 IP 网络可达，不代表 SDK 已经收到 UDP 状态数据。SDK 连接状态应使用 `IsConnected()` 判断。
+`ping` 成功只能证明 IP 网络可达，不代表 SDK 已经收到 UDP 状态数据。SDK 连接状态应使用 `IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)） 判断。
 
 ## SSH 登录
 

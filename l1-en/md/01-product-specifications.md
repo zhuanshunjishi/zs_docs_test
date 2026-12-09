@@ -31,19 +31,19 @@
         <br><strong>Genisom L1-W</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-edu.jpeg"><img src="../assets/images/products/l1-edu.jpeg" alt="Genisom L1 EDU" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-edu.png"><img class="product-cutout" src="../assets/images/products/l1-edu-thumb.png" alt="Genisom L1 EDU" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>Genisom L1 EDU</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-w-edu.jpeg"><img src="../assets/images/products/l1-w-edu.jpeg" alt="Genisom L1-W EDU" style="width:110px;height:90px;object-fit:contain;"></a>
+        <a href="../assets/images/products/l1-w-edu.png"><img class="product-cutout" src="../assets/images/products/l1-w-edu-thumb.png" alt="Genisom L1-W EDU" style="width:110px;height:90px;object-fit:contain;"></a>
         <br><strong>Genisom L1-W EDU</strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-edu.jpeg"> <img src="../assets/images/products/l1-edu.jpeg" alt="Genisom L1 EDU RoamerX Pro edition" style="width:110px;height:90px;object-fit:contain;"> </a>
+        <a href="../assets/images/products/l1-edu.png"> <img class="product-cutout" src="../assets/images/products/l1-edu-thumb.png" alt="Genisom L1 EDU RoamerX Pro edition" style="width:110px;height:90px;object-fit:contain;"> </a>
         <br> <strong> Genisom L1 EDU <br> RoamerX Pro edition </strong>
       </th>
       <th style="text-align:center;vertical-align:bottom;">
-        <a href="../assets/images/products/l1-w-edu.jpeg"> <img src="../assets/images/products/l1-w-edu.jpeg" alt="Genisom L1-W EDU RoamerX Pro edition" style="width:110px;height:90px;object-fit:contain;"> </a>
+        <a href="../assets/images/products/l1-w-edu.png"> <img class="product-cutout" src="../assets/images/products/l1-w-edu-thumb.png" alt="Genisom L1-W EDU RoamerX Pro edition" style="width:110px;height:90px;object-fit:contain;"> </a>
         <br> <strong> Genisom L1-W EDU <br> RoamerX Pro edition </strong>
       </th>
     </tr>
@@ -213,8 +213,8 @@
     </tr>
     <tr>
       <th class="specification-label"> Maximum range </th>
-      <td>6 km</td>
-      <td>9 km</td>
+      <td>6 km<br><small>1 m/s, no load</small></td>
+      <td>9 km<br><small>1 m/s, no load</small></td>
       <td>/</td>
       <td>/</td>
       <td>/</td>
@@ -393,7 +393,7 @@ For loading or structural design, see [Genisom L1 dimensions and mounting](./03-
 
 ### Identify the Model in the SDK
 
-Use the L1 SDK <code>Model</code> enum to distinguish point-foot and wheeled models.
+Use the L1 SDK <code>Model</code> ([model values](./06-02-real-time-sensor-data.md#model)) enum to distinguish point-foot and wheeled models.
 
 <div class="specification-table model-table" role="region" aria-label="SDK List of machine types" tabindex="0">
 <table>
@@ -419,7 +419,7 @@ Use the L1 SDK <code>Model</code> enum to distinguish point-foot and wheeled mod
 </table>
 </div>
 
-The program should be called after start-up <code> GetModel() </code> and the corresponding function should be activated by the return type:
+The program should be called after start-up <code> GetModel() </code> ([basic state queries](./06-02-real-time-sensor-data.md#access-to-basic-information)) and the corresponding function should be activated by the return type:
 
 ```cpp
 const auto model = robot.GetModel();

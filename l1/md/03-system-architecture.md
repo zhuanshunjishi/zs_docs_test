@@ -51,7 +51,7 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 
 ### SDK 能力
 
-钢镚L1 SDK 通过 `zsibot::ZsibotExecutor` 提供统一的 HighLevel C++ 接口。
+钢镚L1 SDK 通过 `zsibot::ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） 提供统一的 HighLevel C++ 接口。
 
 主要能力包括：
 
@@ -70,7 +70,7 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 | SDK | 二次开发导航控制权 | 响应较小的速度指令（如 0.05 m/s）、回充等场景 |
 | General SDK | 通用二次开发导航控制权 | 响应较大的速度指令（如 3 m/s）、爬楼梯等场景 |
 
-`Role` 表示程序连接 SDK 时使用的通信身份，控制权表示机器人当前接受哪一类控制源，两者不是同一个概念。构造 `ROLE_SDK` 不等于已经获得 SDK 控制权；程序仍需发送相应的控制权命令，并根据 `GetFunctionMode()` 的反馈确认切换结果。
+`Role` 表示程序连接 SDK 时使用的通信身份，控制权表示机器人当前接受哪一类控制源，两者不是同一个概念。构造 `ROLE_SDK` 不等于已经获得 SDK 控制权；程序仍需发送相应的控制权命令，并根据 `GetFunctionMode()`（[速度与模式查询](./06-02-real-time-sensor-data.md#获取速度和模式)） 的反馈确认切换结果。
 
 ![L1 SDK 控制权申请时序图](../assets/images/diagrams/sdk-control-sequence.svg)
 
@@ -80,7 +80,7 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 
 ![L1 HighLevel 通信结构](../assets/images/diagrams/highlevel-communication.svg)
 
-构造 `ZsibotExecutor` 时启动通信线程，公开的 getter 从内部状态缓存读取最近一次状态。析构对象时停止通信并等待线程结束。
+构造 `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） 时启动通信线程，公开的 getter 从内部状态缓存读取最近一次状态。析构对象时停止通信并等待线程结束。
 
 ### JSON over UDP
 
@@ -101,7 +101,7 @@ JSON 负责组织命令、角色、遥控量和状态字段，UDP 负责低延�
 
 心跳是 SDK 周期性发送的在线信号，用于维持通信身份并判断连接是否仍然有效。
 
-`IsConnected()` 返回 `true` 需要：
+`IsConnected()`（[连接状态检测](./06-03-heartbeat.md#检查连接状态)） 返回 `true` 需要：
 
 1. SDK 至少收到过一个机器人数据包
 2. SDK 内部心跳计时没有超过连接超时阈值

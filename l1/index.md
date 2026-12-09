@@ -12,8 +12,16 @@
 
 - 首次使用：先看[产品规格对比](./md/01-product-specifications.md)和[设备操作、遥控器与 App 使用说明](./md/05-device-controller-and-app-guide.md)。
 - HighLevel 开发：先看[硬件、软件与结构架构](./md/03-system-architecture.md)，再阅读[SDK 软件服务接口](./md/06-sdk-service-interfaces.md)及其五个接口文档，最后按[SDK 开发与运行指南](./md/08-sdk-development-guide.md)完成构建，并按[官方示例使用说明](./md/09-official-examples.md)进行联调。
-- 硬件接口开发：先阅读[二次开发硬件接口说明](./md/04-hardware-interfaces.md)，确认供电和通信条件。安装尺寸见[钢镚L1 尺寸与安装参考](./md/03-system-architecture.md#dimensions)。
+  <details>
+  <summary>首次 HighLevel 开发</summary>
+
+  1. [准备 SDK 并编译示例](./md/08-sdk-development-guide.md#最小使用流程)。
+  2. [连接机器人网络](./md/05-device-controller-and-app-guide.md#连接机器狗-wi-fi)。
+  3. [运行示例并查看设备状态](./md/09-official-examples.md#运行准备)。
+
+  </details>
 - 视频开发：先完成机器人网络连接，再阅读[本体相机视频流](./md/07-onboard-camera-stream.md)并选择对应的播放或取帧方式。
+- 硬件接口开发：先阅读[二次开发硬件接口说明](./md/04-hardware-interfaces.md)，确认供电和通信条件。安装尺寸见[钢镚L1 尺寸与安装参考](./md/03-system-architecture.md#dimensions)。
 
 ## 文档目录
 

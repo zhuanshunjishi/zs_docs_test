@@ -3,6 +3,8 @@ AGENTS.md
 node_modules/
 **/.vitepress/cache/
 **/.vitepress/dist/
+/l1/public/link-previews/
+/l1-en/public/link-previews/
 /_site/
 /sdk-assistant/
 AI-DOC-GUIDE.md

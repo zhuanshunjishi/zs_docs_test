@@ -21,6 +21,7 @@
     "docs:l2-en:preview": "vitepress preview l2-en"
   },
   "devDependencies": {
+    "playwright-core": "1.65.2",
     "vitepress": "1.6.4"
   }
 }

@@ -171,7 +171,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Press `q` to exit the script. Support for `CAP_PROP_BUFFERSIZE` depends on your OpenCV and FFmpeg backend. If latency keeps increasing, try the GStreamer pipeline in the next section.
+Press `q` to exit the script. Support for `CAP_PROP_BUFFERSIZE` ([OpenCV buffer property](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html#:~:text=CAP_PROP_BUFFERSIZE)) depends on your OpenCV and FFmpeg backend. If latency keeps increasing, try the GStreamer pipeline in the next section.
 
 ## OpenCV with GStreamer {#open-cv-using-gstreamer}
 
@@ -183,7 +183,7 @@ GStreamer receives and decodes the stream, then passes the latest frame to OpenC
 python3 -c "import cv2; print(cv2.getBuildInformation())" | grep GStreamer
 ```
 
-Look for `GStreamer: YES` in the output. If it shows `NO`, your OpenCV build cannot use `cv2.CAP_GSTREAMER`. Use the FFmpeg backend or install OpenCV with GStreamer support.
+Look for `GStreamer: YES` in the output. If it shows `NO`, your OpenCV build cannot use `cv2.CAP_GSTREAMER` ([OpenCV backend reference](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html#:~:text=CAP_GSTREAMER)). Use the FFmpeg backend or install OpenCV with GStreamer support.
 
 ### Python Example
 
@@ -225,13 +225,13 @@ if __name__ == "__main__":
     main()
 ```
 
-`drop=true max-buffers=1` drops queued frames so real-time display and vision processing can work with recent frames.
+`drop=true max-buffers=1` ([GStreamer queue properties](https://gstreamer.freedesktop.org/documentation/app/appsink.html#appsink:max-buffers)) drops queued frames so real-time display and vision processing can work with recent frames.
 
 ## Delay Optimization
 
 - Use a wired connection or a stable Wi-Fi signal. Avoid large downloads on the development computer while streaming.
 - FFplay uses `-rtsp_transport tcp`, `-fflags nobuffer` and `-flags low_delay`.
-- Set a low `latency` value in GStreamer and set `drop=true max-buffers=1` on `appsink`.
+- Set a low `latency` ([GStreamer latency property](https://gstreamer.freedesktop.org/documentation/rtsp/rtspsrc.html#rtspsrc:latency)) value in GStreamer and set `drop=true max-buffers=1` on `appsink` ([GStreamer queue properties](https://gstreamer.freedesktop.org/documentation/app/appsink.html#appsink:max-buffers)).
 - Keep slow, blocking work out of the OpenCV capture loop. Use separate threads for inference, saving frames, or display as needed.
 - If the frames are only used as algorithm input, skip unnecessary `resize` calls and repeated colour conversions.
 - TCP is usually more stable when packets are lost. Retransmissions can increase latency, so test on the network you will use.
