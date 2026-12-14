@@ -6,7 +6,7 @@
 
 Zsibot SDK 通过 UDP 与机器人通信，提供控制指令、传感器状态、连接检测、WiFi 配置和故障信息查询等软件服务。
 
-SDK 源码、版本说明和示例程序见 GitHub：[zsibot/genisom_l1_sdk](https://github.com/zsibot/genisom_l1_sdk)。
+SDK 头文件、预编译静态库、版本说明和两个 HighLevel 示例见 [zsibot/genisom_L1_sdk](https://github.com/zsibot/genisom_L1_sdk)。
 
 按照接口功能，本部分拆分为五个独立文档。五个文档对应红框中的“控制指令端口、传感器实时上报端口、心跳检测端口、WiFi 热点配置端口和故障信息查询端口”。
 
@@ -48,6 +48,8 @@ SDK 源码、版本说明和示例程序见 GitHub：[zsibot/genisom_l1_sdk](htt
 8. 断网、心跳超时、故障等级升高或程序异常时，停止发送运动指令并进入安全状态。
 
 ## 最小流程示例
+
+以下代码演示应用如何调用 SDK。创建自定义工程时，可将这段代码保存为自己的 `main.cpp`，再按 [CMake 集成步骤](./08-sdk-development-guide.md#cmake-集成)编译。
 
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"

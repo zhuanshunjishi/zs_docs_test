@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import pages from './LinkPreviewPages.json'
+import { modelPreview } from './model-previews.js'
 
 const previewId = 'l1-link-preview'
 const { isDark, lang } = useData()
@@ -49,6 +50,7 @@ let closeTimer
 function findLink(target) {
   const link = target instanceof Element ? target.closest('a[href]') : null
   if (!(link instanceof HTMLAnchorElement) || !link.closest('.Layout, .VPLocalSearchBox')) return null
+  if (link.closest('.VPSidebar, .VPDocAsideOutline, .VPLocalNavOutlineDropdown')) return null
 
   const href = link.getAttribute('href').trim()
   return href && href !== '#' && ['http:', 'https:', 'mailto:', 'tel:'].includes(link.protocol)
@@ -106,6 +108,9 @@ function previewContent(link) {
     const address = decode(url.pathname)
     return { title: linkTitle || address, detail: linkTitle === address ? '' : address }
   }
+  const model = modelPreview(url, lang.value)
+  if (model) return model
+
   if (url.origin !== window.location.origin) {
     return { title: linkTitle || url.host, detail: linkTitle && linkTitle !== url.host ? url.host : '' }
   }
@@ -162,6 +167,19 @@ function placePreview() {
   const { width, height } = panel.value.getBoundingClientRect()
   const maxLeft = Math.max(margin, document.documentElement.clientWidth - width - margin)
   const maxTop = Math.max(margin, window.innerHeight - height - margin)
+  // Keep the column of download links clear when comparing adjacent models.
+  if (candidate.models) {
+    const right = anchor.right + gap
+    const left = anchor.left - width - gap
+    if (right <= maxLeft || left >= margin) {
+      const center = (anchor.top + anchor.bottom - height) / 2
+      position.value = {
+        left: (right <= maxLeft ? right : left) + 'px',
+        top: Math.min(Math.max(center, margin), maxTop) + 'px',
+      }
+      return
+    }
+  }
   const below = anchor.bottom + gap
   const top = below <= maxTop ? below : anchor.top - height - gap
   position.value = {
@@ -256,8 +274,9 @@ function updateOnViewportChange(event) {
 }
 
 function handleImageError(event) {
-  if (event.currentTarget.getAttribute('src') !== imageSrc.value) return
-  failedImage.value = imageSrc.value
+  const src = event.currentTarget.getAttribute('src')
+  if (src !== imageSrc.value && !active.value?.models?.some(model => model.image === src)) return
+  failedImage.value = src
   nextTick(placePreview)
 }
 
@@ -311,7 +330,13 @@ onUnmounted(() => {
       <ul v-if="active.topics?.length" class="preview-topics">
         <li v-for="topic in active.topics" :key="topic">{{ topic }}</li>
       </ul>
-      <div v-if="imageSrc && failedImage !== imageSrc" class="preview-image">
+      <div v-if="active.models && !failedImage" class="model-gallery">
+        <figure v-for="model in active.models" :key="model.image">
+          <img :src="model.image" alt="" decoding="async" @error="handleImageError">
+          <figcaption v-if="active.models.length > 1">{{ model.name }}</figcaption>
+        </figure>
+      </div>
+      <div v-else-if="imageSrc && failedImage !== imageSrc" class="preview-image">
         <img
           :key="imageSrc"
           :class="{ 'preview-image-original': active.image, 'preview-image-sheet': active.section }"
@@ -394,5 +419,35 @@ onUnmounted(() => {
   position: absolute;
   max-width: none;
   object-fit: fill;
+}
+
+.model-gallery {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.model-gallery figure {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 7px;
+  background: var(--vp-c-bg-soft);
+}
+
+.model-gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 12%));
+}
+
+.model-gallery figcaption {
+  padding-bottom: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
 }
 </style>

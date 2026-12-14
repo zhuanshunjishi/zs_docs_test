@@ -4,24 +4,24 @@
 
 ## Example Source and Selection
 
-This chapter describes the process of using two examples of HighLevel in the official [genisom_L1 _sdk repository](https://github.com/zsibot/genisom_L1_sdk/tree/main).
+This chapter covers the two HighLevel examples in the official [Genisom L1 SDK repository](https://github.com/zsibot/genisom_L1_sdk/tree/main).
 
-| Example: | Source | Communications identity | Use scene |
+| Example | Source file | Communication role | Purpose |
 | --- | --- | --- | --- |
-| Remote Example | [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp) | Default `ROLE_REMOTE` ([communication roles and control](./03-system-architecture.md#type-of-control)) | Get familiar with keyboard remote control, attitude switching and status reading |
-| SDK Example: | [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp) | `ROLE_SDK` | Validation SDK Request for control, movement control and surrender process |
+| Remote | [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp) | `ROLE_REMOTE` by default ([communication roles and control](./03-system-architecture.md#type-of-control)) | Practice keyboard control, change posture, and read robot status |
+| SDK | [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp) | `ROLE_SDK` | Request SDK control, test movement, and return control to the remote controller |
 
-Both examples are keyboard interactive programs, and SDK examples also require manual buttons, which do not automatically perform tasks after startup. It is suggested that the Remote example be completed and the SDK example be validated.
+Both examples wait for keyboard input, including the SDK example. Start with the Remote example, then try the SDK example.
 
 ## Run Preparation
 
-Operate on Linux x86_64 or ARM64 (aarch64) equipment, using a compiler supporting C+ +20 and a CMake 3.10 or higher version. See [Chapter VIII](./08-sdk-development-guide.md) for more details on the compilation requirements.
+Use a Linux computer with an x86_64 or ARM64 (aarch64) processor, a compiler that supports C++20, and CMake 3.10 or later. See the [SDK build requirements](./08-sdk-development-guide.md#build-requirements).
 
-When robots turn on, the equipment will be developed to connect to robotic networks, and the robot will be placed in a flat, open test area.
+After the robot starts up, connect the development computer to its network. Place the robot on a flat, open test surface. Make sure the on-site operator can stop the robot and take control. Run only one control example at a time to avoid conflicts over control ownership or the local UDP receive port.
 
 ### Download and Compile
 
-The following command applies to the Linux environment using apt:
+Run these commands on a Linux distribution that uses `apt`.
 
 ```bash
 sudo apt update
@@ -37,11 +37,11 @@ cmake --build build --target remote_control sdk_control -j2
 ls -l build/example/remote_control build/example/sdk_control
 ```
 
-Existing SDK Folders can be entered directly into their root directory from `uname -m` Start starting. Root directory should contain `CMakeLists.txt`,  `example/`,  `include/` and `lib/`. The above command is constructed using the root project, with the background running paths SDK Root directory is the starting point and does not need to be installed first SDK To the system directory.
+If you already have the SDK, open its root directory and start at `uname -m`. The directory should contain `CMakeLists.txt`, `example/`, `include/`, and `lib/`. All example paths below are relative to the SDK root. You can run the examples directly from the build directory without a system-wide installation.
 
-The root project selects the corresponding `libzsibot.a` for x86_64 or aarch64. Check if `lib/x86_64/` or `lib/aarch64/` contains the corresponding static library when the configuration is wrong. Do not use the static library of another platform for this machine only by modifying the structure parameters.
+CMake selects `libzsibot.a` for the target architecture. If configuration fails, check that the library exists in `lib/x86_64/` or `lib/aarch64/` as appropriate. Changing the architecture setting alone cannot convert a library built for another CPU.
 
-Build path based on [Root Build Configuration](https://github.com/zsibot/genisom_L1_sdk/blob/main/CMakeLists.txt) and [Example Build Configuration](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/CMakeLists.txt) of the repository.
+The [top-level CMake file](https://github.com/zsibot/genisom_L1_sdk/blob/main/CMakeLists.txt) and the [example CMake file](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/CMakeLists.txt) define the build paths.
 
 ### Confirm Network
 
@@ -54,41 +54,41 @@ ping -c 4 192.168.234.1
 
 Confirm network reachability before running an example. A successful `ping` confirms IP reachability. Verify that UDP status data keeps updating even if you can log in over SSH. If the robot IP or port changes, update the source using the supplied SDK constructor and rebuild the example. The current examples do not parse command-line arguments.
 
-## Remote Example Usage Process
+## Run the Remote example {#remote-example-usage-process}
 
 ### Start and Read Status
 
-Run in SDK root directory:
+Start the Remote example from the SDK root directory.
 
 ```bash
 ./build/example/remote_control
 ```
 
-Keeps the focus of the terminal and uses the English input method to read the state in lowercase `i` and does not need to press back to the car. Starts do not necessarily output the operations menu automatically, and terminal input characters do not resonate.
+Keep the terminal focused and switch to English input. Press lowercase `i` to read the robot’s status without pressing Enter. The example may start without displaying a menu. The terminal hides the characters you type.
 
 Check battery level, temperature, function mode, control mode, and fault reports. Press `i` repeatedly and compare the readings with the robot. If values are all zero, stale, or abnormal, diagnose the connection before trying to move. A message such as “Moving forward” confirms that the send branch ran. Verify whether the robot executed the motion separately.
 
 ### Stand, Move and Stop
 
-The first test proposal is to proceed item by item in the following order and continue after confirmation of feedback at each step:
+For the first test, follow the steps below in order. Check the robot’s response at each step before continuing.
 
 1. If not currently in remote mode, press `r` for remote control and then press `i` to check the functional mode. See [Control command interface](./06-01-control-commands.md) for the meaning of the mode.
-2. Press `2` Request to stand to see if the robot is standing.
+2. Press `2` to request standing and check that the robot stands steadily.
 3. Briefly press `w` to test forward motion, then press `c` immediately to send zero motion. Verify that the robot stops.
-4. The other direction will be separately verified as required and will be stopped after each operation by `c`.
+4. Test any other directions one at a time. Press `c` after each test to stop.
 5. Once the robot has stopped moving, press `1` to request the prone posture. When the robot is stable in that posture, press `Ctrl+C` in the example’s terminal to exit.
 
 **Do not rely on releasing a direction key to stop the robot.** The example reads characters and does not send zero motion on key release itself. Press `c` to send zero motion immediately. If something goes wrong, press `0` to request a software emergency stop and use a separate means of taking control if required on site.
 
-## SDK Example Uses Process
+## Run the SDK example {#sdk-example-uses-process}
 
-Stop the robot and exit the Remote example first, then from SDK Root directory start:
+Stop the robot and exit the Remote example. From the SDK root directory, run the following command.
 
 ```bash
 ./build/example/sdk_control
 ```
 
-The example creates an executor with the `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) role. Setting the role is the first step. The program then requests control.
+The SDK example creates an executor with the `ROLE_SDK` communication role ([communication roles and control](./03-system-architecture.md#type-of-control)). After startup, press `k` to request SDK control, then press `i` to verify the reported function mode.
 
 | Step | Action | What to Verify |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ Both examples use the same main control keys. Whether a motion command takes eff
 | Button | Role |
 | --- | --- |
 | `i` | Print Device Status |
-| `2` | Please stand. |
+| `2` | Request the standing posture |
 | `1` | Request the prone posture |
 | `w` | Forward! |
 | `s` | Back |
@@ -148,48 +148,59 @@ Press `q` to turn left and `0` to request a software emergency stop. Both keys l
 
 For the first test, verify only basic postures, single-direction movement, and stopping. The source requires laboratory mode for a jump, forward jump, greeting, backflip, two-legged stand, or unloading crouch. Wheeled models do not support the first five actions. Confirm that the model and firmware support the unloading crouch. Test these actions separately after confirming the model and preparing the test site.
 
-The Remote example also has `o` buttons, but only Wi-Fi function demonstration tips are exported, and the actual settings are referenced and the network configuration will not be modified.
+In both examples, pressing `o` only prints a Wi-Fi configuration message. The `SetWifi()` call is commented out in [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L331-L337) and [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L310-L316).
 
 ## How to Read and Modify Examples
 
 Read the source in this order: executor construction, keyboard loop, `SetRemote()` ([continuous motion input](./06-01-control-commands.md#set-continuous-movement-input)), `SetCmd()` ([discrete commands](./06-01-control-commands.md#send-a-discrete-command)), and the status-reading branches.
 
-| Code Position | Concerns |
+| Code location | What to look for |
 | --- | --- |
-| Executor Structure | Remote uses default identity;SDK visible designation `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) |
+| Executor constructor | The Remote example uses the default role. The SDK example explicitly selects `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)). |
 | `switch (ch)` | Operations corresponding to each input character |
-| `SetRemote()` | Sending direction motion;`c` for four full zeros |
-| `SetCmd()` | Request posturing, functional mode and control switch |
-| `case 'i'` | Read battery, mode, velocity, failure and joint status |
+| `SetRemote()` | Sends motion input. Pressing `c` sets all four joystick values to zero. |
+| `SetCmd()` | Requests changes to posture, function mode, or control ownership. |
+| `case 'i'` | Reads the battery level, modes, speed, faults, and joint states. |
 
-After changing the source code, re-execut the build command in the SDK root directory and re-run the generated program. The flow field order and range are shown in [Control command interface](./06-01-control-commands.md), rather than using `0.5` in the source code directly as physical speed in all directions.
+After editing the source, rebuild the examples from the SDK root directory and run the updated executable. See the [control command interface](./06-01-control-commands.md#set-continuous-movement-input) for the order and range of the motion inputs. The input value `0.5` in the source does not correspond to a fixed physical speed in every direction.
 
-The state output is used only for debugging: the current example of some joint output labels is duplicated or mislabelled, and only the first four arrays are printed at the electric temperature. When a specific joint is confirmed, it should be based on the called Getter, the array index and [Sensor reporting interface in real time](./06-02-real-time-sensor-data.md).
+Use the printed state for debugging. The examples repeat or mislabel some joint names and print only the first four entries in the motor temperature array. To identify a specific joint, check the getter and array index against the [real-time sensor data interface](./06-02-real-time-sensor-data.md#access-to-electrical-and-joint-data).
 
 For an automated task, replace the keyboard input branches with task logic. Check the connection, confirm control ownership from feedback, reset motion inputs to zero on timeout, and handle unexpected exits. The examples lack a complete automated task and safe shutdown workflow. Implement explicit motion stop and control release before exiting instead of relying on `Ctrl+C`.
+
+### Trace the front right abduction angle {#read-abad}
+
+In [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L246) and [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L267), `GetLegAbadJoint()` returns all four abduction angles. This example names the leg explicitly.
+
+```cpp
+const auto abad_joint = zsibot_exec.GetLegAbadJoint();
+const auto front_right_abad = abad_joint[1];
+```
+
+If the example prints `hip_joint` next to `abad_joint[1]`, the variable still holds the front right abduction angle. Read `GetLegHipJoint()[1]` for hip pitch. See [leg indices](./joint-map.md#legs) and [build dependencies](./08-sdk-development-guide.md#dependencies).
 
 ## Exit and Common Problems
 
 To end a test normally, press `c` to send zero motion input. Once the on-site operator confirms that the robot has stopped, press `1` to request the prone posture. When using the SDK example, verify that the robot is stable in the prone posture and that remote control has been restored before pressing `Ctrl+C` in the example’s terminal.
 
-Both programs modify the terminal input mode and, if the content is not shown after exit, you can type the following commands and return to the car:
+Both examples change how the terminal handles input. If typed characters are invisible after the example exits, type the following command in the same terminal and press Enter.
 
 ```bash
 stty sane
 ```
 
-Refurbish `reset` terminals as necessary.
+If the terminal still does not display your input, run `reset`.
 
-| The phenomenon | Query and processing |
+| Symptom | What to check |
 | --- | --- |
-| Executable not found | Confirms that the root project is constructed and is currently in SDK root directories; check `build/example/` |
-| Failed to compile or link | Check C+ +20 Support, architecture and corresponding static libraries; see chapter VIII for further details |
-| Program runs but does not respond to buttons | Confirm terminal focus using interactive terminals, English input methods and lowercase letters |
-| Terminal printing actions but robots don't move | Inspection UDP Connection, current control, mode, failure and type support |
-| SDK Example motion invalid | Press `k`; read functional mode to confirm; setting only `ROLE_SDK` ([communication roles and control](./03-system-architecture.md#type-of-control)) is not sufficient |
-| Zero or long-term. | Inspection IP, UDP Ports, firewalls and robotic services, suspension of exercise tests |
-| The robot is still moving after the break. | Actively press `c`; for example, no key release automatically to zero |
-| Could not bind receiving port | Try again after exiting another SDK example or occupying the machine 8080/ UDP |
-| Terminal does not return after exit | Implementation `stty sane`, if necessary `reset` |
+| Executable not found | Run the build from the SDK root directory. Check that you are in that directory and that `build/example/` contains the executable. |
+| Compilation or linking fails | Check C++20 support, the target architecture, and the corresponding static library. See [Chapter 8](./08-sdk-development-guide.md#build-requirements). |
+| The example does not respond to keystrokes | Use an interactive terminal, give it focus, switch to English input, and use lowercase letters. |
+| The terminal prints a motion command but the robot stays still | Check UDP connectivity, control ownership, the current mode, reported faults, and model support. |
+| The SDK example cannot move the robot | Press `k` to request control, then press `i` to verify the reported function mode. `ROLE_SDK` specifies the [communication role](./03-system-architecture.md#type-of-control). |
+| Status values are all zero or stop updating | Pause motion tests. Check the IP address, UDP ports, firewall rules, and robot services. |
+| The robot keeps moving after you release a direction key | Press `c` to send zero motion input. The example handles key presses and does not send zero input on key release. |
+| The example cannot bind the receive port | Close any other SDK example or process using local UDP port `8080`, then try again. |
+| The terminal stops echoing input after exit | Run `stty sane`. If necessary, run `reset` in the same terminal. |
 
-[Back to Home](../index.md) | [Previous chapter: SDK Development and operation guidelines](./08-sdk-development-guide.md)
+[Back to Home](../index.md) | [Previous chapter · SDK Development Guide](./08-sdk-development-guide.md)

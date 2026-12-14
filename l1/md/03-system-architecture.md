@@ -1,6 +1,7 @@
 # 硬件、软件与结构架构
 
 <script setup>
+import SdkTransport from '../.vitepress/theme/SdkTransport.vue'
 import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 </script>
 
@@ -32,14 +33,14 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 | --- | --- | --- |
 | 钢镚L1 负载能力设计参考 | 查看不同负载质心位置对应的负载参考值、坐标定义和实验条件 | [下载 PDF](../assets/downloads/zsl-1-payload-design-reference.pdf) |
 | 钢镚L1 外观模型 | 用于外观尺寸查看、上装布局和空间配合参考 | <a href="../assets/downloads/zsl-1-exterior-model.stp" download>下载 STP 模型</a> |
-| 钢镚L1 URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | <a href="../assets/downloads/zsl-1-urdf.rar" download>下载 URDF</a> |
+| 钢镚L1 URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/zsl-1) |
 
 #### 钢镚L1-W
 
 | 资料 | 用途 | 下载 |
 | --- | --- | --- |
 | L1-W 外观模型 | 用于外观尺寸查看、上装布局和空间配合参考 | <a href="../assets/downloads/l1-w-exterior-model.zip" download>下载 STP 模型</a> |
-| L1-W URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | <a href="../assets/downloads/l1-w-urdf.rar" download>下载 URDF</a> |
+| L1-W URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/zsl-1w) |
 
 #### 钢镚L1 EDU
 
@@ -76,6 +77,10 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 
 ## 通信与连接
 
+<SdkTransport />
+
+HighLevel 通过 UDP 在开发机和机器人之间传送消息。LowLevel 在机器人本机通过共享内存交换电机命令和状态。查看[同一个关节在两套接口中的读法](./sdk-overview.md#same-joint)。
+
 ### HighLevel 通信结构
 
 ![L1 HighLevel 通信结构](../assets/images/diagrams/highlevel-communication.svg)
@@ -110,13 +115,20 @@ JSON 负责组织命令、角色、遥控量和状态字段，UDP 负责低延�
 
 ## 工程目录与静态库
 
-SDK 源码和示例见 [Genisom L1 SDK GitHub 仓库](https://github.com/zsibot/genisom_L1_sdk/tree/main)。
+[查看 SDK 核心文件与代码联动图](./sdk-overview.md#files) · [追踪 LowLevel 关节字段](./lowlevel-files.md#trace)
+
+[Genisom L1 SDK 仓库](https://github.com/zsibot/genisom_L1_sdk/tree/main)提供接口头文件、API 文档、预编译静态库和两个 HighLevel 示例。下图列出开发时常用的文件。
 
 ```text
-genisom_l1_sdk/
+genisom_L1_sdk/
 ├── CMakeLists.txt
 ├── docs/
+│   ├── zh/api_lowlevel.md
+│   └── en/api_lowlevel.md
 ├── example/
+│   ├── CMakeLists.txt
+│   ├── remote_control.cpp
+│   └── sdk_control.cpp
 ├── include/zsibot_sdk/
 │   ├── zsibot_api.h
 │   ├── zsibot_define.h

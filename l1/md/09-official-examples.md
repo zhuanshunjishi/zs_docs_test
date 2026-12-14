@@ -148,7 +148,7 @@ ping -c 4 192.168.234.1
 
 首次联调只验证基础姿态、单方向运动和停止。源码将跳跃、前跳、打招呼、后空翻、双腿站立及卸货下蹲列为需要先进入实验室模式的功能；其中轮足机型不支持前五项，卸货下蹲仍需确认机型与固件支持。上述动作应在完成机型确认和现场测试准备后单独验证。
 
-Remote 示例另有 `o` 按键，但仅输出 Wi-Fi 功能演示提示，实际设置调用被注释，不会修改网络配置。
+两个示例中的 `o` 键都只打印 Wi-Fi 配置演示提示。实际的 `SetWifi()` 调用已注释，详见 [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L331-L337) 和 [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L310-L316)。
 
 ## 如何阅读和修改示例
 
@@ -167,6 +167,17 @@ Remote 示例另有 `o` 按键，但仅输出 Wi-Fi 功能演示提示，实际�
 状态输出仅用于调试：当前示例的部分关节输出标签存在重复或错位，电机温度也只打印数组前四项。确认具体关节时，应以调用的 Getter、数组索引与[传感器实时上报接口](./06-02-real-time-sensor-data.md)为准。
 
 开发自动任务时，需要用业务控制逻辑替换键盘分支，并补充连接有效性检查、控制权反馈确认、运动超时归零和异常退出处理。示例未提供完整的自动任务与安全退出机制，不能假定 `Ctrl+C` 会自动执行停止或交还控制权。
+
+### 从示例追踪右前腿髋外展角 {#read-abad}
+
+在 [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L246) 和 [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L267) 中，`GetLegAbadJoint()` 一次返回四条腿的髋外展角。以下写法用腿名标明下标的含义。
+
+```cpp
+const auto abad_joint = zsibot_exec.GetLegAbadJoint();
+const auto front_right_abad = abad_joint[1];
+```
+
+如果示例将 `abad_joint[1]` 打印为 `hip_joint`，仍应按变量来源将它读作右前腿髋外展角。髋俯仰角应取 `GetLegHipJoint()[1]`。对照[四腿索引](./joint-map.md#legs)与[示例文件的引用关系](./08-sdk-development-guide.md#dependencies)。
 
 ## 退出与常见问题
 

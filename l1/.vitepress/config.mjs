@@ -10,6 +10,8 @@ export default defineConfig({
   title: '智身钢镚L1 SDK 开发文档',
   description: '钢镚L1 系列的使用指南、SDK 开发说明和接口参考',
   base: docsBase('l1'),
+  // 中英文原稿保留在本地，站点构建及搜索排除这两篇。
+  srcExclude: ['md/l1-zero-case.md', 'md/11-l1-base-secondary-development.md'],
   markdown: {
     codeTransformers: [{
       name: 'l1-code-contrast',
@@ -36,11 +38,13 @@ export default defineConfig({
   themeConfig: {
     nav: docsNav('l1'),
     sidebar: [
+      { text: '首页', link: '/' },
       {
         text: '产品与配件',
         items: [
           { text: '产品规格对比', link: '/md/01-product-specifications' },
           { text: '配件列表', link: '/md/02-accessories' },
+          { text: '下载汇总', link: '/md/downloads' },
         ],
       },
       {
@@ -52,10 +56,31 @@ export default defineConfig({
       {
         text: 'SDK 开发',
         items: [
+          { text: 'SDK 开发概述', link: '/md/sdk-overview' },
           { text: '硬件、软件与结构架构', link: '/md/03-system-architecture' },
-          { text: 'SDK 开发与运行指南', link: '/md/08-sdk-development-guide' },
-          { text: '官方示例使用说明', link: '/md/09-official-examples' },
-          { text: '本体相机视频流', link: '/md/07-onboard-camera-stream' },
+          {
+            text: 'HighLevel 开发',
+            collapsed: true,
+            items: [
+              { text: 'SDK 开发与运行指南', link: '/md/08-sdk-development-guide' },
+              { text: '官方示例使用说明', link: '/md/09-official-examples' },
+              { text: '本体相机视频流', link: '/md/07-onboard-camera-stream' },
+            ],
+          },
+          {
+            text: 'LowLevel 开发',
+            collapsed: false,
+            items: [
+              { text: 'LowLevel 开发概述', link: '/md/lowlevel-overview' },
+              { text: '开发环境与部署', link: '/md/lowlevel-setup' },
+              { text: '工程目录与核心文件', link: '/md/lowlevel-files' },
+              { text: '数据结构与接口说明', link: '/md/lowlevel-interfaces' },
+              { text: '关节编号与索引对照', link: '/md/joint-map' },
+              { text: '关节状态读取', link: '/md/lowlevel-state' },
+              { text: '关节零位测定与排查', link: '/md/lowlevel-zero' },
+              { text: '常见问题', link: '/md/lowlevel-faq' },
+            ],
+          },
         ],
       },
       {
@@ -63,7 +88,7 @@ export default defineConfig({
         items: [
           { text: '二次开发硬件接口', link: '/md/04-hardware-interfaces' },
           {
-            text: 'SDK 软件服务接口',
+            text: 'SDK 软件服务接口（HighLevel）',
             link: '/md/06-sdk-service-interfaces',
             collapsed: false,
             items: [

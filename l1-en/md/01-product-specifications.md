@@ -383,7 +383,7 @@ For loading or structural design, see [Genisom L1 dimensions and mounting](./03-
 - Choose Genisom L1 for gait, balance, joint control, or general quadruped development.
 - Choose Genisom L1-W for wheeled mobility, low noise, longer range, or wheeled-legged control.
 - Choose EDU if you need LiDAR, a depth camera, Orin NX, GNSS/RTK, 5G, or a ROS navigation development environment.
-- Choose the RoamerX Pro edition for mapping, localization, navigation, planning, obstacle avoidance, and return-to-dock software.
+- Choose the RoamerX Pro edition of the L1 EDU or L1-W EDU for integrated mapping, localization, navigation, planning, obstacle avoidance, and return-to-dock software.
 - The EDU payload uses some of the robot’s payload capacity and increases power consumption. Account for both when estimating available payload and runtime.
 - RoamerX Pro provides return-to-dock software. Automatic charging also requires a charging dock, charging contacts on the robot, and a properly configured map and localization setup. See [Accessories](./02-accessories.md#charging-dock).
 

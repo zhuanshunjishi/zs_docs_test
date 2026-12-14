@@ -4,7 +4,15 @@
 
 ## Video Stream Information
 
-The onboard camera on Genisom L1 streams H.264 video over RTSP. Connect your development computer to the robot’s network, then use the default stream URL below.
+The onboard camera on Genisom L1 streams H.264 video over RTSP. Connect your development computer to the robot’s network, then enter the stream URL in this format.
+
+```text
+rtsp://username:password@robot-ip:port/stream-path
+```
+
+**Replace `username` and `password` with the onboard camera’s current RTSP username and password.** If the password contains special characters such as `#` or `@`, URL-encode them before inserting the password into the URL. See [Account Authentication](#account-authentication).
+
+For example:
 
 ```text
 rtsp://user:Abcd%232027%21@192.168.234.1:8554/test
@@ -18,18 +26,19 @@ rtsp://user:Abcd%232027%21@192.168.234.1:8554/test
 | Stream path | `/test` |
 | Video encoding | H.264 |
 
-If the robot’s IP address has changed, replace `192.168.234.1` with its current address.
+If the robot’s IP address, port, or stream path has changed, replace the corresponding value in the example with the current setting.
 
 ### Account Authentication
 
-If the player asks you to sign in, use the default credentials below.
+The table lists the onboard camera’s default RTSP credentials. If you changed them, use the updated username and password.
 
 | Item | Value |
 | --- | --- |
 | Username | `user` |
 | Password | `Abcd#2027!` |
 
-The default URL encodes `#` as `%23` and `!` as `%21` in the password. If the player has a separate password field, use the original password from the table above.
+- **In the RTSP URL**, encode `#` as `%23`, `@` as `%40`, and `!` as `%21` in the password. The default URL above already includes these encodings where needed.
+- **In a separate password field**, enter the current password exactly as set, without URL encoding.
 
 ## Preparation for Use
 
@@ -106,7 +115,7 @@ The pipeline receives the RTSP stream, extracts H.264 from the RTP packets, then
 
 1. Open VLC.
 2. Select Media > Open Network Stream.
-3. Enter the default RTSP address at the beginning of this document.
+3. Enter the robot’s current RTSP URL using the format in [Video Stream Information](#video-stream-information).
 4. Click Play.
 
 Playback latency and compatibility depend on the VLC version and cache settings. If VLC cannot open the stream or latency is high, test it with FFplay or GStreamer.
@@ -242,7 +251,7 @@ if __name__ == "__main__":
 | --- | --- |
 | `ping` fails | Check the connection to the robot’s network, the robot’s IP address, and the network adapter settings. |
 | `Connection refused` | Confirm that the robot has finished booting, then enable the video stream in the remote controller app. |
-| `401 Unauthorized` or sign-in prompt | Check that the stream URL includes the credentials as shown at the top of the page. If the player prompts for credentials separately, use the username and original password from Account Authentication. |
+| `401 Unauthorized` or sign-in prompt | Check the current RTSP username and password. Verify the encoding of special characters in the URL. In a separate password field, enter the original password. See [Account Authentication](#account-authentication). |
 | FFplay plays the stream but OpenCV cannot open it | Check whether your OpenCV build supports the FFmpeg or GStreamer backend. |
 | GStreamer reports missing elements | Install the listed GStreamer plugin packages. Use `gst-inspect-1.0` to identify missing elements. |
 | Connected but no video | Check that the RTSP path is `/test`, then restart the player and toggle the video stream setting. |

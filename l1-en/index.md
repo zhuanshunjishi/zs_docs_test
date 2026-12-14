@@ -10,10 +10,29 @@ Before using the robot for the first time, review the models and safety requirem
 
 ## Start Here
 
+Choose **HighLevel** for robot status and motion commands from a development computer. Choose **LowLevel** for individual motor feedback and joint zero mapping. See the [SDK overview and communication diagrams](./md/sdk-overview.md).
+
 - **First use:** Review the [product specifications](./md/01-product-specifications.md) and the [robot, controller, and app operation guide](./md/05-device-controller-and-app-guide.md).
 - **HighLevel development:** Read the [system architecture](./md/03-system-architecture.md) and the [SDK service interfaces](./md/06-sdk-service-interfaces.md). Follow the [SDK development guide](./md/08-sdk-development-guide.md) to build the SDK, then test with the [official examples](./md/09-official-examples.md).
-- **Hardware integration:** Review the [hardware interfaces](./md/04-hardware-interfaces.md) for power and communication requirements and the [dimensions and mounting reference](./md/03-system-architecture.md#dimensions) for installation.
+  <details>
+  <summary>Getting started with HighLevel development</summary>
+
+  1. [Set up the SDK and build the examples](./md/08-sdk-development-guide.md#quick-setup).
+  2. [Connect to the robot’s network](./md/05-device-controller-and-app-guide.md#connect-to-robot-wi-fi).
+  3. [Run an example and check the robot’s status](./md/09-official-examples.md#run-preparation).
+
+  </details>
+- **LowLevel development** starts with [onboard communication](./md/lowlevel-overview.md). [Check the SDK and your environment](./md/lowlevel-setup.md), then learn how to [read joint state](./md/lowlevel-state.md) in your own application.
+  <details>
+  <summary>Getting started with LowLevel development</summary>
+
+  1. [Check the header and onboard data source](./md/lowlevel-setup.md#build).
+  2. [Look up joint readings by leg](./md/joint-map.md#legs).
+  3. [Read the front right abduction angle](./md/lowlevel-state.md#read).
+
+  </details>
 - **Video development:** Connect to the robot network and consult the [onboard camera stream guide](./md/07-onboard-camera-stream.md) to choose a playback or frame capture method.
+- **Hardware integration:** Review the [hardware interfaces](./md/04-hardware-interfaces.md) for power and communication requirements and the [dimensions and mounting reference](./md/03-system-architecture.md#dimensions) for installation.
 
 ## Documentation Contents
 
@@ -35,5 +54,7 @@ Before using the robot for the first time, review the models and safety requirem
    Prepare a Linux environment, build the SDK, run the demos, create your own project, and troubleshoot.
 9. [Official examples](./md/09-official-examples.md)  
    Download and build the Remote and SDK examples, use the keyboard controls, switch control ownership, inspect status, and troubleshoot.
+10. [LowLevel development](./md/lowlevel-overview.md)
+    Trace feedback through the [project files](./md/lowlevel-files.md) and [state fields](./md/lowlevel-interfaces.md), then learn about [joint zero mapping](./md/lowlevel-zero.md).
 
 > Before connecting a program that can move the robot, clear people and obstacles from the area and have a reliable way to trigger an emergency stop or switch to damping mode.
