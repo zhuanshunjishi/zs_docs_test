@@ -10,6 +10,8 @@
 
 ## 从这里开始
 
+在开发机上读取整机状态、使用运动指令，选 **HighLevel**。需要逐个关节读取电机反馈、核对零位，选 **LowLevel**。可先看 [SDK 开发概述与通信原理图](./md/sdk-overview.md)。
+
 - 首次使用：先看[产品规格对比](./md/01-product-specifications.md)和[设备操作、遥控器与 App 使用说明](./md/05-device-controller-and-app-guide.md)。
 - HighLevel 开发：先看[硬件、软件与结构架构](./md/03-system-architecture.md)，再阅读[SDK 软件服务接口](./md/06-sdk-service-interfaces.md)及其五个接口文档，最后按[SDK 开发与运行指南](./md/08-sdk-development-guide.md)完成构建，并按[官方示例使用说明](./md/09-official-examples.md)进行联调。
   <details>
@@ -18,6 +20,15 @@
   1. [准备 SDK 并编译示例](./md/08-sdk-development-guide.md#最小使用流程)。
   2. [连接机器人网络](./md/05-device-controller-and-app-guide.md#连接机器狗-wi-fi)。
   3. [运行示例并查看设备状态](./md/09-official-examples.md#运行准备)。
+
+  </details>
+- LowLevel 开发：先了解[机载通信原理](./md/lowlevel-overview.md)，再[核对 SDK 文件和开发环境](./md/lowlevel-setup.md)，学习如何在自己的程序中[读取关节状态](./md/lowlevel-state.md)。
+  <details>
+  <summary>首次 LowLevel 开发</summary>
+
+  1. [检查头文件和机载数据源](./md/lowlevel-setup.md#build)。
+  2. [按腿名查找关节读数](./md/joint-map.md#legs)。
+  3. [读取右前腿髋外展角](./md/lowlevel-state.md#read)。
 
   </details>
 - 视频开发：先完成机器人网络连接，再阅读[本体相机视频流](./md/07-onboard-camera-stream.md)并选择对应的播放或取帧方式。
@@ -43,5 +54,7 @@
    介绍 Linux 环境准备、SDK 编译、Demo 运行、自定义工程和调试排查。
 9. [官方示例使用说明](./md/09-official-examples.md)
    介绍 Remote 与 SDK 两个官方示例的下载编译、键盘操作、控制权切换、状态检查和常见问题。
+10. [LowLevel 开发](./md/lowlevel-overview.md)
+    从[工程文件](./md/lowlevel-files.md)与[状态字段](./md/lowlevel-interfaces.md)追踪关节反馈，了解[关节零位测定与排查](./md/lowlevel-zero.md)。
 
 > 任何会影响机器人运动的程序连接实体设备前，都应清理周围人员和障碍物，并准备可靠的急停或阻尼切换方式。

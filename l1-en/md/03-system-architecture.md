@@ -1,6 +1,7 @@
 # System Architecture
 
 <script setup>
+import SdkTransport from '../../l1/.vitepress/theme/SdkTransport.vue'
 import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 </script>
 
@@ -12,7 +13,7 @@ The Genisom L1 system includes hardware, hardware control and data preprocessing
 
 ![ L1 Full system architecture](../assets/images/system-architecture-v15.jpg)
 
-The diagram shows the robot’s functional layers. See the SDK reference for publicly available interfaces.
+The diagram shows the robot’s functional layers. Dashed boxes indicate optional or reserved interfaces. Availability depends on the robot model, firmware version, and delivered configuration. See the SDK reference for the interfaces available to applications.
 
 ## Structure and Installation
 
@@ -32,14 +33,14 @@ The diagram shows the robot’s functional layers. See the SDK reference for pub
 | --- | --- | --- |
 | L1 payload capacity reference | View load reference values, coordinates and test conditions for different load core positions | [Download PDF](../assets/downloads/zsl-1-payload-design-reference.pdf) |
 | L1 exterior model | Check the external dimensions, payload layout, and mounting space | <a href="../assets/downloads/zsl-1-exterior-model.stp" download> Download STP Model </a> |
-| L1 URDF Model | Inspect robot links, joints, and collision geometry. | <a href="../assets/downloads/zsl-1-urdf.rar" download> Download URDF </a> |
+| L1 URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/zsl-1) |
 
 #### Genisom L1-W
 
 | Information | Use | Download |
 | --- | --- | --- |
 | L1-W exterior model | Check the external dimensions, payload layout, and mounting space | <a href="../assets/downloads/l1-w-exterior-model.zip" download> Download STP Model </a> |
-| L1-W URDF Model | Inspect robot links, joints, and collision geometry. | <a href="../assets/downloads/l1-w-urdf.rar" download> Download URDF </a> |
+| L1-W URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/zsl-1w) |
 
 #### Genisom L1 EDU
 
@@ -76,6 +77,10 @@ The SDK supports these operations.
 
 ## Communications and Connectivity
 
+<SdkTransport />
+
+HighLevel uses UDP between a development computer and the robot. LowLevel exchanges motor commands and state through shared memory on the robot. See [the same joint in both interfaces](./sdk-overview.md#same-joint).
+
 ### HighLevel Communications Structure
 
 ![L1 HighLevel communications structure](../diagrams/highlevel-communication.svg)
@@ -110,13 +115,20 @@ A successful `ping` confirms IP reachability only. Check `IsConnected()` for the
 
 ## Project Directory and Static Library
 
-Find the source code and examples in the [Genisom L1 SDK GitHub repository](https://github.com/zsibot/genisom_L1_sdk/tree/main).
+[Trace the SDK build and source files](./sdk-overview.md#files) · [Trace a LowLevel joint field](./lowlevel-files.md#trace)
+
+The [Genisom L1 SDK repository](https://github.com/zsibot/genisom_L1_sdk/tree/main) provides public headers, API documentation, prebuilt static libraries and two HighLevel examples. The tree below shows the files used in this guide.
 
 ```text
-genisom_l1_sdk/
+genisom_L1_sdk/
 ├── CMakeLists.txt
 ├── docs/
+│   ├── en/api_lowlevel.md
+│   └── zh/api_lowlevel.md
 ├── example/
+│   ├── CMakeLists.txt
+│   ├── remote_control.cpp
+│   └── sdk_control.cpp
 ├── include/zsibot_sdk/
 │   ├── zsibot_api.h
 │   ├── zsibot_define.h

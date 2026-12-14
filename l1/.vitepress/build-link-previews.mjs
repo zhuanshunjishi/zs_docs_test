@@ -121,20 +121,34 @@ async function screenshotPage(page, url, article, dark) {
     console.warn('A section preview is missing a heading in ' + url + '. Check LinkPreviewPages.json.')
   }
 
-  const screenshot = await page.screenshot({
-    fullPage: true,
-    clip: state.clip,
-    type: 'jpeg',
-    quality: 94,
-    animations: 'disabled',
-    mask: [page.locator('[data-link-preview-redact]')],
-    maskColor: dark ? '#2c3138' : '#e3e7ed',
-  })
+  // Keep each capture below the browser's maximum texture height.
+  const tiles = []
+  const tileHeight = 7600
+  for (let offset = 0; offset < state.clip.height; offset += tileHeight) {
+    const height = Math.min(tileHeight, state.clip.height - offset)
+    const image = await page.screenshot({
+      fullPage: true,
+      clip: { ...state.clip, y: state.clip.y + offset, height },
+      type: 'jpeg',
+      quality: 94,
+      animations: 'disabled',
+      mask: [page.locator('[data-link-preview-redact]')],
+      maskColor: dark ? '#2c3138' : '#e3e7ed',
+    })
+    tiles.push({ offset, raw: image.toString('base64') })
+  }
 
-  return page.evaluate(async ({ raw, clip, sections, background, columns, rows }) => {
-    const screen = new Image()
-    screen.src = 'data:image/jpeg;base64,' + raw
-    await screen.decode()
+  return page.evaluate(async ({ tiles, clip, sections, background, columns, rows }) => {
+    const screen = document.createElement('canvas')
+    screen.width = clip.width
+    screen.height = clip.height
+    const source = screen.getContext('2d', { alpha: false, willReadFrequently: true })
+    for (const tile of tiles) {
+      const image = new Image()
+      image.src = 'data:image/jpeg;base64,' + tile.raw
+      await image.decode()
+      source.drawImage(image, 0, tile.offset)
+    }
 
     const width = 560
     const height = 315
@@ -174,7 +188,7 @@ async function screenshotPage(page, url, article, dark) {
       chapter: chapter.toDataURL('image/jpeg', 0.84).split(',')[1],
       sheet: sheet.toDataURL('image/webp', 0.83).split(',')[1],
     }
-  }, { raw: screenshot.toString('base64'), ...state, columns, rows })
+  }, { tiles, ...state, columns, rows })
 }
 
 export async function buildLinkPreviews({ srcDir, outDir, site }) {

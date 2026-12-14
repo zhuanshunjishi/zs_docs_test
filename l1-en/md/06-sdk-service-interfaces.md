@@ -6,7 +6,7 @@
 
 The Zsibot SDK communicates with the robot over UDP. It provides motion commands, sensor status, connection checks, Wi-Fi configuration, and fault reports.
 
-The [Genisom L1 SDK repository](https://github.com/zsibot/genisom_l1_sdk) contains the SDK source code, release notes, and examples.
+The [Genisom L1 SDK repository](https://github.com/zsibot/genisom_L1_sdk) contains public headers, prebuilt static libraries, release notes and two HighLevel examples.
 
 Each of the five interface pages covers a service shown in the red box in the architecture diagram. The services handle control commands, real-time sensor reports, heartbeats, Wi-Fi hotspot configuration, and fault information.
 
@@ -48,6 +48,8 @@ To use a different IP address or port, pass it to the `ZsibotExecutor` ([executo
 8. Stop sending motion commands and enter a safe state if the connection drops, the heartbeat times out, fault severity increases, or the program behaves unexpectedly.
 
 ## Minimal Process Example
+
+This code illustrates how an application calls the SDK. For a custom project, save it as your own `main.cpp` and follow the [CMake integration steps](./08-sdk-development-guide.md#cmake-integration).
 
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"

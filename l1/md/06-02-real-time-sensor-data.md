@@ -171,6 +171,8 @@
 
 每条腿的关节名称为 `abad`、`hip`、`knee`、`foot`。角度单位为 rad，角速度单位为 rad/s，力矩单位为 N·m。
 
+例如，`GetLegAbadJoint()[1]` 与 LowLevel 的 `state.legs[LEG_FRONT_RIGHT].abad.p` 都读取机器人右前腿（FR）的髋外展角。[按腿名查两种读法](./joint-map.md#legs)。
+
 ## 获取电池信息
 
 | 字段 | 内容 |

@@ -1,5 +1,9 @@
 # SDK 开发与运行指南
 
+<script setup>
+import SdkFiles from '../.vitepress/theme/SdkFiles.vue'
+</script>
+
 [返回首页](../index.md) | [硬件、软件与结构架构](./03-system-architecture.md) | [SDK 软件服务接口](./06-sdk-service-interfaces.md)
 
 ## 最小使用流程
@@ -17,15 +21,15 @@ sudo apt install -y build-essential cmake
 
 ### 2. 进入 SDK 根目录
 
-将路径替换为 SDK 在 Linux 设备上的实际位置：
+通过[官方仓库](./downloads.md#repositories)的克隆命令获取 SDK 后，在下载位置执行以下命令。若使用 ZIP 压缩包，请把第一行的目录名换成实际解压目录。
 
 ```bash
-cd /path/to/genisom_L1_sdk-main
+cd genisom_L1_sdk
 pwd
-ls CMakeLists.txt include/zsibot_sdk example lib
+ls -d CMakeLists.txt include/zsibot_sdk example lib
 ```
 
-终端应能看到 `CMakeLists.txt`，以及 `include`、`example`、`lib` 目录。
+终端应列出 `CMakeLists.txt`、`include/zsibot_sdk`、`example` 和 `lib`。
 
 ### 3. 确认处理器架构
 
@@ -120,6 +124,13 @@ reset
 | 开发目标 | 使用接口 | 运行位置 | 建议起点 |
 | --- | --- | --- | --- |
 | 状态读取、姿态切换、连续运动和任务控制 | HighLevel `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） | Linux x86_64 或 aarch64 开发主机 | 先运行官方 HighLevel 示例 |
+| 读取电机原始反馈、核对零位 | [LowLevel 共享内存](./lowlevel-overview.md) | 机器人运控板 | [核对头文件和数据源](./lowlevel-setup.md#build) |
+
+## 工程文件如何联动 {#dependencies}
+
+<SdkFiles />
+
+根目录的 `CMakeLists.txt` 按架构导入 `libzsibot.a`。`example/CMakeLists.txt` 分别构建两个程序，并让它们链接同一份 SDK。两份示例通过 `zsibot_api.h` 使用执行器，通过该头文件引用的 `zsibot_define.h` 取得类型定义。参见[示例如何读取关节](./09-official-examples.md#read-abad)。
 
 ## 构建说明
 
@@ -176,11 +187,11 @@ sudo cmake --build build --target install
 
 ## 创建自己的 HighLevel 工程
 
-程序入口、连接等待和状态读取方式见 [SDK 软件服务接口](./06-sdk-service-interfaces.md)中的最小流程示例。自定义工程可以通过以下 CMake 配置引用 SDK。
+在 `genisom_L1_sdk/` 旁新建自己的应用目录 `robot_app/`，在其中创建 `main.cpp` 和 `CMakeLists.txt`。将[最小流程示例](./06-sdk-service-interfaces.md#最小流程示例)保存到 `main.cpp`。这两个文件由应用开发者创建。
 
 ### CMake 集成
 
-如果 SDK 与应用工程分开放置，可以把 SDK 根目录作为子项目加入：
+把以下配置保存到 `robot_app/CMakeLists.txt`。如果 SDK 位于其他路径，请将 `ZSIBOT_SDK_ROOT` 改为实际的 SDK 根目录。
 
 ```cmake
 cmake_minimum_required(VERSION 3.10)
@@ -191,7 +202,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Threads REQUIRED)
 
-set(ZSIBOT_SDK_ROOT "/absolute/path/to/genisom_l1_sdk-main"
+set(ZSIBOT_SDK_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../genisom_L1_sdk"
     CACHE PATH "Zsibot SDK root")
 
 add_subdirectory(
@@ -203,7 +214,7 @@ add_executable(robot_app main.cpp)
 target_link_libraries(robot_app PRIVATE zsibot_sdk Threads::Threads)
 ```
 
-构建应用：
+在 `robot_app/` 目录中构建应用。
 
 ```bash
 mkdir -p build

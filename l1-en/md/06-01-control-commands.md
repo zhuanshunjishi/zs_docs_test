@@ -6,7 +6,7 @@
 
 The control command interface is marked in red in the diagram. Use it to send discrete actions and continuous motion input. `ZsibotExecutor` ([executor setup](#create-sdk-executor)) manages UDP send port `8081` for the application.
 
-Before sending motion commands, confirm that the robot is connected and in the correct control mode, then request SDK control.
+Before sending motion commands, confirm that the robot is connected and in the correct control mode, then request SDK control. After sending a command, check the robot’s reported state to confirm that it accepted the command.
 
 ## Communications Parameters
 
@@ -47,7 +47,7 @@ The destructor stops the communication thread and releases network resources. Be
 | Function Prototype | `void SetCmd(CmdCode cmd_code)` |
 | Function Overview | Send commands for standing, lying down, emergency stop, mode changes, and stunts. |
 | Parameter | `cmd_code`: `CmdCode` ([command values](#cmdcode-related-definitions)) Enumeration values |
-| Return value | None. Commands accepted by robots need to read feedback confirmation |
+| Return value | None. Check the robot’s reported state to confirm that it accepted the command. |
 | Notes | `CMD_SDK_CONTROL_RIGHT` For application of SDK control; jumps, forward jumps, back flips, etc. require entry into laboratory mode and confirmation of current type support |
 
 ### Common Commands
@@ -115,15 +115,15 @@ After requesting control, use `GetFunctionMode()` ([speed and mode queries](./06
 | Function Name | `SetRemote` |
 | Function Prototype | `void SetRemote(const std::array<float32_t, 4> &joy_stick, const std::array<float32_t, 14> &button)` |
 | Function Overview | Send continuous movement input and key-button status |
-| Parameters | `joy_stick` contains four joystick values in this order: forward/backward, left/right, rotation, and head angle. `button` contains 14 button values. |
+| Parameters | The four `joy_stick` values are forward/backward, rotation, lateral movement and head angle, in that order. `button` contains 14 button values. |
 | Return value | None |
 | Notes | Joystick values with an absolute value greater than 1 are automatically normalized to `[-1, 1]`. Send `0` for all joystick axes to stop motion. |
 
-Head angle control is available only when the reported control mode is Balance Standing Mode (`CM_BALANCE_STAND_MODE` ([control mode values](./06-02-real-time-sensor-data.md#controlmode))). In this mode, the third `joy_stick` value controls head yaw, and the fourth controls head pitch.
+The order above follows the public [SDK protocol](https://github.com/zsibot/genisom_L1_sdk/blob/main/docs/protocol/protocol.md#L42-L45). For head orientation in [balance standing mode](./06-02-real-time-sensor-data.md#controlmode), check the input mapping for your model and firmware.
 
-The keyboard example reads direction input from `w`, `s`, `a`, `d`, `q`, and `e`. After 200 ms without any of these inputs, it sends zero for every joystick axis. Pressing `c` also sends all-zero joystick input immediately. This timeout belongs to the keyboard example. Implement your own timeout that resets motion inputs to zero when writing a separate application.
+The [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L108-L144) and [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L87-L123) examples process characters received from the terminal. **Press `c` to send zero on all joystick axes.** Avoid relying on key release to reset the input. Implement input timeout handling in your own application.
 
-Example:
+The following code illustrates how an application calls `SetRemote()`.
 
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"
@@ -137,7 +137,7 @@ int main()
 {
     ZsibotExecutor robot(Role::ROLE_SDK);
 
-    // Only status feedback confirmed entry SDK mode after sending the movement input.
+    // Send motion input only after the robot reports that it is in SDK mode.
     if (!robot.IsConnected()
         || robot.GetFunctionMode() != FunctionMode::FM_SDK) {
         return 1;
@@ -147,7 +147,7 @@ int main()
     robot.SetRemote({0.5f, 0.0f, 0.0f, 0.0f},
                     std::array<float32_t, 14>{0.0f});
 
-    // Stop continuous exercise
+    // Stop continuous motion
     robot.SetRemote({0.0f, 0.0f, 0.0f, 0.0f},
                     std::array<float32_t, 14>{0.0f});
 

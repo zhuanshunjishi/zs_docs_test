@@ -2,6 +2,15 @@
   --vp-code-lang-color: var(--vp-c-text-2);
 }
 
+/* VitePress wraps the standalone Home link in an untitled group. */
+#VPSidebarNav .group:first-of-type .link .text {
+  font-weight: 700;
+}
+
+#VPSidebarNav .group:first-of-type .is-link:not(.is-active) > .item > .link:not(:hover) .text {
+  color: var(--vp-c-text-1);
+}
+
 .vp-doc .dimension-diagram {
   filter: invert(1) brightness(8) invert(1);
 }

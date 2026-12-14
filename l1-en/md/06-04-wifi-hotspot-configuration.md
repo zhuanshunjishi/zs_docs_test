@@ -26,7 +26,7 @@ The SDK sends the request over UDP port `8081` and receives the configuration re
 | Function Prototype | `void SetWifi(const WifiInfo &wifi_info)` |
 | Function Overview | Request a change to the robot’s Wi-Fi hotspot name and password |
 | Parameter | `wifi_info.ssid`: new SSID; `wifi_info.password`: new password |
-| Return value | None. Changes are sent back by robots |
+| Return value | None. The robot reports the configuration result asynchronously. See [Read Wi-Fi Configuration Results](#read-wifi-configuration-results). |
 | Notes | A Wi-Fi change may interrupt the current connection. Reconnect to the new hotspot. |
 
 ### WifiInfo Structure
@@ -44,7 +44,7 @@ The SDK sends the request over UDP port `8081` and receives the configuration re
 | `IsRecvWifiResult` | `bool IsRecvWifiResult() const` | Checks whether the SDK has received the Wi-Fi configuration result |
 | `GetWifiSsid` ([basic state queries](./06-02-real-time-sensor-data.md#access-to-basic-information)) | `std::string GetWifiSsid() const` | Reads the Wi-Fi SSID from the current robot state |
 
-> `GetWifiResutlf` is the existing spelling of the current public header file. The application code should be called by the function name of the header file and should not be changed to `GetWifiResult`.
+> Use the spelling `GetWifiResutlf` from the SDK’s public header. Renaming the call to `GetWifiResult` will cause a compilation error with this SDK.
 
 ## Call Example
 
@@ -54,7 +54,7 @@ wifi.ssid = "new_robot_wifi";
 wifi.password = "new_password";
 robot.SetWifi(wifi);
 
-// Check the asynchronous result after calling SetWifi().
+// Check the asynchronous result before treating the configuration change as successful.
 if (robot.IsRecvWifiResult()) {
     auto result = robot.GetWifiResutlf();
     if (result.has_value() && result.value()) {

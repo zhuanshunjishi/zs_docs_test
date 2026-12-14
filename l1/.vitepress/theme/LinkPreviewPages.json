@@ -1,5 +1,43 @@
 {
   "l1": {
+    "md/downloads": {
+      "title": "下载汇总",
+      "topics": [
+        "模型与技术资料",
+        "代码仓库",
+        "示例源码与构建文件"
+      ],
+      "anchors": {
+        "下载汇总": {
+          "title": "下载汇总",
+          "index": 0
+        },
+        "models": {
+          "title": "模型与技术资料",
+          "index": 1
+        },
+        "repositories": {
+          "title": "代码仓库",
+          "index": 2
+        },
+        "examples": {
+          "title": "示例源码与构建文件",
+          "index": 3
+        },
+        "images": {
+          "title": "产品原图",
+          "index": 4
+        },
+        "lowlevel": {
+          "title": "LowLevel 头文件与接口文档",
+          "index": 5
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
     "index": {
       "title": "智身钢镚L1 SDK 开发文档",
       "topics": [
@@ -989,6 +1027,10 @@
         "常见问题": {
           "title": "常见问题",
           "index": 18
+        },
+        "dependencies": {
+          "title": "工程文件如何联动",
+          "index": 19
         }
       },
       "sectionGrid": {
@@ -1055,6 +1097,10 @@
         "退出与常见问题": {
           "title": "退出与常见问题",
           "index": 12
+        },
+        "read-abad": {
+          "title": "从示例追踪右前腿髋外展角",
+          "index": 13
         }
       },
       "sectionGrid": {
@@ -1062,146 +1108,318 @@
         "rows": 4
       }
     },
-    "md/11-l1-base-secondary-development": {
-      "title": "钢镚 L1 基础版二次开发指南",
+    "md/joint-map": {
+      "title": "关节编号与索引对照",
       "topics": [
-        "概述",
-        "基础版配置",
-        "1. 确认设备和开发路径"
+        "按腿名读取髋外展角",
+        "同一条腿上的关节",
+        "角度、角速度与力矩"
       ],
       "anchors": {
-        "钢镚-l1-基础版二次开发指南": {
-          "title": "钢镚 L1 基础版二次开发指南",
+        "关节编号与索引对照": {
+          "title": "关节编号与索引对照",
           "index": 0
         },
-        "概述": {
-          "title": "概述",
+        "legs": {
+          "title": "按腿名读取髋外展角",
           "index": 1
         },
-        "从哪里开始": {
-          "title": "从哪里开始",
+        "joints": {
+          "title": "同一条腿上的关节",
           "index": 2
         },
-        "公开资源与下载": {
-          "title": "公开资源与下载",
+        "values": {
+          "title": "角度、角速度与力矩",
           "index": 3
-        },
-        "基础版配置": {
-          "title": "基础版配置",
-          "index": 4
-        },
-        "_1-确认设备和开发路径": {
-          "title": "1. 确认设备和开发路径",
-          "index": 5
-        },
-        "_1-1-识别本体、开发电脑和遥控器": {
-          "title": "1.1 识别本体、开发电脑和遥控器",
-          "index": 6
-        },
-        "_1-2-核对拓展接口": {
-          "title": "1.2 核对拓展接口",
-          "index": 7
-        },
-        "_2-首次联网与环境检查": {
-          "title": "2. 首次联网与环境检查",
-          "index": 8
-        },
-        "_2-1-将开发电脑接入本体网络": {
-          "title": "2.1 将开发电脑接入本体网络",
-          "index": 9
-        },
-        "_2-2-核对-sdk-双向-udp": {
-          "title": "2.2 核对 SDK 双向 UDP",
-          "index": 10
-        },
-        "_2-3-通过-ssh-登录运控板": {
-          "title": "2.3 通过 SSH 登录运控板",
-          "index": 11
-        },
-        "_2-4-记录设备与开发环境": {
-          "title": "2.4 记录设备与开发环境",
-          "index": 12
-        },
-        "_3-l1-sdk-构建、状态读取与控制": {
-          "title": "3. L1 SDK 构建、状态读取与控制",
-          "index": 13
-        },
-        "_3-1-准备-sdk-并构建官方示例": {
-          "title": "3.1 准备 SDK 并构建官方示例",
-          "index": 14
-        },
-        "_3-2-认识两个官方示例": {
-          "title": "3.2 认识两个官方示例",
-          "index": 15
-        },
-        "_3-3-编写第一个只读-c-程序": {
-          "title": "3.3 编写第一个只读 C++ 程序",
-          "index": 16
-        },
-        "_3-4-配置只读程序的-cmake-工程": {
-          "title": "3.4 配置只读程序的 CMake 工程",
-          "index": 17
-        },
-        "_3-5-构建并运行只读程序": {
-          "title": "3.5 构建并运行只读程序",
-          "index": 18
-        },
-        "_3-6-核对状态和退出结果": {
-          "title": "3.6 核对状态和退出结果",
-          "index": 19
-        },
-        "_3-7-验证控制权、停止与交还": {
-          "title": "3.7 验证控制权、停止与交还",
-          "index": 20
-        },
-        "_3-8-处理停止、失联和接管异常": {
-          "title": "3.8 处理停止、失联和接管异常",
-          "index": 21
-        },
-        "_4-本体视频与联调数据记录": {
-          "title": "4. 本体视频与联调数据记录",
-          "index": 22
-        },
-        "_4-1-启用本体相机": {
-          "title": "4.1 启用本体相机",
-          "index": 23
-        },
-        "_4-2-用-vlc-确认视频能持续更新": {
-          "title": "4.2 用 VLC 确认视频能持续更新",
-          "index": 24
-        },
-        "_4-3-用-opencv-读取视频帧": {
-          "title": "4.3 用 OpenCV 读取视频帧",
-          "index": 25
-        },
-        "_4-4-记录-sdk-状态、故障与视频结果": {
-          "title": "4.4 记录 SDK 状态、故障与视频结果",
-          "index": 26
-        },
-        "base-start-configuration": {
-          "title": "基础版配置",
-          "index": 4
-        },
-        "base-start-connection": {
-          "title": "2. 首次联网与环境检查",
-          "index": 8
-        },
-        "base-start-control": {
-          "title": "3.7 验证控制权、停止与交还",
-          "index": 20
-        },
-        "base-start-video": {
-          "title": "4. 本体视频与联调数据记录",
-          "index": 22
         }
       },
       "sectionGrid": {
-        "columns": 6,
-        "rows": 5
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-faq": {
+      "title": "LowLevel 常见问题",
+      "topics": [
+        "找不到共享内存或读权限不足",
+        "关节反馈异常或长时间不变",
+        "联调时如何确认读的是同一条腿"
+      ],
+      "anchors": {
+        "lowlevel-常见问题": {
+          "title": "LowLevel 常见问题",
+          "index": 0
+        },
+        "source": {
+          "title": "找不到共享内存或读权限不足",
+          "index": 1
+        },
+        "readings": {
+          "title": "关节反馈异常或长时间不变",
+          "index": 2
+        },
+        "order": {
+          "title": "联调时如何确认读的是同一条腿",
+          "index": 3
+        },
+        "zero": {
+          "title": "模型零位和真实读数有偏差",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-files": {
+      "title": "工程目录与核心文件",
+      "topics": [
+        "SDK 文件",
+        "从共享内存找到一个角度"
+      ],
+      "anchors": {
+        "工程目录与核心文件": {
+          "title": "工程目录与核心文件",
+          "index": 0
+        },
+        "sdk": {
+          "title": "SDK 文件",
+          "index": 1
+        },
+        "trace": {
+          "title": "从共享内存找到一个角度",
+          "index": 2
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-interfaces": {
+      "title": "数据结构与接口说明",
+      "topics": [
+        "命令区与状态区",
+        "关节反馈字段",
+        "共享内存入口"
+      ],
+      "anchors": {
+        "数据结构与接口说明": {
+          "title": "数据结构与接口说明",
+          "index": 0
+        },
+        "layout": {
+          "title": "命令区与状态区",
+          "index": 1
+        },
+        "feedback": {
+          "title": "关节反馈字段",
+          "index": 2
+        },
+        "objects": {
+          "title": "共享内存入口",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-overview": {
+      "title": "LowLevel 开发概述",
+      "topics": [
+        "数据从哪里来",
+        "按任务选择入口"
+      ],
+      "anchors": {
+        "lowlevel-开发概述": {
+          "title": "LowLevel 开发概述",
+          "index": 0
+        },
+        "source": {
+          "title": "数据从哪里来",
+          "index": 1
+        },
+        "start": {
+          "title": "按任务选择入口",
+          "index": 2
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-setup": {
+      "title": "开发环境与部署",
+      "topics": [
+        "核对开源 SDK 文件",
+        "检查头文件",
+        "检查运控板上的数据源"
+      ],
+      "anchors": {
+        "开发环境与部署": {
+          "title": "开发环境与部署",
+          "index": 0
+        },
+        "check": {
+          "title": "检查运控板上的数据源",
+          "index": 1
+        },
+        "build": {
+          "title": "核对开源 SDK 文件",
+          "index": 2
+        },
+        "verify": {
+          "title": "检查头文件",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-state": {
+      "title": "关节状态读取",
+      "topics": [
+        "读取右前腿髋外展角",
+        "同一关节的反馈字段",
+        "对照开源定义"
+      ],
+      "anchors": {
+        "关节状态读取": {
+          "title": "关节状态读取",
+          "index": 0
+        },
+        "read": {
+          "title": "读取右前腿髋外展角",
+          "index": 1
+        },
+        "logic": {
+          "title": "同一关节的反馈字段",
+          "index": 2
+        },
+        "source": {
+          "title": "对照开源定义",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-zero": {
+      "title": "关节零位测定与排查",
+      "topics": [
+        "用 A 点建立基准",
+        "用 B 点核对方向",
+        "右前腿 ABAD 算例"
+      ],
+      "anchors": {
+        "关节零位测定与排查": {
+          "title": "关节零位测定与排查",
+          "index": 0
+        },
+        "reference": {
+          "title": "用 A 点建立基准",
+          "index": 1
+        },
+        "direction": {
+          "title": "用 B 点核对方向",
+          "index": 2
+        },
+        "example": {
+          "title": "右前腿 ABAD 算例",
+          "index": 3
+        },
+        "diagnosis": {
+          "title": "如何排查偏差",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "md/sdk-overview": {
+      "title": "SDK 开发概述",
+      "topics": [
+        "通信原理对比",
+        "同一关节的两种读法",
+        "SDK 核心文件与代码联动"
+      ],
+      "anchors": {
+        "sdk-开发概述": {
+          "title": "SDK 开发概述",
+          "index": 0
+        },
+        "communication": {
+          "title": "通信原理对比",
+          "index": 1
+        },
+        "same-joint": {
+          "title": "同一关节的两种读法",
+          "index": 2
+        },
+        "files": {
+          "title": "SDK 核心文件与代码联动",
+          "index": 3
+        },
+        "fields": {
+          "title": "LowLevel 字段如何对应到关节",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
       }
     }
   },
   "l1-en": {
+    "md/downloads": {
+      "title": "Downloads",
+      "topics": [
+        "Models and drawings",
+        "Repositories",
+        "Example source and build files"
+      ],
+      "anchors": {
+        "downloads": {
+          "title": "Downloads",
+          "index": 0
+        },
+        "models": {
+          "title": "Models and drawings",
+          "index": 1
+        },
+        "repositories": {
+          "title": "Repositories",
+          "index": 2
+        },
+        "examples": {
+          "title": "Example source and build files",
+          "index": 3
+        },
+        "images": {
+          "title": "Product images",
+          "index": 4
+        },
+        "lowlevel": {
+          "title": "LowLevel header and API reference",
+          "index": 5
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
     "index": {
       "title": "Genisom L1 SDK Documentation",
       "topics": [
@@ -2108,8 +2326,8 @@
       "title": "SDK Development Guide",
       "topics": [
         "Quick Setup",
-        "Development of Routes",
-        "Build Description"
+        "Development workflow",
+        "Build instructions"
       ],
       "anchors": {
         "sdk-development-guide": {
@@ -2121,19 +2339,19 @@
           "index": 1
         },
         "_1-installation-of-compilation-tools": {
-          "title": "1. Installation of Compilation Tools",
+          "title": "1. Install the build tools",
           "index": 2
         },
         "_2-enter-sdk-root-directory": {
-          "title": "2. Enter SDK Root Directory",
+          "title": "2. Open the SDK root directory",
           "index": 3
         },
         "_3-confirm-processor-structure": {
-          "title": "3. Confirm Processor Structure",
+          "title": "3. Check the CPU architecture",
           "index": 4
         },
         "_4-compiled-sdk-demo": {
-          "title": "4. Compiled SDK Demo",
+          "title": "4. Build the SDK examples",
           "index": 5
         },
         "_5-check-the-network-connection-to-the-robot": {
@@ -2153,11 +2371,11 @@
           "index": 9
         },
         "development-of-routes": {
-          "title": "Development of Routes",
+          "title": "Development workflow",
           "index": 10
         },
         "build-description": {
-          "title": "Build Description",
+          "title": "Build instructions",
           "index": 11
         },
         "build-requirements": {
@@ -2165,11 +2383,11 @@
           "index": 12
         },
         "optional-installations": {
-          "title": "Optional Installations",
+          "title": "Optional system-wide installation",
           "index": 13
         },
         "demo-description": {
-          "title": "Demo Description",
+          "title": "Choosing an example",
           "index": 14
         },
         "create-your-own-highlevel-project": {
@@ -2187,6 +2405,10 @@
         "common-problems": {
           "title": "Common Problems",
           "index": 18
+        },
+        "dependencies": {
+          "title": "Build and header dependencies",
+          "index": 19
         }
       },
       "sectionGrid": {
@@ -2199,7 +2421,7 @@
       "topics": [
         "Example Source and Selection",
         "Run Preparation",
-        "Remote Example Usage Process"
+        "Run the Remote example"
       ],
       "anchors": {
         "official-examples": {
@@ -2223,7 +2445,7 @@
           "index": 4
         },
         "remote-example-usage-process": {
-          "title": "Remote Example Usage Process",
+          "title": "Run the Remote example",
           "index": 5
         },
         "start-and-read-status": {
@@ -2235,7 +2457,7 @@
           "index": 7
         },
         "sdk-example-uses-process": {
-          "title": "SDK Example Uses Process",
+          "title": "Run the SDK example",
           "index": 8
         },
         "common-keys": {
@@ -2253,11 +2475,287 @@
         "exit-and-common-problems": {
           "title": "Exit and Common Problems",
           "index": 12
+        },
+        "read-abad": {
+          "title": "Trace the front right abduction angle",
+          "index": 13
         }
       },
       "sectionGrid": {
         "columns": 4,
         "rows": 4
+      }
+    },
+    "md/joint-map": {
+      "title": "Joint Index Mapping",
+      "topics": [
+        "Read the abduction angle by leg",
+        "Joints on one leg",
+        "Angle, angular velocity and torque"
+      ],
+      "anchors": {
+        "joint-index-mapping": {
+          "title": "Joint Index Mapping",
+          "index": 0
+        },
+        "legs": {
+          "title": "Read the abduction angle by leg",
+          "index": 1
+        },
+        "joints": {
+          "title": "Joints on one leg",
+          "index": 2
+        },
+        "values": {
+          "title": "Angle, angular velocity and torque",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-faq": {
+      "title": "LowLevel Troubleshooting",
+      "topics": [
+        "Missing shared memory or read permission",
+        "Unexpected or unchanging joint feedback",
+        "How to verify that both readings refer to the same leg"
+      ],
+      "anchors": {
+        "lowlevel-troubleshooting": {
+          "title": "LowLevel Troubleshooting",
+          "index": 0
+        },
+        "source": {
+          "title": "Missing shared memory or read permission",
+          "index": 1
+        },
+        "readings": {
+          "title": "Unexpected or unchanging joint feedback",
+          "index": 2
+        },
+        "order": {
+          "title": "How to verify that both readings refer to the same leg",
+          "index": 3
+        },
+        "zero": {
+          "title": "Model zero and the physical reading differ",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-files": {
+      "title": "Project Files",
+      "topics": [
+        "SDK files",
+        "Trace a joint angle"
+      ],
+      "anchors": {
+        "project-files": {
+          "title": "Project Files",
+          "index": 0
+        },
+        "sdk": {
+          "title": "SDK files",
+          "index": 1
+        },
+        "trace": {
+          "title": "Trace a joint angle",
+          "index": 2
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-interfaces": {
+      "title": "Data Structures and API",
+      "topics": [
+        "Command and state areas",
+        "Joint feedback fields",
+        "Shared memory objects"
+      ],
+      "anchors": {
+        "data-structures-and-api": {
+          "title": "Data Structures and API",
+          "index": 0
+        },
+        "layout": {
+          "title": "Command and state areas",
+          "index": 1
+        },
+        "feedback": {
+          "title": "Joint feedback fields",
+          "index": 2
+        },
+        "objects": {
+          "title": "Shared memory objects",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-overview": {
+      "title": "LowLevel Overview",
+      "topics": [
+        "Where feedback comes from",
+        "Choose a task"
+      ],
+      "anchors": {
+        "lowlevel-overview": {
+          "title": "LowLevel Overview",
+          "index": 0
+        },
+        "source": {
+          "title": "Where feedback comes from",
+          "index": 1
+        },
+        "start": {
+          "title": "Choose a task",
+          "index": 2
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-setup": {
+      "title": "Setup and Deployment",
+      "topics": [
+        "Check the SDK repository files",
+        "Check the header",
+        "Check the onboard data source"
+      ],
+      "anchors": {
+        "setup-and-deployment": {
+          "title": "Setup and Deployment",
+          "index": 0
+        },
+        "check": {
+          "title": "Check the onboard data source",
+          "index": 1
+        },
+        "build": {
+          "title": "Check the SDK repository files",
+          "index": 2
+        },
+        "verify": {
+          "title": "Check the header",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-state": {
+      "title": "Read Joint State",
+      "topics": [
+        "Read the front right abduction angle",
+        "Feedback fields for one joint",
+        "Definitions in the SDK"
+      ],
+      "anchors": {
+        "read-joint-state": {
+          "title": "Read Joint State",
+          "index": 0
+        },
+        "read": {
+          "title": "Read the front right abduction angle",
+          "index": 1
+        },
+        "logic": {
+          "title": "Feedback fields for one joint",
+          "index": 2
+        },
+        "source": {
+          "title": "Definitions in the SDK",
+          "index": 3
+        }
+      },
+      "sectionGrid": {
+        "columns": 2,
+        "rows": 2
+      }
+    },
+    "md/lowlevel-zero": {
+      "title": "Joint Zero Mapping",
+      "topics": [
+        "Establish a reference at A",
+        "Check direction at B",
+        "Front right ABAD example"
+      ],
+      "anchors": {
+        "joint-zero-mapping": {
+          "title": "Joint Zero Mapping",
+          "index": 0
+        },
+        "reference": {
+          "title": "Establish a reference at A",
+          "index": 1
+        },
+        "direction": {
+          "title": "Check direction at B",
+          "index": 2
+        },
+        "example": {
+          "title": "Front right ABAD example",
+          "index": 3
+        },
+        "diagnosis": {
+          "title": "Diagnose a mismatch",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
+      }
+    },
+    "md/sdk-overview": {
+      "title": "SDK Overview",
+      "topics": [
+        "Communication paths",
+        "Read the same joint",
+        "SDK files and code paths"
+      ],
+      "anchors": {
+        "sdk-overview": {
+          "title": "SDK Overview",
+          "index": 0
+        },
+        "communication": {
+          "title": "Communication paths",
+          "index": 1
+        },
+        "same-joint": {
+          "title": "Read the same joint",
+          "index": 2
+        },
+        "files": {
+          "title": "SDK files and code paths",
+          "index": 3
+        },
+        "fields": {
+          "title": "Trace a LowLevel joint field",
+          "index": 4
+        }
+      },
+      "sectionGrid": {
+        "columns": 3,
+        "rows": 2
       }
     }
   }
