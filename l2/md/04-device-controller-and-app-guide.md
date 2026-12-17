@@ -186,7 +186,7 @@ L2、L2-W 无机身硬急停，现场通过无屏遥控器触发急停。
 
 ### SDK 软件急停 {#软件急停}
 
-通过 SDK 调用 [`SoftEmergencyStop(true)`](./07-02-robot-control.md#softemergencystop) 触发软件急停。现场操作时应确保所用型号的遥控器急停可用，使用 L2-W Ultra 时也应确认机身硬急停可用。
+在 SDK v1.0.1 中，通过四足处理器调用 [`dog->SoftEmergencyStop(true)`](./07-02-robot-control.md#softemergencystop) 触发软件急停。现场操作时应确保所用型号的遥控器急停可用，使用 L2-W Ultra 时也应确认机身硬急停可用。
 
 ## 状态指示灯
 

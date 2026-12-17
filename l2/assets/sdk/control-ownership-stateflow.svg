@@ -63,7 +63,7 @@
   <text x="815" y="459" class="state-body">持续监听 OnControlLost()</text>
 
   <text x="465" y="616" class="state-title" fill="#1d4ed8">申请中（Requesting）</text>
-  <text x="465" y="643" class="state-body">已发送 TakeControl()，等待 ACK</text>
+  <text x="465" y="643" class="state-body">dog-&gt;TakeControl() 已提交</text>
   <text x="465" y="665" class="state-body">此期间仍按观察方处理</text>
 
   <!-- 迁移 -->
@@ -88,7 +88,8 @@
   <text x="600" y="380" class="edge" fill="#dc2626" text-anchor="middle">OnControlLost()：被 APP 接管，立即停止普通控制</text>
 
   <line x1="790" y1="448" x2="414" y2="448" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
-  <text x="600" y="470" class="edge" fill="#64748b" text-anchor="middle">主动 ReleaseControl()，且 OnReleaseControlAck(error_code = 0)</text>
+  <text x="600" y="470" class="edge" fill="#64748b" text-anchor="middle">调用 dog-&gt;ReleaseControl()，等待应答</text>
+  <text x="600" y="490" class="edge" fill="#64748b" text-anchor="middle">OnReleaseControlAck(error_code = 0)</text>
 
-  <text x="70" y="745" class="footer">提示：TakeControl() / ReleaseControl() 的返回值仅表示命令是否成功发出，最终结果以 OnTakeControlAck() / OnReleaseControlAck() 为准。</text>
+  <text x="70" y="745" class="footer">通过 DogHandler 申请和释放控制权。结果由 IDogControlCallback 的 OnTakeControlAck() 和 OnReleaseControlAck() 确认。</text>
 </svg>

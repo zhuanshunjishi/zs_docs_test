@@ -1,6 +1,8 @@
 import { Fragment, h } from 'vue'
 import SharedTheme from '../../../.vitepress/theme/index.js'
-import LinkPreview from './LinkPreview.vue'
+import LinkPreview from '../../../.vitepress/theme/LinkPreview.vue'
+import pages from './LinkPreviewPages.json'
+import { modelPreview } from './model-previews.js'
 import { useSpecificationTableDrag } from './specification-table-drag.js'
 import './style.css'
 
@@ -9,7 +11,7 @@ export default {
   Layout: {
     setup() {
       useSpecificationTableDrag()
-      return () => h(Fragment, null, [h(SharedTheme.Layout), h(LinkPreview)])
+      return () => h(Fragment, null, [h(SharedTheme.Layout), h(LinkPreview, { pages, modelPreview })])
     },
   },
 }

@@ -1,0 +1,110 @@
+/* Keep the L2 title, search and SDK version on one bar before the mobile menu takes over. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .VPNavBar .VPNavBarSearch {
+    padding-left: 12px;
+  }
+
+  .VPNavBar .VPNavBarMenu :is(.VPNavBarMenuLink, .docs-version) {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar .wrapper {
+    padding-inline: 16px;
+  }
+
+  .VPNavBar .VPNavBarTitle .title {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 879px) {
+  .VPNavBar .DocSearch-Button-Keys {
+    display: none;
+  }
+
+  .VPNavBar .DocSearch-Button-Placeholder {
+    padding-right: 0;
+  }
+}
+
+#VPSidebarNav .group:first-of-type .link .text {
+  font-weight: 700;
+}
+
+#VPSidebarNav .group:first-of-type .is-link:not(.is-active) > .item > .link:not(:hover) .text {
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc :is(h2, h3, h4, a)[id] {
+  scroll-margin-top: calc(var(--vp-nav-height) + 12px);
+}
+
+.vp-doc a > code {
+  overflow-wrap: anywhere;
+}
+
+.l2-api .vp-doc :is(#接口分类, #api-categories) + table :is(th, td):first-child {
+  min-width: 8em;
+}
+
+.l2-api .vp-doc :is(#接口分类, #api-categories) + table :is(th, td):last-child {
+  min-width: 17em;
+}
+
+.l2-api .vp-doc :is(#接口分类, #api-categories) + table a > code {
+  white-space: nowrap;
+}
+
+#l2-link-preview .model-gallery img[src*="genisom_l2"] {
+  background-color: #000;
+  filter: none;
+}
+
+@media (max-width: 640px) {
+  .vp-doc #urdf-models + p + table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vp-doc #urdf-models + p + table tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .vp-doc #urdf-models + p + table tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 8px;
+    background: var(--vp-c-bg);
+  }
+
+  .vp-doc #urdf-models + p + table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+
+  .vp-doc #urdf-models + p + table td:first-child {
+    font-weight: 600;
+  }
+
+  .vp-doc #urdf-models + p + table td:nth-child(2) {
+    color: var(--vp-c-text-2);
+  }
+
+  .vp-doc #urdf-models + p + table td:nth-child(3) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

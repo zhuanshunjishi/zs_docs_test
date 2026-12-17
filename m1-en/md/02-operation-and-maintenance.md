@@ -6,9 +6,9 @@
 
 ### Standard Package Contents
 
-![Standard M1 package contents](../assets/product/m1-package-contents.png)
+![Standard M1 package contents](../assets/product/m1-package-contents.png){width=1091 height=545 .m1-drawing}
 
-After unpacking, verify that the package contains the robot, G20 remote controller, two batteries, power cable, charging dock, aviation connector cable kit, flight case, operating manual, packing list, certificate of conformity, and maintenance tools and accessories. If you find visible damage, missing items, or bent connectors, leave the equipment powered off and do not charge it.
+After unpacking, verify that the package contains the robot, G20 remote controller, two batteries, power cable, dual-battery charger, aviation connector cable kit, flight case, operating manual, packing list, certificate of conformity, and maintenance tools and accessories. If you find visible damage, missing items, or bent connectors, leave the equipment powered off and do not charge it.
 
 ### Operating Environment
 
@@ -55,7 +55,7 @@ Either battery can wake the other. Do not use a battery that is deformed, leakin
 
 ### G20 Remote Controller
 
-![G20 remote controller layout](../assets/product/m1-remote-controller-diagram.png)
+![G20 remote controller layout](../assets/product/m1-remote-controller-diagram.png){width=700 height=460 .m1-drawing}
 
 #### Connect and Start
 
@@ -108,9 +108,11 @@ Either battery can wake the other. Do not use a battery that is deformed, leakin
 
 Motion mode typically provides low, medium, and high speed settings. At higher speeds, combinations such as sideways movement and turning in place may be limited.
 
+Developers can read posture (`motion_status`), operating mode (`machine_status`), and control source (`control_source`) in [`RobotState`](./07-callbacks-data-types-and-status-reference.md#robotstate). To troubleshoot an app handover, check the [ownership acknowledgment](./05-sdk-control-flow-and-task-handling.md#acquiring-and-releasing-control) for this client.
+
 ### Status Lights
 
-![Locations of the M1 status lights](../assets/product/m1-status-light-locations.png)
+![Locations of the M1 status lights](../assets/product/m1-status-light-locations.png){width=687 height=350 .m1-drawing}
 
 | Color | Pattern | Robot state |
 | --- | --- | --- |
@@ -142,7 +144,9 @@ Press the red physical emergency stop button on the robot's back if it goes out 
 
 ### Software Emergency Stop
 
-Press the controller's software emergency stop button to stop the current action. The app shows a notification. Once the area is safe, clear the software emergency stop in the app. The SDK and remote controller software emergency stops cannot replace the physical emergency stop.
+**G20 controller.** The software emergency stop button stops the current action. GenisDog displays a notification. After checking site safety and following the operating instructions, use the app to clear the software stop.
+
+**SDK application.** [`dog->SoftEmergencyStop(true)`](./06-02-robot-control.md#softemergencystop) requests a software stop. `OnSoftEmergencyStop()` acknowledges the request. Read `software_emergency_status` for the reported state and `hardware_emergency_status` for the physical button. Keep the [physical emergency stop](#physical-emergency-stop) accessible to the operator.
 
 ### Overheating Protection
 
@@ -165,6 +169,8 @@ After a fall, the robot may try to stand up. Keep at least 2 m clear for recover
 3. Insert a charged battery into the empty compartment and confirm the latch is locked.
 4. Check both battery statuses and the charge readings in the app.
 
+When monitoring a battery exchange, check [`battery.present1` and `battery.present2`](./07-callbacks-data-types-and-status-reference.md#battery-data) before interpreting each pack’s charge level and supply status.
+
 ### Shutdown
 
 1. Use the controller app to make the robot lie flat.
@@ -175,6 +181,8 @@ After a fall, the robot may try to stand up. Keep at least 2 m clear for recover
 Do not disconnect the only powered battery while the robot is standing.
 
 ### Dual-Battery Charging Dock
+
+The supplied charger has two bays for batteries removed from the robot. To recharge the robot automatically, use the optional charging dock and follow the [dock pairing procedure](./06-04-dock-and-tasks.md#dock-pairing).
 
 | Parameter | Value |
 | --- | --- |

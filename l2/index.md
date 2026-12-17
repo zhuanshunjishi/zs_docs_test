@@ -6,7 +6,18 @@
 
 本文档面向钢镚 L2 系列机器人的设备操作、应用开发和现场联调，覆盖 L2、L2-W 和 L2-W Ultra。智航 Pro 功能仅适用于 L2-W Ultra。
 
-应用程序通过 `robot_sdk::SDKClient` 连接机器人、申请控制权、发送控制命令，并通过回调接收机器人状态、传感器数据、故障信息和任务状态。
+本指南使用 [Robot SDK v1.0.1](./md/sdk-version-compatibility.md#migration)。在开发主机上，通过 [`SDKClient`](./md/07-01-connection-and-device-info.md#sdkclient) 建立连接和查询设备信息。调用 `client.GetDogHandler()` 取得四足处理器，再通过 [`DogHandler`](./md/07-sdk-api-reference.md#sdk-versions) 注册回调、配置数据上报和提交控制请求。控制前先[核对控制来源](./md/09-control-ownership-tasks-and-peripherals.md#控制权模型)。
+
+[下载汇总](./md/downloads.md) · [首次使用设备](./md/11-first-use.md) · [按机型查接口](./md/07-sdk-api-reference.md#接口能力表)
+
+<details>
+<summary>第一次使用 L2 SDK</summary>
+
+1. 核对[系统与 SDK 版本](./md/sdk-version-compatibility.md#版本对应表)，[下载对应版本](./md/downloads.md#sdk)。
+2. 在开发主机上[连接机器人](./md/06-sdk-quickstart.md#连接机器人)并[编译示例](./md/06-sdk-quickstart.md#编译示例)。
+3. [检查首次连接和状态回调](./md/06-sdk-quickstart.md#第一次运行)。连接失败时，查看[连接与握手排查](./md/10-examples-and-troubleshooting.md#connect-返回失败)。
+
+</details>
 
 ## 文档目录
 
@@ -15,7 +26,7 @@
 | [1. L2 产品介绍与规格](./md/01-product-introduction-and-specifications.md) | 三个产品版本的足端形态、尺寸、运动能力、续航、感知、通信和扩展能力 | 选型或初次了解产品时阅读 |
 | [2. L2 配件与设备组成](./md/02-accessories.md) | 机器人本体、电池、充电座、适配器、遥控器、UWB 信标和随箱附件 | 开箱验收或确认配件时阅读 |
 | [3. L2 首次使用](./md/11-first-use.md) | 开箱、摆放、安装电池、开机、GenisDog 配网与首次激活 | 第一次启用设备时阅读 |
-| [4. L2 硬件接口与系统架构](./md/03-hardware-interfaces-and-system-architecture.md) | 上装安装范围、[外观模型下载](./md/03-hardware-interfaces-and-system-architecture.md#exterior-model-downloads)、扩展仓位置、供电、千兆以太网、UART、RS485、SBUS、PPS、USB、SIM 卡槽和航插调试线 | 接入网络或安装上装设备前阅读 |
+| [4. L2 硬件接口与系统架构](./md/03-hardware-interfaces-and-system-architecture.md) | [通信原理图](./md/03-hardware-interfaces-and-system-architecture.md#系统组成)、上装安装范围、[外观模型下载](./md/03-hardware-interfaces-and-system-architecture.md#exterior-model-downloads)、[URDF 模型与网格](./md/03-hardware-interfaces-and-system-architecture.md#urdf-models)、扩展仓位置、供电、千兆以太网、UART、RS485、SBUS、PPS、USB、SIM 卡槽和航插调试线 | 接入网络、选择仿真模型或安装上装设备前阅读 |
 | [5. L2 设备操作与安全使用](./md/04-device-controller-and-app-guide.md) | 安全检查、开关机、遥控器、急停、App 操作和充电 | 操控设备前阅读 |
 | [6. L2 日常维护、存放与故障排查](./md/12-maintenance.md) | 清洁保养、定期检查、存放和设备故障排查 | 维护、存放或排查设备异常时阅读 |
 | [7. L2 智航 Pro 软件使用](./md/05-roamerx-pro-guide.md) | L2-W Ultra 的网络配置、建图、路网、巡航任务、自主回充和巡航记录 | 部署 L2-W Ultra 自主导航时阅读 |

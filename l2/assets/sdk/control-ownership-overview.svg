@@ -28,7 +28,7 @@
 
   <rect width="1600" height="1010" fill="#f8fafc"/>
   <text x="80" y="74" class="title">SDK 与 APP 控制权总览</text>
-  <text x="80" y="112" class="subtitle">先到先得，APP 可接管，SDK 不可抢占；非控制方仍可监控状态并执行软件急停</text>
+  <text x="80" y="112" class="subtitle">App 可接管控制权。其他客户端可继续监控状态并执行软件急停。</text>
 
   <!-- 核心规则卡片 -->
   <g filter="url(#shadow)">
@@ -88,7 +88,7 @@
   <rect x="664" y="635" width="108" height="26" rx="13" fill="#f1f5f9"/><text x="718" y="648" class="badge" fill="#475569">观察方</text>
 
   <circle cx="140" cy="710" r="17" fill="#2563eb"/><text x="140" y="710" class="step-no">6</text>
-  <text x="176" y="708" class="step-title">SDK 调用 TakeControl()</text>
+  <text x="176" y="708" class="step-title">调用 dog-&gt;TakeControl()</text>
   <text x="176" y="730" class="step-body">向机器人申请当前可用的控制权</text>
   <rect x="664" y="697" width="108" height="26" rx="13" fill="#e0f2fe"/><text x="718" y="710" class="badge" fill="#0369a1">申请中</text>
 
@@ -136,7 +136,7 @@
   <rect x="1384" y="573" width="108" height="26" rx="13" fill="#f1f5f9"/><text x="1438" y="586" class="badge" fill="#475569">观察方</text>
 
   <circle cx="860" cy="648" r="17" fill="#2563eb"/><text x="860" y="648" class="step-no">5</text>
-  <text x="896" y="646" class="step-title">SDK 调用 TakeControl()</text>
+  <text x="896" y="646" class="step-title">调用 dog-&gt;TakeControl()</text>
   <text x="896" y="668" class="step-body">向机器人申请控制权</text>
   <rect x="1384" y="635" width="108" height="26" rx="13" fill="#e0f2fe"/><text x="1438" y="648" class="badge" fill="#0369a1">申请中</text>
 

@@ -5,6 +5,10 @@ node_modules/
 **/.vitepress/dist/
 /l1/public/link-previews/
 /l1-en/public/link-previews/
+/m1/public/link-previews/
+/m1-en/public/link-previews/
+/l2/public/link-previews/
+/l2-en/public/link-previews/
 /_site/
 /sdk-assistant/
 AI-DOC-GUIDE.md

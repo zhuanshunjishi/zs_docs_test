@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs'
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
@@ -118,7 +118,7 @@ async function screenshotPage(page, url, article, dark) {
   const captured = new Set(state.sections.map(section => section.index).filter(Number.isInteger))
   const expected = new Set(Object.values(article.anchors).map(anchor => anchor.index))
   if ([...expected].some(index => !captured.has(index))) {
-    console.warn('A section preview is missing a heading in ' + url + '. Check LinkPreviewPages.json.')
+    console.warn('A section preview is missing a heading in ' + url + '. Check the preview index.')
   }
 
   // Keep each capture below the browser's maximum texture height.
@@ -191,9 +191,7 @@ async function screenshotPage(page, url, article, dark) {
   }, { tiles, ...state, columns, rows })
 }
 
-export async function buildLinkPreviews({ srcDir, outDir, site }) {
-  const catalog = JSON.parse(await readFile(join(srcDir, '../l1/.vitepress/theme/LinkPreviewPages.json'), 'utf8'))
-  const articles = catalog[site.lang === 'en' ? 'l1-en' : 'l1']
+export async function buildLinkPreviews({ srcDir, outDir, site }, articles) {
   const server = await serveBuild(outDir, site.base)
   const origin = 'http://127.0.0.1:' + server.address().port
   const images = new Map()

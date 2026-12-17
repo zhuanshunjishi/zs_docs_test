@@ -1,10 +1,16 @@
 # 传感器数据读取
 
+<script setup>
+import SensorPaths from '../.vitepress/theme/SensorPaths.vue'
+</script>
+
 [返回文档总览](../index.md)
 
 下文列出参考配置的 ROS 2 话题，实际可用话题以设备的硬件配置和运行中的服务为准。
 
 传感器相对机身原点的坐标见[传感器安装位置](./03-system-components-and-hardware-interfaces.md#sensor-mounting-positions)。
+
+<SensorPaths />
 
 ## 连接机器人并查看话题
 
@@ -80,7 +86,7 @@
 
 ROS 2 话题中的前后雷达点云包含 `x`、`y`、`z`、`intensity`、`ring`、`timestamp`。解析点云时，以收到的消息中的 `fields`、`point_step` 和 `row_step` 为准。
 
-独立 IMU 话题是否可用取决于设备的硬件版本。可用 `ros2 topic echo` 查看话题数据，例如 `ros2 topic echo /front_lidar/imu`。
+独立 IMU 话题是否可用取决于设备的硬件版本。可用 `ros2 topic echo` 查看话题数据，例如 `ros2 topic echo /front_lidar/imu`。 融合多路 IMU 数据前，读取 `header.frame_id` 和 `header.stamp`，并对照[安装位置](./03-system-components-and-hardware-interfaces.md#sensor-mounting-positions)核对方向和时间基准。SDK 的 `OnImuData()` 与雷达内置 IMU 分属不同数据入口。
 
 读取超声波测距结果时，查看消息的 `range` 字段。以下命令读取一条左侧测距值。
 
@@ -104,6 +110,8 @@ ros2 topic echo --once /rtk_pvh
 ```
 
 如果第一条命令提示 `Unknown package 'robots_dog_msgs'`，请检查当前终端是否已加载该消息包所在的 ROS 2 工作区。
+
+读取 `/rtk_pvh` 时先看 `heading.sol_status` 和 `bestnav.p_sol_status`，再结合解算类型、标准差与数据时间判断航向和坐标是否可用。保留兼容话题的系统中，同一观测应只计入一次。
 
 ### 解算状态与类型
 
@@ -173,3 +181,51 @@ ros2 topic echo --once /rtk_pvh
 | 后置相机压缩图像 | `/rear_camera/image_compressed` | `sensor_msgs/msg/CompressedImage` |
 
 在能发现这些话题的 ROS 2 环境中，可用 `ros2 topic type /front_camera/image_compressed` 查看实际消息类型。通过 Wi-Fi、G20 遥控器通道或网线播放 RTSP 视频，见[视频流读取](./video-stream-reading.md)。
+
+## M1 Ultra 双目 NV12 图像 {#ultra-nv12}
+
+适用于已启用双目输出的 **M1 Ultra**（`ZSM-1-Ultra`）。图像由 ROS 2 发布，前后两路均为 `sensor_msgs/msg/Image`。接入前核对机型、系统版本和相机节点。[官方双目输出说明](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_m1_ultra_camera_output_zh.md)
+
+| 相机 | ROS 2 话题 |
+| --- | --- |
+| 前双目 | `/front_stereo_camera/nv12` |
+| 后双目 | `/rear_stereo_camera/nv12` |
+
+在可发现机器人话题的终端执行下列命令。检查另一侧时，换成对应的话题名。`ros2 topic hz` 持续采样，按 `Ctrl+C` 结束。
+
+```bash
+TOPIC=/front_stereo_camera/nv12
+ros2 topic info -v "$TOPIC"
+ros2 topic echo --once "$TOPIC" --field encoding
+ros2 topic echo --once "$TOPIC" --field width
+ros2 topic echo --once "$TOPIC" --field height
+ros2 topic echo --once "$TOPIC" --field step
+ros2 topic hz "$TOPIC"
+```
+
+`encoding` 应为 `nv12`。前 `height` 行是亮度 Y，后 `height / 2` 行交错存放 U、V。`step` 是 Y 平面每行的字节跨度。仅在紧凑排列时使用 `width × height × 3 / 2` 计算总字节数。若行有填充，须先核实两平面的偏移和跨度，按行去除填充再转换。
+
+::: details Python 示例：紧凑 NV12 转 RGB
+下面的函数接收订阅回调中的 `msg`，使用 NumPy 与 OpenCV。输入尺寸、行跨度或长度异常时会报告具体原因。
+
+```python
+import cv2
+import numpy as np
+
+def nv12_to_rgb(msg):
+    w, h = msg.width, msg.height
+    if msg.encoding.lower() != "nv12":
+        raise ValueError("Expected NV12")
+    if w <= 0 or h <= 0 or w % 2 or h % 2:
+        raise ValueError("Expected positive, even dimensions")
+    if msg.step != w:
+        raise ValueError("Expected tightly packed rows")
+    data = np.frombuffer(msg.data, dtype=np.uint8)
+    if data.size != w * h * 3 // 2:
+        raise ValueError("Unexpected NV12 byte count")
+    pixels = data.reshape(h * 3 // 2, w)
+    return cv2.cvtColor(pixels, cv2.COLOR_YUV2RGB_NV12)
+```
+:::
+
+发现不到话题时先核对设备上的发布节点和本机 ROS 2 环境。能看到话题却收不到帧时，核对发布者、订阅者的 QoS 和网络路径。颜色异常时检查 NV12 的 UV 顺序与显示程序的 RGB/BGR 通道顺序。

@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
+import { buildLinkPreviews } from '../../.vitepress/build-link-previews.mjs'
+import { readPreviewPages } from './preview-pages.mjs'
 
 const base = docsBase('l2')
 
@@ -11,19 +13,23 @@ export default defineConfig({
   title: '智身钢镚 L2 SDK 开发文档',
   description: '智身钢镚 L2 系列的设备使用、SDK 开发和接口参考',
   base,
-  async buildEnd({ srcDir, outDir }) {
-    await cp(join(srcDir, 'assets', 'downloads'), join(outDir, 'assets', 'downloads'), {
+  async buildEnd(config) {
+    const { srcDir, outDir } = config
+    await cp(new URL('../assets/downloads/', import.meta.url), join(outDir, 'assets', 'downloads'), {
       recursive: true,
     })
+    await buildLinkPreviews(config, await readPreviewPages(srcDir))
   },
   themeConfig: {
     nav: docsNav('l2'),
     sidebar: [
+      { text: '首页', link: '/' },
       {
         text: '产品与设备',
         items: [
           { text: '产品介绍与规格', link: '/md/01-product-introduction-and-specifications' },
           { text: '配件与设备组成', link: '/md/02-accessories' },
+          { text: '下载汇总', link: '/md/downloads' },
           { text: '首次使用', link: '/md/11-first-use' },
           { text: '硬件接口与系统架构', link: '/md/03-hardware-interfaces-and-system-architecture' },
           { text: 'L2 设备操作与安全使用', link: '/md/04-device-controller-and-app-guide' },
@@ -66,5 +72,20 @@ export default defineConfig({
     sidebarMenuLabel: '文档目录',
     returnToTopLabel: '返回顶部',
     darkModeSwitchLabel: '外观',
+    search: {
+      provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
+          modal: {
+            displayDetails: '显示详情',
+            resetButtonTitle: '清除搜索',
+            backButtonTitle: '关闭搜索',
+            noResultsText: '未找到相关内容',
+            footer: { selectText: '选择', navigateText: '切换', closeText: '关闭' },
+          },
+        },
+      },
+    },
   },
 })

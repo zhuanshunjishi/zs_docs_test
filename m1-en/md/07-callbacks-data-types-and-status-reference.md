@@ -1,33 +1,41 @@
 # Genisom M1 Callbacks, Data Types, and Status Reference
 
-[Return Document Overview](../index.md) | [Genisom M1 SDK Control Workflow](./05-sdk-control-flow-and-task-handling.md) | [M1 SDK Interface reference](./06-sdk-api-reference.md) | [Example program and failure check](./08-examples-and-troubleshooting.md)
+[Documentation overview](../index.md) | [SDK control workflow](./05-sdk-control-flow-and-task-handling.md) | [API reference](./06-sdk-api-reference.md) | [Examples and troubleshooting](./08-examples-and-troubleshooting.md)
 
 ## Callback Model
 
-The Genisom M1 SDK uses two callback interfaces.
+Register both callback interfaces on the same [`DogHandler`](./06-sdk-api-reference.md#sdk-versions). Obtain it through [`client.GetDogHandler()`](./sdk-version-compatibility.md#call-paths) before calling `Connect()`.
 
-| Callback Interface | Receive content | Registration Functions |
+| Callback interface | What it receives | Registration method |
 | --- | --- | --- |
-| `IDataCallback` | Sensor data, robot state, faults, control ownership events, task state, and charging dock reports | `SetDataCallback()` |
-| `IControlCallback` | The robot's response to the command. | `SetControlCallback()` |
+| [`IDogDataCallback`](#idogdatacallback) | Sensor reports, robot state, faults, control ownership events, task status, and dock reports | [`dog->SetDataCallback()`](./06-03-data-reporting.md#callback-settings) |
+| [`IDogControlCallback`](#idogcontrolcallback) | Acknowledgments of control and configuration commands | [`dog->SetControlCallback()`](./06-03-data-reporting.md#callback-settings) |
 
-See [Genisom M1 SDK Control Workflow](./05-sdk-control-flow-and-task-handling.md#three-levels-of-call-results) for the relationship between the sending result, the command response and the action status.
+Register [`client.SetConnectionStateHandler()`](./06-01-connection-and-device-info.md#connection-events) separately for connection transitions. [Submission, sending, acknowledgments, and task state](./05-sdk-control-flow-and-task-handling.md#three-levels-of-call-results) describe different stages.
+
+<a id="threads"></a>
 
 ## Callback Threading Rules
 
-Callbacks run on the SDK I/O thread. Limit callback work to quick data copies, validation, state updates, and queuing messages.
+The SDK invokes callbacks on its own threads. It dispatches connection events serially on its control thread and Lowlevel frames on a receiver thread. Copy or validate data quickly and pass longer tasks to application threads.
 
 - Do not carry out long calculations.
-- Do not execute file writing, database operation or network request.
+- Move file writes, database access, and network requests to a worker thread.
 - Avoid synchronous SDK calls from callbacks.
 - Protect shared data with atomic variables, mutexes, or thread-safe queues.
 - Keep exceptions from escaping the callback.
-- Run time-consuming tasks on the application’s own worker threads.
+- Handle disconnection, task shutdown, and blocking waits on an application thread.
 
-## IDataCallback
+<a id="idatacallback"></a>
+
+## IDogDataCallback
+
+The following declarations summarize the [data interface](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_callback.hpp#L16-L71). Derive from it and override the methods you need.
+
+::: details View data callback declarations
 
 ```cpp
-class IDataCallback {
+class IDogDataCallback {
 public:
     virtual void OnImuData(const ImuData& data) {}
     virtual void OnLuxData(const LuxData& data) {}
@@ -41,36 +49,45 @@ public:
     virtual void OnTaskStateData(const TaskStateInfo& info) {}
     virtual void OnDockScanResult(const DockScanResult& result) {}
     virtual void OnDockConnectionResult(const DockConnectionResult& result) {}
-    virtual ~IDataCallback() = default;
+    virtual void OnLowlevelStateData(const LowlevelStateData& data) {}
+    virtual ~IDogDataCallback() = default;
 };
 ```
+:::
 
 | Callback | Trigger Method | Data |
 | --- | --- | --- |
-| `OnImuData` | Reports IMU data at the configured rate when enabled | `ImuData` |
-| `OnLuxData` | Reports ambient light at a fixed 1 Hz when enabled | `LuxData` |
-| `OnMcData` | Reports motion data at a fixed 50 Hz when enabled | `MotionData` |
-| `OnSpeedData` | Reports speed at the configured rate when enabled | `SpeedData` |
-| `OnJointStateData` | Reports joint states when enabled | `JointStateData` |
-| `OnRobotStateData` | Reports automatically, typically at 1 Hz | `RobotState` |
-| `OnFaultData` | Reports current faults automatically | `FaultDatas` |
-| `OnTaskStateData` | Reports changes in task state automatically | `TaskStateInfo` |
-| `OnDockScanResult` | Reports charging docks found during scanning | `DockScanResult` |
-| `OnDockConnectionResult` | Reports the final result of connecting to or disconnecting from the charging dock | `DockConnectionResult` |
+| `OnImuData` | Receive IMU reports after enabling them. [Check the measured rate](./06-03-data-reporting.md#imu-reporting) | [`ImuData`](#imudata) |
+| `OnLuxData` | Reports ambient light at a fixed 1 Hz when enabled | [`LuxData`](#luxdata) |
+| `OnMcData` | Reports motion data at a fixed 50 Hz when enabled | [`MotionData`](#motiondata) |
+| `OnSpeedData` | Reports speed at the configured rate when enabled | [`SpeedData`](#speeddata-and-jointstatedata) |
+| `OnJointStateData` | Reports joint states when enabled | [`JointStateData`](#speeddata-and-jointstatedata) |
+| `OnRobotStateData` | Reports automatically, typically at 1 Hz | [`RobotState`](#robotstate) |
+| `OnFaultData` | Reports current faults automatically | [`FaultDatas`](#fault-data) |
+| `OnTaskStateData` | Reports changes in task state automatically | [`TaskStateInfo`](#task-state) |
+| `OnDockScanResult` | Reports charging docks found during scanning | [`DockScanResult`](#dock-data) |
+| `OnDockConnectionResult` | Reports the final result of connecting to or disconnecting from the charging dock | [`DockConnectionResult`](#dock-data) |
+| `OnLowlevelStateData` | Joint and IMU frames during a Lowlevel session | [`LowlevelStateData`](#lowlevel-feedback) |
 
 ### Control Ownership Events {#control-ownership-events}
 
 | Callback | Meaning | Recommended action |
 | --- | --- | --- |
 | `OnControlLost` | The SDK lost control ownership | Immediately stop sending normal control commands. |
-| `OnControlAvailable` | Control is available to request again | Call `TakeControl()` from an application worker thread. |
+| `OnControlAvailable` | Control is available to request again | Call [`TakeControl()`](./06-02-robot-control.md#takecontrol) from an application worker thread. |
 
-`OnControlAvailable()` signals that the SDK can request control ownership. Use `OnTakeControlAck()` to confirm whether the request was granted.
+`OnControlAvailable()` signals that the application may request control. Once it sends the request, check `error_code` in [`OnTakeControlAck()`](#structure-of-control-response).
 
-## IControlCallback
+<a id="icontrolcallback"></a>
+
+## IDogControlCallback
+
+Register through [`dog->SetControlCallback()`](./06-03-data-reporting.md#callback-settings). Check the [acknowledgment interface](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_callback.hpp#L77-L231) for the exact parameter types.
+
+::: details View acknowledgment declarations
 
 ```cpp
-class IControlCallback {
+class IDogControlCallback {
 public:
     virtual void OnSoftEmergencyStop(bool on) {}
     virtual void OnStandUp() {}
@@ -115,24 +132,25 @@ public:
     virtual void OnSetLedAutoMode(const LedAutoModeAck& ack) {}
     virtual void OnGetLedAutoMode(const LedAutoModeAck& ack) {}
     virtual void OnSetLedCommand(const LedCommandAck& ack) {}
-    virtual ~IControlCallback() = default;
+    virtual ~IDogControlCallback() = default;
 };
 ```
+:::
 
 ### Acknowledgment Callback Categories
 
 | Classification | Callback | Description |
 | --- | --- | --- |
-| Posture Command | `OnStandUp()`, `OnWalk()`, `OnLieDown()`, etc. | The robot received the command. Check state data to determine when the motion completes. |
-| Speed and light. | `OnSpeed()`, `OnFrontLight()`, etc. | Returns settings confirmed by robot |
-| Data Configuration | `OnImuConfig()`, `OnMcConfig()`, etc. | Return effective configuration |
+| Posture commands | `OnStandUp()`, `OnWalk()`, `OnLieDown()`, etc. | The robot received the command. Check state data to determine when the motion completes. |
+| Speed and lighting | `OnSpeed()`, `OnFrontLight()`, etc. | Reports the settings confirmed by the robot. |
+| Data configuration | `OnImuConfig()`, `OnMcConfig()`, etc. | Reports the configuration in effect. |
 | Control ownership | `OnTakeControlAck()`, `OnReleaseControlAck()` | Check `error_code` to determine whether the robot granted or released control. |
-| Camera | `OnUpdateCameraBitrateAck()` | Returns the camera’s applied bitrate |
-| charging dock | `OnDockScanConfig()`, `OnDockConnectionAck()`, `OnDockInfo()` | Report whether scanning is enabled, whether the connect or disconnect request was accepted, and charging dock details, respectively. |
+| Camera | `OnUpdateCameraBitrateAck()` | Reports the bitrate applied by the camera. |
+| Charging dock | `OnDockScanConfig()`, `OnDockConnectionAck()`, `OnDockInfo()` | Report whether scanning is enabled, whether the connect or disconnect request was accepted, and charging dock details, respectively. |
 | Status and tasks | `OnSwitchRemote()`, `OnStartRechargeTask()`, etc. | Acknowledges the command. Track task progress via `OnTaskStateData()`. |
-| Power and LED | `OnSetPeriphPower()`, `OnSetLedCommand()`, etc. | Return device confirmed channel or light effect |
+| Power and LED | `OnSetPeriphPower()`, `OnSetLedCommand()`, etc. | Reports the channel or light effect confirmed by the device. |
 
-`Move()`,  `MoveVelocity()`,  `Turn()`,  `ControlHead()`,  `HighLowStance()` and `PosMove()` have no dedicated control acknowledgment callback. Check the send result through `WriteHandler`.
+The [motion methods](./06-02-robot-control.md#movement-control) `Move()`, `MoveVelocity()`, `Turn()`, `ControlHead()`, `HighLowStance()`, and `PosMove()` have no dedicated acknowledgment. Check the [send result for your call mode](./06-sdk-api-reference.md#command-results) and monitor [robot state](#robotstate).
 
 ## Base Type
 
@@ -140,8 +158,8 @@ public:
 
 | Enumeration values | Integer Value | Description |
 | --- | ---: | --- |
-| `WebSocket` | 0 | WebSocket Transfer, use port `8081` |
-| `Udp` | 1 | UDP Transfer, use port `8082`; `SDKClient` Default value |
+| `WebSocket` | 0 | WebSocket on port `8081` |
+| `Udp` | 1 | UDP on port `8082` (default for `SDKClient`) |
 
 ### DeviceInfo and DeviceType
 
@@ -154,7 +172,7 @@ struct DeviceInfo {
 
 | `DeviceType` | Integer Value | Type of product |
 | --- | ---: | --- |
-| `UNKNOWN` | 0 | No equipment information identified or not yet obtained |
+| `UNKNOWN` | 0 | Device identity unavailable |
 | `M1` | 1 | M1 wheeled |
 | `M1F` | 2 | M1 point-foot |
 | `M1_PRO` | 3 | M1 wheeled Pro |
@@ -162,7 +180,7 @@ struct DeviceInfo {
 | `M1_ULTRA` | 5 | M1 wheeled Ultra |
 | `M1F_ULTRA` | 6 | M1 point-foot Ultra |
 
-`device_type` A handshake from a connection, `sn` is the robot's serial number. The type may be `UNKNOWN` before the connection is successful or after it is disconnected, and the serial number may be empty.
+`device_type` A handshake from a connection, `sn` is the robot's serial number. The type may be `UNKNOWN` before the connection is successful or after it is disconnected, and the serial number may be empty. Use [`DeviceTypeName()` output](./06-sdk-api-reference.md#models) to select a device column.
 
 ## Sensor Data Structure
 
@@ -177,6 +195,8 @@ struct ImuData {
 ```
 
 Acceleration is in m/s² and angular velocity is in rad/s. The quaternion fields are ordered `x, y, z, w`.
+
+**Quaternion order.** The identity rotation is `(0, 0, 0, 1)` in the `(x, y, z, w)` fields of `ImuData` and `[1, 0, 0, 0]` in [`MotionData::quat`](#motiondata), ordered `[w, x, y, z]`. Reorder components before conversion.
 
 ### LuxData
 
@@ -231,16 +251,32 @@ struct JointStateData {
 
 | Field | Meaning | Units |
 | --- | --- | --- |
-| `SpeedData::x` | Back and forth speed | m/s |
-| `SpeedData::y` | Left-and-right smooth speed | m/s |
-| `SpeedData::yaw` | Rotation angle speed | rad/s |
+| `SpeedData::x` | Longitudinal velocity | m/s |
+| `SpeedData::y` | Lateral velocity | m/s |
+| `SpeedData::yaw` | Yaw rate | rad/s |
 | `JointStateData::positions` | Joint Position | rad |
 | `JointStateData::velocities` | Joint speed | rad/s |
 | `JointStateData::efforts` | Joint torque | N·m |
 
 The four arrays in `JointStateData` align by index with `names`.
 
+## Lowlevel feedback and joint names {#lowlevel-feedback}
+
+After [session entry](./09-lowlevel.md#joint-map), `dog->GetLowlevelMetadata()` returns the negotiated `joint_names` and `imu_names`. Build a name-to-index map for this session and verify it again after re-entry.
+
+| Data | What to read |
+| --- | --- |
+| `LowlevelStateData` | `sequence` is a 16-bit frame counter. Use a separate receive timestamp to measure timing. |
+| `joints` | Each entry identifies the joint by `joint_name` and includes position, velocity, effort, temperature, voltage, enable state and an error code. |
+| `imus` | Each entry pairs `imu_name` with `ImuData`. |
+
+Keep battery readings in `RobotState::battery`. Verify the names in the first valid frame against the metadata before using an index from another model or run.
+
+Each `joints[i]` includes `position`, `velocity`, and `effort`. Read `temp`, `voltage`, `enable`, and `error` for diagnostics. See [first-frame validation](./09-lowlevel.md#joint-map).
+
 ## RobotState
+
+On `OnRobotStateData()`, check freshness, `control_source`, both stop states, and faults. Then inspect `motion_status` for posture and `machine_status` for the overall mode. `CTRL_SOURCE_SDK` identifies a source category. Use [ownership events](./05-sdk-control-flow-and-task-handling.md#control-ownership-mechanism) to track the current client.
 
 ```cpp
 struct RobotState {
@@ -283,15 +319,15 @@ struct RobotState {
 | `joint_temps` | Map of joint names to temperature, in °C |
 | `control_source` | Current control source |
 
-Use `motion_status` for body posture and `machine_status` for the robot's current task or operating state.
+Check [`motion_status`](#motionstatus) for body posture or motion and [`machine_status`](#machinestatus) for the current task or operating state.
 
-`RobotState::speed` It is structured as follows:
+`RobotState::speed` contains the following velocity components.
 
 ```cpp
 struct Speed {
-    double line;         // Back and forth speed, m/s
-    double translation;  // Left and right smooth speed, m/s
-    double angle;        // Rotation angle speed, rad/s
+    double line;         // Longitudinal velocity, m/s
+    double translation;  // Lateral velocity, m/s
+    double angle;        // Yaw rate, rad/s
 };
 ```
 
@@ -311,7 +347,7 @@ struct BatteryData {
 };
 ```
 
-At the end of the field, `1` and `2` means batteries 1 and batteries 2, respectively. The amount is a percentage, the unit of voltage is V, the unit of temperature is °C and the unit of current is A.
+At the end of the field, `1` and `2` means batteries 1 and batteries 2, respectively. The amount is a percentage, the unit of voltage is V, the unit of temperature is °C and the unit of current is A. Check `present1` and `present2` before displaying the corresponding charge and `power_supply_status1/2`. Mark absent packs as absent.
 
 ### PowerSupplyStatus
 
@@ -338,38 +374,7 @@ using FaultDatas = std::vector<FaultData>;
 
 ### FaultCode and FaultLevel
 
-Starting with SDK v0.2.3, `FaultCode` uses `int` as its underlying type and holds the protocol fault code reported by the robot. When logging a warning, you can record the numeric code, `FaultData::level`, and `message`. An actuator overcurrent, for example, has the `message` `Actuator/OverCurrent`. `OnFaultData()` can report multiple faults at once. An empty list indicates that the reported faults have cleared.
-
-| `FaultCode` | Integer Value | Meaning |
-| --- | ---: | --- |
-| `Unknown` | 0 | Unknown malfunction |
-| `SystemClockSanityError` | 1001 | System Time Jump |
-| `SystemKeyNodeLifecycleError` | 1002 | Unattainability of key nodes or abnormal life cycle state |
-| `SystemOptNodeLifecycleError` | 1003 | Unattainability of optional nodes or abnormal life cycle state |
-| `MotionStateFallError` | 1004 | We've detected a fall in the robot. |
-| `IMUConnectError` | 1101 | IMU Connection error |
-| `IMUDataNotUpdated` | 1102 | IMU Data update timed out |
-| `IMUCrcError` | 1103 | IMU Data CRC Validation failed |
-| `ActuatorOffline` | 1201 | Executor Offline |
-| `ActuatorDisabled` | 1202 | Executor disabled |
-| `ActuatorTimeout` | 1203 | Executor Control Timeout |
-| `ActuatorEncoderError` | 1204 | Executor Encoder Error |
-| `ActuatorOverVoltage` | 1205 | Executor Overpressure |
-| `ActuatorUndervolt` | 1206 | Executor under pressure |
-| `ActuatorOverCurrent` | 1207 | Executor Overflow |
-| `ActuatorOverSpeed` | 1208 | Executor Speed |
-| `ActuatorOverheat` | 1209 | Executor Overheat |
-| `ActuatorOverTempWarn` | 1210 | The drive detected a temperature alarm. |
-| `ActuatorOverTempProtect` | 1211 | Driver triggers temperature protection |
-| `ActuatorDCOverVoltage` | 1212 | High-speed motion causes a straight-way carrier overpressure. |
-| `PowerControlOffline` | 1301 | Power control panel offline |
-| `PowerControlPowerLow` | 1302 | Battery power is less than 20% and not less than 10%, which can be reported off by robotic configuration |
-| `PowerControlPowerEmpty` | 1303 | Battery power is below 10% |
-| `CANBroken` | 1401 | CAN Console communication failure |
-| `SystemMcBoard…` | 1501–1516 | Control boards I/O, memory, CPU Usage, temperature and frequency diagnosis |
-| `SystemAlgBoard…` | 1517–1532 | Calculator plate I/O, memory, CPU Usage, temperature and frequency diagnosis |
-
-The code-by-code values for the card diagnosis, the protocol name and the default level are shown in [Official failure code reference](https://github.com/zsibot/genisom_robot_sdk/blob/main/docs/en/sdk_type_en.md#faultcode).
+Device faults use `FaultCode` (`int32_t`). See [SDK errors](./06-sdk-api-reference.md#errors) for failed API calls and [task errors](#docking-and-undocking-error-codes) for failed tasks.
 
 | `FaultLevel` | Integer Value | Meaning |
 | --- | ---: | --- |
@@ -377,6 +382,107 @@ The code-by-code values for the card diagnosis, the protocol name and the defaul
 | `FatalError` | 1 | Fatal Error |
 | `Error` | 2 | Error |
 | `Warn` | 3 | Warning |
+
+### Updating the active fault set {#fault-snapshot}
+
+[control.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/control.cpp#L120-L130) treats each `OnFaultData()` report as the current fault set. [data.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/data.cpp#L121-L129) skips empty sets, so a quiet terminal alone cannot establish fault status.
+
+| Observation | Application handling |
+| --- | --- |
+| No fault callback on this connection yet | Mark the snapshot as unavailable. |
+| Nonempty set received | Replace the active set and retain history separately if needed. |
+| Empty set received | Clear the previously active faults. |
+| Connection lost | Invalidate cached data and obtain new state after recovery. |
+
+On a fatal or error-level fault, stop the ordinary control sequence, follow the [mode-specific shutdown procedure](./05-sdk-control-flow-and-task-handling.md#shutdown) and notify the operator.
+
+### Reading versioned fault codes {#fault-codes}
+
+In v0.2.3, `FaultCode::ActuatorOffline` was `1201`. In v1.0.1 it is `0x00121000`. The format is `0x00CCLIII`. Here, `CC = 0x12` identifies the actuator category, `L = 1` identifies an error, and `III = 0x000` is the category-local index. The encoded severity uses 0 for warning, 1 for error, and 2 for fatal error.
+
+For `ActuatorOffline`, the embedded severity is `1` and `FaultLevel::Error` is `2`. Read `FaultData::level` directly. Keep the SDK version, raw code, level and message in the log. When updating a switch on `FaultCode`, review references to `PowerControlPowerLow` and the old disk I/O codes, which were removed. For SDK communication errors, see [session and transport failures](./08-examples-and-troubleshooting.md#recovery-errors).
+
+Match entries by enumeration name. Retain the raw code and SDK version in historical logs.
+
+<div class="m1-fault-list">
+
+| Enum | v1.0.1 | v0.2.3 | Meaning |
+| --- | --- | --- | --- |
+| `Unknown` | `0` | `0` | Unknown fault |
+| `SystemOptNodeLifecycleError` | `0x00100000` | `1003` | Optional node lifecycle error |
+| `MotionStateFallError` | `0x00100001` | `1004` | Fall detected |
+| `SystemKeyNodeLifecycleError` | `0x00101000` | `1002` | Critical node lifecycle error |
+| `SystemClockSanityError` | `0x00102000` | `1001` | System clock error |
+| `IMUDataNotUpdated` | `0x00111000` | `1102` | Stale IMU data |
+| `IMUCrcError` | `0x00111001` | `1103` | IMU CRC error |
+| `IMUConnectError` | `0x00112000` | `1101` | IMU connection error |
+| `ActuatorOverTempWarn` | `0x00120000` | `1210` | Actuator temperature warning |
+| `ActuatorOffline` | `0x00121000` | `1201` | Actuator offline |
+| `ActuatorDisabled` | `0x00121001` | `1202` | Actuator disabled |
+| `ActuatorTimeout` | `0x00121002` | `1203` | Actuator command timeout |
+| `ActuatorOverVoltage` | `0x00121003` | `1205` | Actuator overvoltage |
+| `ActuatorUndervolt` | `0x00121004` | `1206` | Actuator undervoltage |
+| `ActuatorOverCurrent` | `0x00121005` | `1207` | Actuator overcurrent |
+| `ActuatorOverSpeed` | `0x00121006` | `1208` | Actuator overspeed |
+| `ActuatorOverheat` | `0x00121007` | `1209` | Actuator overheating |
+| `ActuatorOverTempProtect` | `0x00121008` | `1211` | Actuator thermal protection |
+| `ActuatorDCOverVoltage` | `0x00121009` | `1212` | DC bus overvoltage |
+| `ActuatorEncoderError` | `0x00122000` | `1204` | Actuator encoder error |
+| `PowerControlOffline` | `0x00131000` | `1301` | Power board offline |
+| `PowerControlPowerEmpty` | `0x00131001` | `1303` | Battery depleted |
+| `CANBroken` | `0x00141000` | `1401` | CAN bus error |
+
+</div>
+
+::: details Board and calibration diagnostics
+<div class="m1-fault-list">
+
+| Enum | v1.0.1 | v0.2.3 | Meaning |
+| --- | --- | --- | --- |
+| `SystemMcBoardMemoryUsageWarn` | `0x00150000` | `1504` | Motion board · Memory usage |
+| `SystemMcBoardCpuUsageWarn` | `0x00150001` | `1507` | Motion board · CPU usage |
+| `SystemMcBoardCpuUsageDataUnavailable` | `0x00150002` | `1509` | Motion board · CPU usage unavailable |
+| `SystemMcBoardCpuCoreUsageDataUnavailable` | `0x00150003` | `1510` | Motion board · Core usage unavailable |
+| `SystemMcBoardCpuTemperatureWarn` | `0x00150004` | `1511` | Motion board · CPU temperature |
+| `SystemMcBoardCpuTemperatureDataUnavailable` | `0x00150005` | `1513` | Motion board · CPU temperature unavailable |
+| `SystemMcBoardCpuFrequencyLowWarn` | `0x00150006` | `1514` | Motion board · Low CPU frequency |
+| `SystemMcBoardCpuFrequencyDataUnavailable` | `0x00150007` | `1516` | Motion board · CPU frequency unavailable |
+| `SystemAlgBoardMemoryUsageWarn` | `0x00150008` | `1520` | Compute board · Memory usage |
+| `SystemAlgBoardMemoryDataUnavailable` | `0x00150009` | `1522` | Compute board · Memory data unavailable |
+| `SystemAlgBoardCpuUsageWarn` | `0x0015000A` | `1523` | Compute board · CPU usage |
+| `SystemAlgBoardCpuUsageDataUnavailable` | `0x0015000B` | `1525` | Compute board · CPU usage unavailable |
+| `SystemAlgBoardCpuCoreUsageDataUnavailable` | `0x0015000C` | `1526` | Compute board · Core usage unavailable |
+| `SystemAlgBoardCpuTemperatureWarn` | `0x0015000D` | `1527` | Compute board · CPU temperature |
+| `SystemAlgBoardCpuTemperatureDataUnavailable` | `0x0015000E` | `1529` | Compute board · CPU temperature unavailable |
+| `SystemAlgBoardCpuFrequencyLowWarn` | `0x0015000F` | `1530` | Compute board · Low CPU frequency |
+| `SystemAlgBoardCpuFrequencyDataUnavailable` | `0x00150010` | `1532` | Compute board · CPU frequency unavailable |
+| `SystemCalibrationFileMissing` | `0x00150011` | — | Calibration file missing |
+| `SystemMcBoardMemoryUsageError` | `0x00151000` | `1505` | Motion board · Memory usage |
+| `SystemMcBoardMemoryDataUnavailable` | `0x00151001` | `1506` | Motion board · Memory data unavailable |
+| `SystemMcBoardCpuUsageError` | `0x00151002` | `1508` | Motion board · CPU usage |
+| `SystemMcBoardCpuTemperatureError` | `0x00151003` | `1512` | Motion board · CPU temperature |
+| `SystemMcBoardCpuFrequencyLowError` | `0x00151004` | `1515` | Motion board · Low CPU frequency |
+| `SystemAlgBoardMemoryUsageError` | `0x00151005` | `1521` | Compute board · Memory usage |
+| `SystemAlgBoardCpuUsageError` | `0x00151006` | `1524` | Compute board · CPU usage |
+| `SystemAlgBoardCpuTemperatureError` | `0x00151007` | `1528` | Compute board · CPU temperature |
+| `SystemAlgBoardCpuFrequencyLowError` | `0x00151008` | `1531` | Compute board · Low CPU frequency |
+
+</div>
+:::
+
+::: details Seven entries defined only in the old version
+| Old enum | v0.2.3 |
+| --- | ---: |
+| `PowerControlPowerLow` | `1302` |
+| `SystemMcBoardDiskIoUsageWarn` | `1501` |
+| `SystemMcBoardDiskIoUsageError` | `1502` |
+| `SystemMcBoardDiskIoDataUnavailable` | `1503` |
+| `SystemAlgBoardDiskIoUsageWarn` | `1517` |
+| `SystemAlgBoardDiskIoUsageError` | `1518` |
+| `SystemAlgBoardDiskIoDataUnavailable` | `1519` |
+:::
+
+[v0.2.3 definitions](https://github.com/zsibot/genisom_robot_sdk/blob/v0.2.3/include/robot_sdk/sdk_type.hpp#L69-L133) · [v1.0.1 definitions](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp#L75-L147)
 
 ## Key State Enums
 
@@ -386,7 +492,7 @@ The code-by-code values for the card diagnosis, the protocol name and the defaul
 | --- | ---: | --- |
 | `MOTION_STATUS_UNKNOWN` | 0 | Unknown |
 | `MOTION_STATUS_STAND_UP` | 1 | Standing |
-| `MOTION_STATUS_WALK` | 2 | Mobile standing state |
+| `MOTION_STATUS_WALK` | 2 | Walking posture |
 | `MOTION_STATUS_BALANCE_STAND` | 3 | Balance Standing |
 | `MOTION_STATUS_LIE_DOWN` | 4 | Lie down |
 | `MOTION_STATUS_CRAWL` | 5 | Crawling posture |
@@ -431,7 +537,7 @@ The code-by-code values for the card diagnosis, the protocol name and the defaul
 | `FillLightStatus` | `FILL_LIGHT_STATUS_UNKNOWN` | 0 | Unknown |
 | `FillLightStatus` | `FILL_LIGHT_STATUS_ON` | 1 | Lights on. |
 | `FillLightStatus` | `FILL_LIGHT_STATUS_OFF` | 2 | Lights off. |
-| `SpeedLevel` | `SPEED_LEVEL_UNKNOWN` | 0 | Unknown slot |
+| `SpeedLevel` | `SPEED_LEVEL_UNKNOWN` | 0 | Unknown speed level |
 | `SpeedLevel` | `SPEED_LEVEL_SLOW` | 1 | Low Speed |
 | `SpeedLevel` | `SPEED_LEVEL_MEDIUM` | 2 | Medium Speed |
 | `SpeedLevel` | `SPEED_LEVEL_HIGH` | 3 | High-speed |
@@ -535,7 +641,7 @@ When `task_status == TaskStatus::FAILURE`, look up `TaskStateInfo::error_code` f
 | `0x1600F` | `UNDOCK_LOCALIZATION_RUNTIME_DUPLICATE_TARGET_TAG` | Detected a duplicate target AprilTag |
 | `0x16010` | `UNDOCK_DETECT_OBSTACLE_FAILED` | Undocking failed because an obstacle was detected |
 
-See [GitHub Business Error Sheet](https://github.com/zsibot/genisom_robot_sdk/blob/main/docs/zh/sdk_recharge_errorcode_zh.md).
+See [GitHub Business Error Sheet](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_recharge_errorcode_zh.md).
 
 ## Dock Data {#dock-data}
 
@@ -543,14 +649,14 @@ See [GitHub Business Error Sheet](https://github.com/zsibot/genisom_robot_sdk/bl
 | --- | --- | --- |
 | `DockScanDevice` | `name`, `address`, `rssi`, `connectable`, `service_uuids` | Scanning equipment name, BLE address, signal strength, connectable tags and list of services |
 | `DockScanResult` | `code`, `accepted`, `scan_active`, `devices`, `updated_at_ms` | Scan status and equipment list, reported by `OnDockScanResult()` |
-| `DockConnectConfig` | `address` | Address of target charging stake BLE MAC |
-| `DockConnectionAck` | `code`, `accepted`, `error_code`, `error_message` | The result of the request to connect or disconnect from the request is returned by `OnDockConnectionAck()` |
-| `DockConnectionResult` | `code`, `success`, `error_code` | Final result of connection or disconnect, reported by `OnDockConnectionResult()` |
+| `DockConnectConfig` | `address` | BLE MAC address of the selected charging dock |
+| `DockConnectionAck` | `code`, `accepted`, `error_code`, `error_message` | `OnDockConnectionAck()` reports whether the robot accepted the connection or disconnection request |
+| `DockConnectionResult` | `code`, `success`, `error_code` | `OnDockConnectionResult()` reports whether the connection or disconnection succeeded |
 | `DockInfo` | `code`, `ble_address`, `name`, `dock_sn`, `dock_version`, `error_code`, `error_message` | Query results, identification of charging dock and error information |
 | `DockInfo` | `dock_connected`, `has_contact`, `charging_active` | BLE connection, mechanical contact, and whether charging is active |
 | `DockInfo` | `light_switch_status`, `fill_light_brightness`, `auto_fill_light_enabled` | Fill light switch state, brightness, and automatic fill light mode |
 
-`OnDockInfo()` can run in response to a query or when the charging dock state changes. See the [SDK header](https://github.com/zsibot/genisom_robot_sdk/blob/main/include/robot_sdk/sdk_type.hpp) for field types and [Dock Pairing](./06-04-dock-and-tasks.md#dock-pairing) for the call sequence.
+`OnDockInfo()` can run in response to a query or when the charging dock state changes. See the [SDK header](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp) for field types and [Dock Pairing](./06-04-dock-and-tasks.md#dock-pairing) for the call sequence.
 
 ## Peripheral and LED Enums {#external-with-led-counts}
 
@@ -569,9 +675,9 @@ See [GitHub Business Error Sheet](https://github.com/zsibot/genisom_robot_sdk/bl
 | `LedEffect` | `ON` | 2 | Chang-Lang |
 | `LedEffect` | `BREATH` | 3 | Breathe. |
 | `LedEffect` | `BLINK` | 4 | Flash |
-| `LedEffect` | `BLINK_TRANSIENT` | 5 | Swinging transiently. |
+| `LedEffect` | `BLINK_TRANSIENT` | 5 | Brief flash |
 
-`LedColor` It's... `r/g/b/a` It's all the way through. 0 to 255. `LedCommand` and `LedCommandAck` Organisation `id`,  `effect`,  `color`,  `duration_ms`;of which `duration_ms`, in ms, for the light cycle or scintillation interval.
+Each `LedColor` channel (`r`, `g`, `b`, `a`) ranges from 0 to 255. `LedCommand` and `LedCommandAck` contain `id`, `effect`, `color`, and `duration_ms`. The duration specifies the effect period or blink interval in milliseconds. See [`SetLedCommand()`](./06-05-peripherals-and-camera.md#setledcommand).
 
 ## Structure of Command and Response
 
@@ -599,16 +705,95 @@ struct ReleaseControlAck {
 };
 ```
 
-`TakeControlAck::error_code == 0` indicates that the control application was successful. The complete control transition process is in [Genisom M1 SDK Control Workflow](./05-sdk-control-flow-and-task-handling.md#control-ownership-mechanism).
+Check `OnTakeControlAck()` for the result of [`TakeControl()`](./06-02-robot-control.md#takecontrol) and `OnReleaseControlAck()` for [`ReleaseControl()`](./06-02-robot-control.md#releasecontrol). For both, `ack.error_code == 0` confirms success. Read `ack.reason` if the request fails.
 
 ## Callback Registration Example {#callback-registration-example}
 
+This example records state for the application thread. Call `auto monitor = registerMonitor(client);` before connecting. Read the snapshot with `auto status = monitor->read();` on your application thread.
+
+- An empty `last_state` means this connection lacks a current state report. Check the software and hardware stops separately. `UNKNOWN` indicates unknown status.
+- An empty `fault_count` indicates no snapshot yet. A value of `0` indicates an empty report.
+- `request_granted` records the result of an explicit request. The example clears it on a release reply, loss of control or a connection interruption. Verify any rejected request or release. Before controlling the robot, also check state freshness, operating mode and [ownership handoff](./06-02-robot-control.md#handoff).
+
+::: details State monitor and callback registration (C++17)
 ```cpp
-SDKClient client;
+#include <chrono>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include "robot_sdk/dog_handler.hpp"
 
-auto data_cb = std::make_shared<MyDataCallback>();
-auto control_cb = std::make_shared<MyControlCallback>();
+using namespace robot_sdk;
 
-client.SetDataCallback(data_cb);
-client.SetControlCallback(control_cb);
+struct Snapshot {
+    bool connected = false;
+    bool request_granted = false;
+    EmergencyStatus software = EmergencyStatus::EMERGENCY_STATUS_UNKNOWN;
+    EmergencyStatus hardware = EmergencyStatus::EMERGENCY_STATUS_UNKNOWN;
+    std::optional<std::chrono::steady_clock::time_point> last_state;
+    std::optional<std::size_t> fault_count;
+    TaskStatus last_task = TaskStatus::UNKNOWN;
+};
+
+class Monitor final : public IDogDataCallback, public IDogControlCallback {
+    std::mutex mutex_;
+    Snapshot state_;
+
+public:
+    Snapshot read() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return state_;
+    }
+
+    void onConnection(const ConnectionStateEvent& event) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.connected = event.new_state == ConnectionState::CONNECTED;
+        if (!state_.connected) state_ = Snapshot{};
+    }
+
+    void OnRobotStateData(const RobotState& data) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!state_.connected) return;
+        state_.software = data.software_emergency_status;
+        state_.hardware = data.hardware_emergency_status;
+        state_.last_state = std::chrono::steady_clock::now();
+    }
+
+    void OnFaultData(const FaultDatas& faults) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (state_.connected) state_.fault_count = faults.size();
+    }
+
+    void OnTakeControlAck(const TakeControlAck& ack) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.request_granted = state_.connected && ack.error_code == 0;
+    }
+
+    void OnReleaseControlAck(const ReleaseControlAck&) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.request_granted = false;
+    }
+
+    void OnControlLost(const ControlLostInfo&) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.request_granted = false;
+    }
+
+    void OnTaskStateData(const TaskStateInfo& info) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (state_.connected) state_.last_task = info.task_status;
+    }
+};
+
+std::shared_ptr<Monitor> registerMonitor(SDKClient& client) {
+    auto monitor = std::make_shared<Monitor>();
+    auto dog = client.GetDogHandler();
+    dog->SetDataCallback(monitor);
+    dog->SetControlCallback(monitor);
+    client.SetConnectionStateHandler([monitor](const ConnectionStateEvent& e) {
+        monitor->onConnection(e);
+    });
+    return monitor;
+}
 ```
+:::

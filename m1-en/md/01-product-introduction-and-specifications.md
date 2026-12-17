@@ -1,26 +1,45 @@
 # Genisom M1 Product Introduction and Specifications
 
+<script setup>
+import { useSpecificationTableDrag } from '../../l1/.vitepress/theme/specification-table-drag.js'
+useSpecificationTableDrag()
+</script>
+
 [Return Document Overview](../index.md) | [Use and maintenance of equipment](./02-operation-and-maintenance.md) | [System composition, hardware interfaces and structural design information](./03-system-components-and-hardware-interfaces.md)
 
 ## Product Overview
 
 Genisom M1 is a biomimetic wheeled-legged robot with low weight, high payload capacity, long runtime, strong protection, and agile, stable movement. Each leg has 3 joint motors and 1 hub motor. The robot has LiDAR, optical cameras, ultrasonic sensors, an IMU, an RTK module, and fill lights. Its onboard compute platform supports motion control, autonomous navigation and localization, and environmental inspection. Power and communication interfaces support a range of task payloads.
 
-![Genisom M1 exterior dimensions](../assets/product/m1-dimensions.png)
+![Genisom M1 exterior dimensions](../assets/product/m1-dimensions.png){width=1055 height=1160 .m1-drawing}
 
-When designing a payload, check the available mounting space against the exterior dimensions and mounting-space diagrams, then consult the payload capacity guidance. See [Payload Design Reference and Model Downloads](./03-system-components-and-hardware-interfaces.md#payload-model-downloads) in Chapter 3 for PDFs, exterior CAD models, and URDF models.
+For payload design, get dimension drawings, mounting space diagrams, payload references, and the STP exterior model from [Downloads](./downloads.md#models). For simulation or kinematic modeling, use the [M1 URDF model and meshes](https://github.com/zsibot/genisom_model/tree/main/genisom_m1). See [Payload Design and Model Downloads](./03-system-components-and-hardware-interfaces.md#payload-model-downloads) for guidance on each file.
+
+## Find information by configuration {#configuration}
+
+This page compares four product configurations. For SDK support, read the `Device` line in [`quick_start`](./04-sdk-quickstart.md#first-run) and check the [device type table](./06-sdk-api-reference.md#models).
+
+| Configuration | What to check |
+| --- | --- |
+| M1 and M1 RoamerX Pro edition | Autonomous navigation and obstacle avoidance come standard on the RoamerX Pro edition. On the base M1, both require custom development. |
+| M1 Pro and M1 Ultra | M1 Pro uses a Jetson Orin NX (100 TOPS) for expansion compute. M1 Ultra uses an S100 (128 TOPS) and includes autonomous navigation and obstacle avoidance. See [Ultra stereo images in NV12](./sensor-data-reading.md#ultra-nv12). |
+| Payloads and simulation | [Expansion connectors](./03-system-components-and-hardware-interfaces.md#aviation-connector-pinouts) · [Joint names and model mapping](./09-lowlevel.md#joint-map) |
 
 ## Product Specification
 
-<table border="1" cellspacing="0" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+Drag the table horizontally or swipe to compare the configurations.
+
+<div class="specification-table" role="region" tabindex="0" aria-label="M1 specification comparison">
+
+<table>
   <thead>
-    <tr style="background-color: #f2f4f7; text-align: center;">
-      <th> Classification </th>
-      <th> Parameters </th>
-      <th> Genisom M1 </th>
-      <th> Genisom M1 (RoamerX Pro edition) </th>
-      <th> Genisom M1 Pro</th>
-      <th> Genisom M1 Ultra</th>
+    <tr>
+      <th scope="col"> Classification </th>
+      <th scope="col"> Parameters </th>
+      <th scope="col"> Genisom M1 </th>
+      <th scope="col"> Genisom M1 (RoamerX Pro edition) </th>
+      <th scope="col"> Genisom M1 Pro</th>
+      <th scope="col"> Genisom M1 Ultra</th>
     </tr>
   </thead>
   <tbody>
@@ -326,7 +345,7 @@ When designing a payload, check the available mounting space against the exterio
       <td> 18.7 Ah / 1010 Wh (dual batteries with quick removal and replacement and hot-swapping) </td>
     </tr>
     <tr>
-      <td> Adapter and charging dock </td>
+      <td> Power adapter and dual-battery charger </td>
       <td> Standard </td>
       <td> Standard </td>
       <td> Standard </td>
@@ -363,8 +382,10 @@ When designing a payload, check the available mounting space against the exterio
   </tbody>
 </table>
 
+</div>
+
 ## Parameter Description
 
 - Battery runtime was measured in laboratory tests at 1 m/s with no payload.
 - The top speed was measured in laboratory tests on a flat surface without a payload. Actual speed varies with payload, terrain, and temperature.
-- Features and accessories depend on the delivered configuration. Confirm Autonomous Navigation, intelligent obstacle avoidance, following, voice, and storage capabilities for the specific model.
+- Features and accessories depend on the delivered configuration. Confirm autonomous navigation, intelligent obstacle avoidance, following, voice, and storage capabilities for the specific model.

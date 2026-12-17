@@ -4,30 +4,38 @@
 
 ## 回调模型
 
-M1 SDK 使用两类回调：
+v1.0.1 在同一 [`DogHandler`](./06-sdk-api-reference.md#sdk-versions) 上分别注册两类回调。应用从 [`client.GetDogHandler()`](./sdk-version-compatibility.md#call-paths) 取得该对象，在 `Connect()` 之前完成注册。
 
 | 回调接口 | 接收内容 | 注册函数 |
 | --- | --- | --- |
-| `IDataCallback` | 传感器、机器人状态、故障、控制权事件、任务状态和充电桩上报 | `SetDataCallback()` |
-| `IControlCallback` | 机器人对控制命令的应答 | `SetControlCallback()` |
+| [`IDogDataCallback`](#idogdatacallback) | 传感器、机器人状态、故障、控制权事件、任务状态和充电桩上报 | [`dog->SetDataCallback()`](./06-03-data-reporting.md#回调设置) |
+| [`IDogControlCallback`](#idogcontrolcallback) | 机器人对控制或配置命令的应答 | [`dog->SetControlCallback()`](./06-03-data-reporting.md#回调设置) |
 
-发送结果、命令应答和动作状态的关系见 [M1 SDK 控制流程](./05-sdk-control-flow-and-task-handling.md#调用结果的三个层次)。
+连接状态由 [`client.SetConnectionStateHandler()`](./06-01-connection-and-device-info.md#connection-events) 单独通知。[发送结果、应答和任务状态](./05-sdk-control-flow-and-task-handling.md#调用结果的三个层次)分别对应通信过程的不同阶段。
+
+<a id="threads"></a>
 
 ## 回调线程规则
 
-回调函数运行在 SDK I/O 线程中。回调中只做快速的数据复制、校验、状态更新和消息入队：
+SDK 在内部线程调用回调。连接事件在控制线程串行派发，Lowlevel 复合帧在接收线程派发。请把数据复制或校验与耗时处理分开。
 
 - 不要执行长时间计算。
-- 不要执行文件写入、数据库操作或网络请求。
+- 文件写入、数据库操作及网络请求交给工作线程。
 - 不要在回调中调用同步 SDK 接口。
 - 共享数据使用原子变量、互斥锁或线程安全队列保护。
 - 不要从回调中抛出异常。
-- 耗时工作交给应用程序自己的工作线程。
+- 断开连接、退出任务及同步等待由应用线程处理。
 
-## IDataCallback
+<a id="idatacallback"></a>
+
+## IDogDataCallback
+
+以下为[数据回调接口](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_callback.hpp#L16-L71)的声明摘要。应用继承该类，按需覆盖成员。
+
+::: details 展开数据回调声明
 
 ```cpp
-class IDataCallback {
+class IDogDataCallback {
 public:
     virtual void OnImuData(const ImuData& data) {}
     virtual void OnLuxData(const LuxData& data) {}
@@ -41,36 +49,45 @@ public:
     virtual void OnTaskStateData(const TaskStateInfo& info) {}
     virtual void OnDockScanResult(const DockScanResult& result) {}
     virtual void OnDockConnectionResult(const DockConnectionResult& result) {}
-    virtual ~IDataCallback() = default;
+    virtual void OnLowlevelStateData(const LowlevelStateData& data) {}
+    virtual ~IDogDataCallback() = default;
 };
 ```
+:::
 
 | 回调 | 触发方式 | 数据 |
 | --- | --- | --- |
-| `OnImuData` | 开启 IMU 上报后按配置频率触发 | `ImuData` |
-| `OnLuxData` | 开启光强上报后固定 1 Hz 触发 | `LuxData` |
-| `OnMcData` | 开启运动数据后固定 50 Hz 触发 | `MotionData` |
-| `OnSpeedData` | 开启速度上报后按配置频率触发 | `SpeedData` |
-| `OnJointStateData` | 开启关节状态上报后触发 | `JointStateData` |
-| `OnRobotStateData` | 机器人主动上报，通常 1 Hz | `RobotState` |
-| `OnFaultData` | 主动上报当前故障集合 | `FaultDatas` |
-| `OnTaskStateData` | 任务状态变化时主动上报 | `TaskStateInfo` |
-| `OnDockScanResult` | 扫描期间上报发现的充电桩 | `DockScanResult` |
-| `OnDockConnectionResult` | 上报充电桩连接或断开的最终结果 | `DockConnectionResult` |
+| `OnImuData` | 启用后接收 IMU 报告，[核对实际频率](./06-03-data-reporting.md#imu-reporting) | [`ImuData`](#imudata) |
+| `OnLuxData` | 开启光强上报后固定 1 Hz 触发 | [`LuxData`](#luxdata) |
+| `OnMcData` | 开启运动数据后固定 50 Hz 触发 | [`MotionData`](#motiondata) |
+| `OnSpeedData` | 开启速度上报后按配置频率触发 | [`SpeedData`](#speeddata-和-jointstatedata) |
+| `OnJointStateData` | 开启关节状态上报后触发 | [`JointStateData`](#speeddata-和-jointstatedata) |
+| `OnRobotStateData` | 机器人主动上报，通常 1 Hz | [`RobotState`](#robotstate) |
+| `OnFaultData` | 主动上报当前故障集合 | [`FaultDatas`](#故障数据) |
+| `OnTaskStateData` | 任务状态变化时主动上报 | [`TaskStateInfo`](#任务状态) |
+| `OnDockScanResult` | 扫描期间上报发现的充电桩 | [`DockScanResult`](#充电桩数据) |
+| `OnDockConnectionResult` | 上报充电桩连接或断开的最终结果 | [`DockConnectionResult`](#充电桩数据) |
+| `OnLowlevelStateData` | 低层会话期间接收关节与 IMU 复合帧 | [`LowlevelStateData`](#lowlevel-feedback) |
 
 ### 控制权事件
 
 | 回调 | 含义 | 处理建议 |
 | --- | --- | --- |
 | `OnControlLost` | 当前 SDK 失去控制权 | 立即停止发送普通控制命令 |
-| `OnControlAvailable` | 控制权重新可申请 | 由应用工作线程调用 `TakeControl()` |
+| `OnControlAvailable` | 控制权重新可申请 | 由应用工作线程调用 [`TakeControl()`](./06-02-robot-control.md#takecontrol) |
 
-`OnControlAvailable()` 只表示控制权可用，不表示 SDK 已经获得控制权。实际结果要看 `OnTakeControlAck()`。
+`OnControlAvailable()` 通知应用可以申请控制权。提交申请后，在 [`OnTakeControlAck()`](#控制权应答结构) 中核对 `error_code`。
 
-## IControlCallback
+<a id="icontrolcallback"></a>
+
+## IDogControlCallback
+
+通过 [`dog->SetControlCallback()`](./06-03-data-reporting.md#回调设置) 注册。各应答参数以[控制回调声明](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_callback.hpp#L77-L231)为准。
+
+::: details 展开控制应答声明
 
 ```cpp
-class IControlCallback {
+class IDogControlCallback {
 public:
     virtual void OnSoftEmergencyStop(bool on) {}
     virtual void OnStandUp() {}
@@ -115,9 +132,10 @@ public:
     virtual void OnSetLedAutoMode(const LedAutoModeAck& ack) {}
     virtual void OnGetLedAutoMode(const LedAutoModeAck& ack) {}
     virtual void OnSetLedCommand(const LedCommandAck& ack) {}
-    virtual ~IControlCallback() = default;
+    virtual ~IDogControlCallback() = default;
 };
 ```
+:::
 
 ### 应答回调分类
 
@@ -132,7 +150,7 @@ public:
 | 状态和任务 | `OnSwitchRemote()`、`OnStartRechargeTask()` 等 | 命令确认，任务过程看 `OnTaskStateData()` |
 | 电源和 LED | `OnSetPeriphPower()`、`OnSetLedCommand()` 等 | 返回设备确认的通道或灯效 |
 
-`Move()`、`MoveVelocity()`、`Turn()`、`ControlHead()`、`HighLowStance()` 和 `PosMove()` 没有专用控制应答回调，发送结果通过 `WriteHandler` 获取。
+[连续运动接口](./06-02-robot-control.md#运动控制) `Move()`、`MoveVelocity()`、`Turn()`、`ControlHead()`、`HighLowStance()` 和 `PosMove()` 没有专用控制应答。按[同步或异步调用方式](./06-sdk-api-reference.md#command-results)检查发送结果，并结合[机器人状态](#robotstate)核对设备反馈。
 
 ## 基础类型
 
@@ -162,7 +180,7 @@ struct DeviceInfo {
 | `M1_ULTRA` | 5 | 中狗轮足 Ultra |
 | `M1F_ULTRA` | 6 | 中狗点足 Ultra |
 
-`device_type` 来自连接握手，`sn` 为机器人序列号。连接成功前或断开后，类型可能为 `UNKNOWN`，序列号可能为空。
+`device_type` 来自连接握手，`sn` 为机器人序列号。连接成功前或断开后，类型可能为 `UNKNOWN`，序列号可能为空。 按 [`DeviceTypeName()` 输出](./06-sdk-api-reference.md#models)选择设备列。
 
 ## 传感器数据结构
 
@@ -177,6 +195,8 @@ struct ImuData {
 ```
 
 加速度单位为 m/s²，角速度单位为 rad/s。此结构体的四元数字段顺序为 `x, y, z, w`。
+
+**四元数顺序**　单位姿态在 `ImuData` 的 `(x, y, z, w)` 中为 `(0, 0, 0, 1)`，在 [`MotionData::quat`](#motiondata) 的 `[w, x, y, z]` 中为 `[1, 0, 0, 0]`。转换前按字段重新排列。
 
 ### LuxData
 
@@ -240,7 +260,23 @@ struct JointStateData {
 
 `JointStateData` 的四个数组按照 `names` 的索引一一对应。
 
+## Lowlevel 反馈与关节名称 {#lowlevel-feedback}
+
+[低层会话](./09-lowlevel.md#joint-map)获准后，`dog->GetLowlevelMetadata()` 返回本次协商得到的 `joint_names` 和 `imu_names`。按名称建立索引映射，每次重新进入会话都要重新核对。
+
+| 数据 | 读取方式 |
+| --- | --- |
+| `LowlevelStateData` | `sequence` 是 16 位帧序号。测量间隔时另行记录接收时间 |
+| `joints` | 按 `joint_name` 识别关节，读取位置、速度、力矩、温度、电压、使能状态和错误码 |
+| `imus` | 每项由 `imu_name` 和配套的 `ImuData` 组成 |
+
+电池数据继续从 `RobotState::battery` 读取。首次收到有效复合帧时，用实际反馈的名称核对元数据，避免跨机型套用固定下标。
+
+`joints[i]` 的位置、速度和力矩字段为 `position`、`velocity`、`effort`。诊断时一并读取 `temp`、`voltage`、`enable` 和 `error`。示例见[校验首帧](./09-lowlevel.md#joint-map)。
+
 ## RobotState
+
+接收 `OnRobotStateData()` 后，先核对上报时间、`control_source`、两类急停和故障，再分别检查 `motion_status`（姿态）与 `machine_status`（整机工作状态）。`CTRL_SOURCE_SDK` 只说明当前来源类别，具体持权进程还需[核对控制权事件](./05-sdk-control-flow-and-task-handling.md#控制权机制)。
 
 ```cpp
 struct RobotState {
@@ -283,7 +319,7 @@ struct RobotState {
 | `joint_temps` | 关节名称到温度的映射，单位 ℃ |
 | `control_source` | 当前控制来源 |
 
-`motion_status` 描述身体姿态；`machine_status` 描述机器人正在执行的业务，两者不要混用。
+[`motion_status`](#motionstatus) 描述身体姿态或运动状态，[`machine_status`](#machinestatus) 描述当前任务或工作状态。
 
 `RobotState::speed` 的结构如下：
 
@@ -311,7 +347,7 @@ struct BatteryData {
 };
 ```
 
-字段末尾的 `1` 和 `2` 分别表示电池 1 和电池 2。电量为百分比，电压单位为 V，温度单位为 ℃，电流单位为 A。
+字段末尾的 `1` 和 `2` 分别表示电池 1 和电池 2。电量为百分比，电压单位为 V，温度单位为 ℃，电流单位为 A。 先查看 `present1` 和 `present2`，再读取对应的电量和 `power_supply_status1/2`。电池缺席时，将该路显示为未安装。
 
 ### PowerSupplyStatus
 
@@ -338,38 +374,7 @@ using FaultDatas = std::vector<FaultData>;
 
 ### FaultCode 和 FaultLevel
 
-从 SDK v0.2.3 起，`FaultCode` 的底层类型为 `int`，直接承载机器人上报的协议故障码。记录告警时可同时保存数字码、`FaultData::level` 和 `message`。例如，执行器过流的 `message` 为 `Actuator/OverCurrent`。`OnFaultData()` 可能一次返回多条故障，收到空列表表示当前上报的故障已清除。
-
-| `FaultCode` | 整数值 | 含义 |
-| --- | ---: | --- |
-| `Unknown` | 0 | 未知故障 |
-| `SystemClockSanityError` | 1001 | 系统时间跳变 |
-| `SystemKeyNodeLifecycleError` | 1002 | 关键节点不可达或生命周期状态异常 |
-| `SystemOptNodeLifecycleError` | 1003 | 可选节点不可达或生命周期状态异常 |
-| `MotionStateFallError` | 1004 | 检测到机器人跌倒 |
-| `IMUConnectError` | 1101 | IMU 连接错误 |
-| `IMUDataNotUpdated` | 1102 | IMU 数据更新超时 |
-| `IMUCrcError` | 1103 | IMU 数据 CRC 校验失败 |
-| `ActuatorOffline` | 1201 | 执行器离线 |
-| `ActuatorDisabled` | 1202 | 执行器禁用 |
-| `ActuatorTimeout` | 1203 | 执行器控制超时 |
-| `ActuatorEncoderError` | 1204 | 执行器编码器错误 |
-| `ActuatorOverVoltage` | 1205 | 执行器过压 |
-| `ActuatorUndervolt` | 1206 | 执行器欠压 |
-| `ActuatorOverCurrent` | 1207 | 执行器过流 |
-| `ActuatorOverSpeed` | 1208 | 执行器超速 |
-| `ActuatorOverheat` | 1209 | 执行器过热 |
-| `ActuatorOverTempWarn` | 1210 | 驱动器检测到温度告警 |
-| `ActuatorOverTempProtect` | 1211 | 驱动器触发过温保护 |
-| `ActuatorDCOverVoltage` | 1212 | 高速运动引起直流母线过压 |
-| `PowerControlOffline` | 1301 | 电源控制板离线 |
-| `PowerControlPowerLow` | 1302 | 电池电量低于 20% 且不低于 10%，可由机器人配置关闭上报 |
-| `PowerControlPowerEmpty` | 1303 | 电池电量低于 10% |
-| `CANBroken` | 1401 | CAN 总线通信故障 |
-| `SystemMcBoard…` | 1501–1516 | 运控板 I/O、内存、CPU 使用率、温度和频率诊断 |
-| `SystemAlgBoard…` | 1517–1532 | 算力板 I/O、内存、CPU 使用率、温度和频率诊断 |
-
-板卡诊断的逐项码值、协议名称和默认级别见[官方故障码参考](https://github.com/zsibot/genisom_robot_sdk/blob/main/docs/en/sdk_type_en.md#faultcode)。
+设备故障使用 `FaultCode`（`int32_t`），SDK 调用失败见[错误码](./06-sdk-api-reference.md#errors)，任务失败见[业务错误码](#回充与离桩业务错误码)。
 
 | `FaultLevel` | 整数值 | 含义 |
 | --- | ---: | --- |
@@ -377,6 +382,107 @@ using FaultDatas = std::vector<FaultData>;
 | `FatalError` | 1 | 致命错误 |
 | `Error` | 2 | 错误 |
 | `Warn` | 3 | 警告 |
+
+### 当前故障集合如何更新 {#fault-snapshot}
+
+[control.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/control.cpp#L120-L130) 将一次 `OnFaultData()` 的参数作为当前故障集合处理。[data.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/data.cpp#L121-L129) 收到空集合时直接返回，因此不能仅靠终端是否出现故障日志判断状态。
+
+| 观察到的情况 | 应用如何处理 |
+| --- | --- |
+| 本次连接尚未收到故障回调 | 标记为“尚无快照” |
+| 收到非空集合 | 用新集合更新活动故障，按需保存历史日志 |
+| 收到空集合 | 清除上一份快照中的活动故障 |
+| 连接中断 | 将缓存标为过期，恢复后重新获取状态 |
+
+收到致命或错误级故障时，停止常规控制流程，按[当前模式与连接状态](./05-sdk-control-flow-and-task-handling.md#shutdown)处理并提示现场人员。
+
+### 如何解析新旧故障码 {#fault-codes}
+
+以 `FaultCode::ActuatorOffline` 为例，v0.2.3 的码值为 `1201`，v1.0.1 的码值为 `0x00121000`。新版按 `0x00CCLIII` 编码，其中 `CC = 0x12` 表示执行器类别，`L = 1` 表示错误，`III = 0x000` 是类别内索引。编码中的等级位为 0、1、2 时，依次表示警告、错误、致命错误。
+
+以执行器离线为例，码内的错误等级位是 `1`，而 `FaultLevel::Error` 的枚举值是 `2`。应用应直接读取 `FaultData::level`，保存 SDK 版本、原始码值、故障等级和消息。迁移 `switch` 分支时，还要检查旧版 `PowerControlPowerLow` 和磁盘 I/O 相关的枚举项，这些名称已从新版移除。SDK 通信错误另见[会话和传输异常](./08-examples-and-troubleshooting.md#recovery-errors)。
+
+按枚举名对应下列两个版本。旧日志保留原始码值和 SDK 版本。
+
+<div class="m1-fault-list">
+
+| 枚举项 | v1.0.1 | v0.2.3 | 含义 |
+| --- | --- | --- | --- |
+| `Unknown` | `0` | `0` | 未知故障 |
+| `SystemOptNodeLifecycleError` | `0x00100000` | `1003` | 可选节点生命周期异常 |
+| `MotionStateFallError` | `0x00100001` | `1004` | 机器人跌倒 |
+| `SystemKeyNodeLifecycleError` | `0x00101000` | `1002` | 关键节点生命周期异常 |
+| `SystemClockSanityError` | `0x00102000` | `1001` | 系统时钟异常 |
+| `IMUDataNotUpdated` | `0x00111000` | `1102` | IMU 数据超时 |
+| `IMUCrcError` | `0x00111001` | `1103` | IMU 校验错误 |
+| `IMUConnectError` | `0x00112000` | `1101` | IMU 连接异常 |
+| `ActuatorOverTempWarn` | `0x00120000` | `1210` | 执行器温度告警 |
+| `ActuatorOffline` | `0x00121000` | `1201` | 执行器离线 |
+| `ActuatorDisabled` | `0x00121001` | `1202` | 执行器未使能 |
+| `ActuatorTimeout` | `0x00121002` | `1203` | 执行器控制超时 |
+| `ActuatorOverVoltage` | `0x00121003` | `1205` | 执行器过压 |
+| `ActuatorUndervolt` | `0x00121004` | `1206` | 执行器欠压 |
+| `ActuatorOverCurrent` | `0x00121005` | `1207` | 执行器过流 |
+| `ActuatorOverSpeed` | `0x00121006` | `1208` | 执行器超速 |
+| `ActuatorOverheat` | `0x00121007` | `1209` | 执行器过热 |
+| `ActuatorOverTempProtect` | `0x00121008` | `1211` | 执行器过温保护 |
+| `ActuatorDCOverVoltage` | `0x00121009` | `1212` | 直流母线过压 |
+| `ActuatorEncoderError` | `0x00122000` | `1204` | 执行器编码器异常 |
+| `PowerControlOffline` | `0x00131000` | `1301` | 电源控制板离线 |
+| `PowerControlPowerEmpty` | `0x00131001` | `1303` | 电量耗尽 |
+| `CANBroken` | `0x00141000` | `1401` | CAN 总线通信异常 |
+
+</div>
+
+::: details 查看板卡诊断与标定故障
+<div class="m1-fault-list">
+
+| 枚举项 | v1.0.1 | v0.2.3 | 含义 |
+| --- | --- | --- | --- |
+| `SystemMcBoardMemoryUsageWarn` | `0x00150000` | `1504` | 运控板 · 内存使用率 |
+| `SystemMcBoardCpuUsageWarn` | `0x00150001` | `1507` | 运控板 · CPU 使用率 |
+| `SystemMcBoardCpuUsageDataUnavailable` | `0x00150002` | `1509` | 运控板 · CPU 使用率不可用 |
+| `SystemMcBoardCpuCoreUsageDataUnavailable` | `0x00150003` | `1510` | 运控板 · 核使用率不可用 |
+| `SystemMcBoardCpuTemperatureWarn` | `0x00150004` | `1511` | 运控板 · CPU 温度 |
+| `SystemMcBoardCpuTemperatureDataUnavailable` | `0x00150005` | `1513` | 运控板 · CPU 温度不可用 |
+| `SystemMcBoardCpuFrequencyLowWarn` | `0x00150006` | `1514` | 运控板 · CPU 频率过低 |
+| `SystemMcBoardCpuFrequencyDataUnavailable` | `0x00150007` | `1516` | 运控板 · CPU 频率不可用 |
+| `SystemAlgBoardMemoryUsageWarn` | `0x00150008` | `1520` | 算力板 · 内存使用率 |
+| `SystemAlgBoardMemoryDataUnavailable` | `0x00150009` | `1522` | 算力板 · 内存数据不可用 |
+| `SystemAlgBoardCpuUsageWarn` | `0x0015000A` | `1523` | 算力板 · CPU 使用率 |
+| `SystemAlgBoardCpuUsageDataUnavailable` | `0x0015000B` | `1525` | 算力板 · CPU 使用率不可用 |
+| `SystemAlgBoardCpuCoreUsageDataUnavailable` | `0x0015000C` | `1526` | 算力板 · 核使用率不可用 |
+| `SystemAlgBoardCpuTemperatureWarn` | `0x0015000D` | `1527` | 算力板 · CPU 温度 |
+| `SystemAlgBoardCpuTemperatureDataUnavailable` | `0x0015000E` | `1529` | 算力板 · CPU 温度不可用 |
+| `SystemAlgBoardCpuFrequencyLowWarn` | `0x0015000F` | `1530` | 算力板 · CPU 频率过低 |
+| `SystemAlgBoardCpuFrequencyDataUnavailable` | `0x00150010` | `1532` | 算力板 · CPU 频率不可用 |
+| `SystemCalibrationFileMissing` | `0x00150011` | — | 标定文件缺失 |
+| `SystemMcBoardMemoryUsageError` | `0x00151000` | `1505` | 运控板 · 内存使用率 |
+| `SystemMcBoardMemoryDataUnavailable` | `0x00151001` | `1506` | 运控板 · 内存数据不可用 |
+| `SystemMcBoardCpuUsageError` | `0x00151002` | `1508` | 运控板 · CPU 使用率 |
+| `SystemMcBoardCpuTemperatureError` | `0x00151003` | `1512` | 运控板 · CPU 温度 |
+| `SystemMcBoardCpuFrequencyLowError` | `0x00151004` | `1515` | 运控板 · CPU 频率过低 |
+| `SystemAlgBoardMemoryUsageError` | `0x00151005` | `1521` | 算力板 · 内存使用率 |
+| `SystemAlgBoardCpuUsageError` | `0x00151006` | `1524` | 算力板 · CPU 使用率 |
+| `SystemAlgBoardCpuTemperatureError` | `0x00151007` | `1528` | 算力板 · CPU 温度 |
+| `SystemAlgBoardCpuFrequencyLowError` | `0x00151008` | `1531` | 算力板 · CPU 频率过低 |
+
+</div>
+:::
+
+::: details 仅在旧版中定义的 7 个枚举项
+| 旧版枚举项 | v0.2.3 |
+| --- | ---: |
+| `PowerControlPowerLow` | `1302` |
+| `SystemMcBoardDiskIoUsageWarn` | `1501` |
+| `SystemMcBoardDiskIoUsageError` | `1502` |
+| `SystemMcBoardDiskIoDataUnavailable` | `1503` |
+| `SystemAlgBoardDiskIoUsageWarn` | `1517` |
+| `SystemAlgBoardDiskIoUsageError` | `1518` |
+| `SystemAlgBoardDiskIoDataUnavailable` | `1519` |
+:::
+
+[v0.2.3 类型定义](https://github.com/zsibot/genisom_robot_sdk/blob/v0.2.3/include/robot_sdk/sdk_type.hpp#L69-L133) · [v1.0.1 类型定义](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp#L75-L147)
 
 ## 关键状态枚举
 
@@ -535,7 +641,7 @@ struct TaskStateInfo {
 | `0x1600F` | `UNDOCK_LOCALIZATION_RUNTIME_DUPLICATE_TARGET_TAG` | 检测到重复的目标 AprilTag |
 | `0x16010` | `UNDOCK_DETECT_OBSTACLE_FAILED` | 检测到障碍物，离桩失败 |
 
-见 [GitHub 业务错误码表](https://github.com/zsibot/genisom_robot_sdk/blob/main/docs/zh/sdk_recharge_errorcode_zh.md)。
+见 [GitHub 业务错误码表](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_recharge_errorcode_zh.md)。
 
 ## 充电桩数据
 
@@ -550,7 +656,7 @@ struct TaskStateInfo {
 | `DockInfo` | `dock_connected`、`has_contact`、`charging_active` | BLE 连接、机械接触和正在充电的状态 |
 | `DockInfo` | `light_switch_status`、`fill_light_brightness`、`auto_fill_light_enabled` | 补光灯开关、亮度和自动补光状态 |
 
-`OnDockInfo()` 可在主动查询后返回，也可能在充电桩状态变化时触发。字段类型见[官方头文件](https://github.com/zsibot/genisom_robot_sdk/blob/main/include/robot_sdk/sdk_type.hpp)，调用顺序见[充电桩配对流程](./06-04-dock-and-tasks.md#充电桩配对)。
+`OnDockInfo()` 可在主动查询后返回，也可能在充电桩状态变化时触发。字段类型见[官方头文件](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp)，调用顺序见[充电桩配对流程](./06-04-dock-and-tasks.md#充电桩配对)。
 
 ## 外设与 LED 枚举
 
@@ -571,7 +677,7 @@ struct TaskStateInfo {
 | `LedEffect` | `BLINK` | 4 | 闪烁 |
 | `LedEffect` | `BLINK_TRANSIENT` | 5 | 瞬态闪烁 |
 
-`LedColor` 的 `r/g/b/a` 通道范围均为 0 至 255。`LedCommand` 和 `LedCommandAck` 包含 `id`、`effect`、`color`、`duration_ms`；其中 `duration_ms` 的单位为 ms，表示灯效周期或闪烁间隔。
+`LedColor` 的 `r/g/b/a` 通道范围均为 0 至 255。`LedCommand` 和 `LedCommandAck` 包含 `id`、`effect`、`color`、`duration_ms`；其中 `duration_ms` 的单位为 ms，表示灯效周期或闪烁间隔。调用方式见 [`SetLedCommand()`](./06-05-peripherals-and-camera.md#setledcommand)。
 
 ## 命令与应答结构
 
@@ -599,16 +705,95 @@ struct ReleaseControlAck {
 };
 ```
 
-`TakeControlAck::error_code == 0` 表示控制权申请成功。完整的控制权切换流程见 [M1 SDK 控制流程](./05-sdk-control-flow-and-task-handling.md#控制权机制)。
+[`TakeControl()`](./06-02-robot-control.md#takecontrol) 的申请结果由 `OnTakeControlAck()` 返回，[`ReleaseControl()`](./06-02-robot-control.md#releasecontrol) 的释放结果由 `OnReleaseControlAck()` 返回。两者均以 `ack.error_code == 0` 表示成功，失败时读取 `ack.reason`。
 
 ## 注册回调示例
 
+以下示例只记录状态，供应用线程读取。连接前调用 `auto monitor = registerMonitor(client);`，在应用线程用 `auto status = monitor->read();` 取快照。
+
+- `last_state` 为空时，当前连接尚无有效状态帧。分别检查软件和硬件急停，`UNKNOWN` 表示状态未知。
+- `fault_count` 为空表示还没有故障快照。数值为 `0` 表示收到过空集合。
+- `request_granted` 仅记录本次主动申请的结果。释放应答到达、失权或连接中断时清除该标记。申请或释放失败时，仍需核对结果。实际控制还要检查状态时效、工作模式和[控制权交接](./06-02-robot-control.md#handoff)。
+
+::: details 完整的状态记录与回调注册代码（C++17）
 ```cpp
-SDKClient client;
+#include <chrono>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include "robot_sdk/dog_handler.hpp"
 
-auto data_cb = std::make_shared<MyDataCallback>();
-auto control_cb = std::make_shared<MyControlCallback>();
+using namespace robot_sdk;
 
-client.SetDataCallback(data_cb);
-client.SetControlCallback(control_cb);
+struct Snapshot {
+    bool connected = false;
+    bool request_granted = false;
+    EmergencyStatus software = EmergencyStatus::EMERGENCY_STATUS_UNKNOWN;
+    EmergencyStatus hardware = EmergencyStatus::EMERGENCY_STATUS_UNKNOWN;
+    std::optional<std::chrono::steady_clock::time_point> last_state;
+    std::optional<std::size_t> fault_count;
+    TaskStatus last_task = TaskStatus::UNKNOWN;
+};
+
+class Monitor final : public IDogDataCallback, public IDogControlCallback {
+    std::mutex mutex_;
+    Snapshot state_;
+
+public:
+    Snapshot read() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return state_;
+    }
+
+    void onConnection(const ConnectionStateEvent& event) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.connected = event.new_state == ConnectionState::CONNECTED;
+        if (!state_.connected) state_ = Snapshot{};
+    }
+
+    void OnRobotStateData(const RobotState& data) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!state_.connected) return;
+        state_.software = data.software_emergency_status;
+        state_.hardware = data.hardware_emergency_status;
+        state_.last_state = std::chrono::steady_clock::now();
+    }
+
+    void OnFaultData(const FaultDatas& faults) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (state_.connected) state_.fault_count = faults.size();
+    }
+
+    void OnTakeControlAck(const TakeControlAck& ack) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.request_granted = state_.connected && ack.error_code == 0;
+    }
+
+    void OnReleaseControlAck(const ReleaseControlAck&) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.request_granted = false;
+    }
+
+    void OnControlLost(const ControlLostInfo&) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        state_.request_granted = false;
+    }
+
+    void OnTaskStateData(const TaskStateInfo& info) override {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (state_.connected) state_.last_task = info.task_status;
+    }
+};
+
+std::shared_ptr<Monitor> registerMonitor(SDKClient& client) {
+    auto monitor = std::make_shared<Monitor>();
+    auto dog = client.GetDogHandler();
+    dog->SetDataCallback(monitor);
+    dog->SetControlCallback(monitor);
+    client.SetConnectionStateHandler([monitor](const ConnectionStateEvent& e) {
+        monitor->onConnection(e);
+    });
+    return monitor;
+}
 ```
+:::

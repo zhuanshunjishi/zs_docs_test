@@ -1,4 +1,4 @@
-const sdkVersions = { m1: '0.2.3', l2: '0.2.3' }
+const sdkVersions = { m1: '1.0.1', l2: '1.0.1' }
 
 export function docsNav(product, english = false) {
   const nav = [

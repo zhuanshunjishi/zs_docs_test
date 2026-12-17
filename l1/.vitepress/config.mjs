@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
-import { buildLinkPreviews } from './build-link-previews.mjs'
+import { buildLinkPreviews } from '../../.vitepress/build-link-previews.mjs'
+import previews from './theme/LinkPreviewPages.json'
 
 export default defineConfig({
   lang: 'zh-CN',
@@ -33,7 +34,7 @@ export default defineConfig({
         }),
       ),
     )
-    await buildLinkPreviews(config)
+    await buildLinkPreviews(config, previews[config.site.lang === 'en' ? 'l1-en' : 'l1'])
   },
   themeConfig: {
     nav: docsNav('l1'),

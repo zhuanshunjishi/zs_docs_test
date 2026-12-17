@@ -48,6 +48,26 @@
   overflow-wrap: anywhere;
 }
 
+/* Official URDF renders have a black canvas. Blend it into the preview card. */
+#l1-link-preview .model-gallery:has(img[src*="/genisom_l1"]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+}
+
+#l1-link-preview .model-gallery figure:has(img[src*="/genisom_l1"]) {
+  isolation: isolate;
+}
+
+html:not(.dark) #l1-link-preview .model-gallery figure:has(img[src*="/genisom_l1"]) {
+  background-color: #353b45;
+  --vp-c-text-2: #e4e6ec;
+}
+
+#l1-link-preview .model-gallery img[src*="/genisom_l1"] {
+  mix-blend-mode: lighten;
+  filter: none;
+}
+
 .vp-doc .model-table table {
   min-width: 420px;
 }
