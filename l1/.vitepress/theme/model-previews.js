@@ -2,10 +2,12 @@ import { withBase } from 'vitepress'
 import l1Cad from '../../assets/images/model-previews/l1-cad.webp'
 import l1WCad from '../../assets/images/model-previews/l1-w-cad.webp'
 import l1EduCad from '../../assets/images/model-previews/l1-edu-cad.webp'
-import l1Urdf from '../../assets/images/model-previews/l1-urdf.webp'
-import l1WUrdf from '../../assets/images/model-previews/l1-w-urdf.webp'
+import l1Urdf from '../../assets/images/model-previews/genisom_l1.png'
+import l1WUrdf from '../../assets/images/model-previews/genisom_l1_w.png'
+import l1EduUrdf from '../../assets/images/model-previews/genisom_l1_edu.png'
+import l1WEduUrdf from '../../assets/images/model-previews/genisom_l1_w_edu.png'
 
-// Static renders of the linked STEP geometry and the URDF visual meshes.
+// Static renders of the linked STEP geometry.
 const cad = {
   'zsl-1-exterior-model.stp': { name: 'L1', image: l1Cad },
   'l1-w-exterior-model.zip': { name: 'L1-W', image: l1WCad },
@@ -13,9 +15,12 @@ const cad = {
 }
 
 const repository = 'https://github.com/zsibot/genisom_model'
+// The official renders in genisom_model/docs/images use the model directory names.
 const urdf = {
-  'zsl-1': { name: 'L1', image: l1Urdf, filename: 'ZSL-1.urdf' },
-  'zsl-1w': { name: 'L1-W', image: l1WUrdf, filename: 'ZSL-1W.urdf' },
+  genisom_l1: { name: 'L1', image: l1Urdf },
+  genisom_l1_w: { name: 'L1-W', image: l1WUrdf },
+  genisom_l1_edu: { name: 'L1 EDU', image: l1EduUrdf },
+  genisom_l1_w_edu: { name: 'L1-W EDU', image: l1WEduUrdf },
 }
 
 export function modelPreview(url, lang) {
@@ -49,7 +54,7 @@ export function modelPreview(url, lang) {
   const model = urdf[folder]
   return {
     title: model.name + (english ? ' · URDF model' : ' · URDF 模型'),
-    detail: 'GitHub · ' + model.filename,
+    detail: 'GitHub · ' + folder + '.urdf',
     models: [model],
   }
 }

@@ -33,20 +33,27 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 | --- | --- | --- |
 | 钢镚L1 负载能力设计参考 | 查看不同负载质心位置对应的负载参考值、坐标定义和实验条件 | [下载 PDF](../assets/downloads/zsl-1-payload-design-reference.pdf) |
 | 钢镚L1 外观模型 | 用于外观尺寸查看、上装布局和空间配合参考 | <a href="../assets/downloads/zsl-1-exterior-model.stp" download>下载 STP 模型</a> |
-| 钢镚L1 URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/zsl-1) |
+| 钢镚L1 URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/genisom_l1) |
 
 #### 钢镚L1-W
 
 | 资料 | 用途 | 下载 |
 | --- | --- | --- |
 | L1-W 外观模型 | 用于外观尺寸查看、上装布局和空间配合参考 | <a href="../assets/downloads/l1-w-exterior-model.zip" download>下载 STP 模型</a> |
-| L1-W URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/zsl-1w) |
+| L1-W URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/genisom_l1_w) |
 
 #### 钢镚L1 EDU
 
 | 资料 | 用途 | 下载 |
 | --- | --- | --- |
 | L1 EDU 外观模型 | 用于外观尺寸查看、上装布局和空间配合参考 | <a href="../assets/downloads/l1-edu-exterior-model.step" download>下载 STEP 模型</a> |
+| L1 EDU URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/genisom_l1_edu) |
+
+#### 钢镚L1-W EDU
+
+| 资料 | 用途 | 下载 |
+| --- | --- | --- |
+| L1-W EDU URDF 模型 | 用于查看机器人连杆、关节及碰撞几何 | [在 GitHub 查看 URDF](https://github.com/zsibot/genisom_model/tree/main/genisom_l1_w_edu) |
 
 ## SDK 与控制权
 

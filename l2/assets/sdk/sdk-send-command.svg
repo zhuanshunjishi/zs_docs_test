@@ -30,7 +30,7 @@
 
   <rect width="1500" height="800" fill="#f8fafc"/>
   <text x="50" y="54" class="title">命令下发流程：同步与异步</text>
-  <text x="50" y="86" class="subtitle">所有命令接口用 timeout_ms 一个参数区分两种模式；结果确认分四层，越往下越接近“真正完成”</text>
+  <text x="50" y="86" class="subtitle">以 StandUp() 为例，timeout_ms 决定发送方式，最终姿态由 RobotState 上报。</text>
 
   <!-- 异步面板 -->
   <g filter="url(#shadow)">
@@ -39,7 +39,7 @@
   <text x="70" y="152" class="panel-title" fill="#1d4ed8">异步模式（timeout_ms = 0，高频命令推荐）</text>
 
   <rect x="180" y="172" width="400" height="48" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="380" y="193" class="box-text" fill="#1e40af">用户调用命令接口</text>
+  <text x="380" y="193" class="box-text" fill="#1e40af">dog-&gt;StandUp(timeout_ms)</text>
   <text x="380" y="212" class="box-sub">timeout_ms = 0</text>
 
   <line x1="380" y1="220" x2="380" y2="230" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
@@ -53,22 +53,22 @@
   <line x1="380" y1="312" x2="380" y2="322" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="180" y="324" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
   <text x="380" y="346" class="box-text">命令进入异步发送队列</text>
-  <text x="380" y="366" class="box-sub">函数立即返回 success，不阻塞业务线程</text>
+  <text x="380" y="366" class="box-sub">!ec 表示请求已提交到发送队列</text>
 
   <line x1="380" y1="376" x2="380" y2="386" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="180" y="388" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
   <text x="380" y="410" class="box-text">发送完成</text>
-  <text x="380" y="430" class="box-sub">触发 WriteHandler(error_code) 通知发送结果</text>
+  <text x="380" y="430" class="box-sub">触发 WriteHandler(ec, bytes) 通知发送结果</text>
 
   <line x1="380" y1="440" x2="380" y2="450" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
-  <rect x="180" y="452" width="400" height="52" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="380" y="474" class="box-text" fill="#b91c1c">机器人接收并执行</text>
-  <text x="380" y="494" class="box-sub">回复 Cmd ACK</text>
+  <rect x="180" y="452" width="400" height="52" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="380" y="474" class="box-text" fill="#1e40af">机器人收到起立请求</text>
+  <text x="380" y="494" class="box-sub">返回起立命令应答</text>
 
   <line x1="380" y1="504" x2="380" y2="514" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="180" y="516" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
   <text x="380" y="538" class="box-text">SDK 解码 ACK</text>
-  <text x="380" y="558" class="box-sub">触发 IControlCallback 对应应答回调</text>
+  <text x="380" y="558" class="box-sub">触发 IDogControlCallback 对应应答回调</text>
 
   <!-- 同步面板 -->
   <g filter="url(#shadow)">
@@ -77,7 +77,7 @@
   <text x="820" y="152" class="panel-title" fill="#15803d">同步模式（timeout_ms &gt; 0，低频关键命令）</text>
 
   <rect x="920" y="172" width="400" height="48" rx="10" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="1120" y="193" class="box-text" fill="#166534">用户调用命令接口</text>
+  <text x="1120" y="193" class="box-text" fill="#166534">dog-&gt;StandUp(timeout_ms)</text>
   <text x="1120" y="212" class="box-sub">timeout_ms &gt; 0</text>
 
   <line x1="1120" y1="220" x2="1120" y2="230" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
@@ -105,8 +105,8 @@
 
   <line x1="1120" y1="480" x2="1120" y2="514" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="920" y="516" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
-  <text x="1120" y="538" class="box-text">机器人回复 Cmd ACK</text>
-  <text x="1120" y="558" class="box-sub">触发 IControlCallback 应答（与异步模式相同）</text>
+  <text x="1120" y="538" class="box-text">机器人返回起立命令应答</text>
+  <text x="1120" y="558" class="box-sub">通过 IDogControlCallback 返回应答</text>
 
   <!-- 底部四层结果确认 -->
   <g filter="url(#shadow)">
@@ -117,21 +117,21 @@
   </g>
   <circle cx="72" cy="662" r="14" fill="#64748b"/><text x="72" y="667" class="fail-text" fill="#fff">1</text>
   <text x="96" y="668" class="layer-title" fill="#334155">返回值 error_code</text>
-  <text x="60" y="700" class="layer-body">命令是否通过前置检查并发出；</text>
-  <text x="60" y="722" class="layer-body">同步模式下即发送结果。</text>
+  <text x="60" y="700" class="layer-body">异步时检查请求是否已提交。</text>
+  <text x="60" y="722" class="layer-body">同步时检查发送结果或超时。</text>
 
   <circle cx="432" cy="662" r="14" fill="#3b82f6"/><text x="432" y="667" class="fail-text" fill="#fff">2</text>
   <text x="456" y="668" class="layer-title" fill="#1d4ed8">WriteHandler 回调</text>
-  <text x="420" y="700" class="layer-body">异步模式的发送结果通知；</text>
-  <text x="420" y="722" class="layer-body">仅表示“发出去了”。</text>
+  <text x="420" y="700" class="layer-body">报告异步发送结果。</text>
+  <text x="420" y="722" class="layer-body">先检查 ec，再等待设备应答。</text>
 
   <circle cx="792" cy="662" r="14" fill="#f59e0b"/><text x="792" y="667" class="fail-text" fill="#fff">3</text>
-  <text x="816" y="668" class="layer-title" fill="#b45309">IControlCallback 应答</text>
-  <text x="780" y="700" class="layer-body">机器人“已收到命令”（ACK）；</text>
-  <text x="780" y="722" class="layer-body">不代表动作已执行完成。</text>
+  <text x="816" y="668" class="layer-title" fill="#b45309">IDogControlCallback 应答</text>
+  <text x="780" y="700" class="layer-body">OnStandUp() 确认收到起立请求。</text>
+  <text x="780" y="722" class="layer-body">完成情况看后续状态。</text>
 
   <circle cx="1152" cy="662" r="14" fill="#22c55e"/><text x="1152" y="667" class="fail-text" fill="#fff">4</text>
   <text x="1176" y="668" class="layer-title" fill="#15803d">RobotState / 任务回调</text>
-  <text x="1140" y="700" class="layer-body">motion_status、OnTaskStateData()</text>
-  <text x="1140" y="722" class="layer-body">才代表动作 / 任务真正完成。</text>
+  <text x="1140" y="700" class="layer-body">起立后查看新的 motion_status。</text>
+  <text x="1140" y="722" class="layer-body">等待 MOTION_STATUS_WALK。</text>
 </svg>

@@ -302,3 +302,4 @@ All models include a stereo camera, an IMU, and a fill light. The Genisom L2-W U
 - Product configurations and features evolve over time. Check the delivered unit for its actual appearance, interfaces, and features.
 - For the electrical specifications, power limits, and pinouts of the expansion interfaces, see [Hardware Interfaces and System Architecture](./03-hardware-interfaces-and-system-architecture.md).
 - For payload or mechanical design, download the [Genisom L2 and Genisom L2-W Ultra exterior models](./03-hardware-interfaces-and-system-architecture.md#exterior-model-downloads).
+- For simulation, open the matching URDF and mesh directory for [L2](https://github.com/zsibot/genisom_model/tree/main/genisom_l2), [L2-W](https://github.com/zsibot/genisom_model/tree/main/genisom_l2_w) or [L2-W Ultra](https://github.com/zsibot/genisom_model/tree/main/genisom_l2_w_ultra).

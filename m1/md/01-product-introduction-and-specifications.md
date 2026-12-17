@@ -1,26 +1,45 @@
 # M1 产品介绍与规格
 
+<script setup>
+import { useSpecificationTableDrag } from '../../l1/.vitepress/theme/specification-table-drag.js'
+useSpecificationTableDrag()
+</script>
+
 [返回文档总览](../index.md) | [设备使用与维护](./02-operation-and-maintenance.md) | [系统组成、硬件接口与结构设计资料](./03-system-components-and-hardware-interfaces.md)
 
 ## 产品概述
 
 智身铜锤 M1 是一款轮足式仿生四足机器人，具备自重轻、负载大、续航长、防护强、运动灵活稳定等特点；机器狗每条腿配备 3 个关节电机和 1 个轮毂电机，配备激光雷达、光学相机、超声波雷达、IMU、RTK 模块等感知设备，并配置补光灯。内部搭载高算力主控平台，用于实现运动控制、自主导航定位、环境侦检等功能，提供丰富的供电和通信接口，支持多品类任务载荷扩展。
 
-![M1 外形尺寸](../assets/product/m1-dimensions.png)
+![M1 外形尺寸](../assets/product/m1-dimensions.png){width=1055 height=1160 .m1-drawing}
 
-进行上装设计时，可结合外形尺寸图和上装空间示意图核对布置空间，再查阅负载能力设计参考。相关 PDF、CAD 外观模型和 URDF 模型可在第 3 章的[负载设计参考与模型下载](./03-system-components-and-hardware-interfaces.md#payload-model-downloads)中获取。
+设计上装时，可在[下载汇总](./downloads.md#models)获取尺寸图、上装空间示意图、负载设计参考和 STP 外观模型。仿真或运动学建模可使用 [M1 URDF 模型与配套网格](https://github.com/zsibot/genisom_model/tree/main/genisom_m1)。各份资料的用途见[负载设计参考与模型下载](./03-system-components-and-hardware-interfaces.md#payload-model-downloads)。
+
+## 按配置查资料 {#configuration}
+
+本页对照四种交付配置。核对 SDK 能力时，先查看 [`quick_start` 输出的 `Device`](./04-sdk-quickstart.md#first-run)，再按[设备类型](./06-sdk-api-reference.md#models)查询支持范围。
+
+| 对照项目 | 配置差异与相关资料 |
+| --- | --- |
+| M1 与 M1 智航 Pro 版 | 智航 Pro 版标配自主导航和智能避障。基础款 M1 需要通过二次开发实现这两项功能。 |
+| M1 Pro 与 M1 Ultra | M1 Pro 的扩展算力来自 Jetson Orin NX（100 TOPS）。M1 Ultra 使用 S100（128 TOPS），标配自主导航和智能避障。双目数据见 [Ultra 的 NV12 图像](./sensor-data-reading.md#ultra-nv12)。 |
+| 上装与仿真 | [扩展仓及航插线序](./03-system-components-and-hardware-interfaces.md#aviation-connector-pinouts) · [关节名称与模型映射](./09-lowlevel.md#joint-map) |
 
 ## 产品规格
 
-<table border="1" cellspacing="0" cellpadding="8" style="border-collapse: collapse; width: 100%;">
+按住表格左右拖动可查看其他配置。触屏可横向滑动。
+
+<div class="specification-table" role="region" tabindex="0" aria-label="M1 系列规格对比">
+
+<table>
   <thead>
-    <tr style="background-color: #f2f4f7; text-align: center;">
-      <th>分类</th>
-      <th>参数</th>
-      <th>智身铜锤 M1</th>
-      <th>智身铜锤 M1（智航 Pro 版）</th>
-      <th>智身铜锤 M1 Pro</th>
-      <th>智身铜锤 M1 Ultra</th>
+    <tr>
+      <th scope="col">分类</th>
+      <th scope="col">参数</th>
+      <th scope="col">智身铜锤 M1</th>
+      <th scope="col">智身铜锤 M1（智航 Pro 版）</th>
+      <th scope="col">智身铜锤 M1 Pro</th>
+      <th scope="col">智身铜锤 M1 Ultra</th>
     </tr>
   </thead>
   <tbody>
@@ -326,7 +345,7 @@
       <td>18.7 Ah / 1010 Wh（双电池，支持快拆快换、热插拔）</td>
     </tr>
     <tr>
-      <td>适配器、充电座</td>
+      <td>适配器、双电池充电座</td>
       <td>标配</td>
       <td>标配</td>
       <td>标配</td>
@@ -362,6 +381,8 @@
     </tr>
   </tbody>
 </table>
+
+</div>
 
 ## 参数说明
 

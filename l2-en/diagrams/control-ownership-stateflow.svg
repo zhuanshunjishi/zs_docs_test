@@ -61,7 +61,7 @@
   <text x="815" y="459" class="state-body">Keep listening for OnControlLost()</text>
 
   <text x="465" y="616" class="state-title" fill="#1d4ed8">Requesting</text>
-  <text x="465" y="643" class="state-body">Wait for the TakeControl() acknowledgment.</text>
+  <text x="465" y="643" class="state-body">Await the control acknowledgment.</text>
   <text x="465" y="665" class="state-body">Continue operating as an observer.</text>
 
   <path d="M 440 215 C 360 245 285 295 253 348" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
@@ -87,8 +87,8 @@
   <text x="600" y="380" class="edge" fill="#dc2626" text-anchor="middle">Stop regular commands immediately.</text>
 
   <line x1="790" y1="448" x2="414" y2="448" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
-  <text x="600" y="470" class="edge" fill="#64748b" text-anchor="middle">Call ReleaseControl() and wait for</text>
+  <text x="600" y="470" class="edge" fill="#64748b" text-anchor="middle">Call dog-&gt;ReleaseControl() and wait for</text>
   <text x="600" y="490" class="edge" fill="#64748b" text-anchor="middle">OnReleaseControlAck(error_code = 0).</text>
 
-  <text x="70" y="745" class="footer">TakeControl() and ReleaseControl() return the send result. Check OnTakeControlAck() or OnReleaseControlAck() for the outcome.</text>
+  <text x="70" y="745" class="footer">Request and release control via DogHandler. Check both acknowledgments in IDogControlCallback.</text>
 </svg>

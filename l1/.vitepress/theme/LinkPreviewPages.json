@@ -296,37 +296,41 @@
           "title": "钢镚L1 EDU",
           "index": 7
         },
+        "钢镚l1-w-edu": {
+          "title": "钢镚L1-W EDU",
+          "index": 8
+        },
         "sdk-与控制权": {
           "title": "SDK 与控制权",
-          "index": 8
+          "index": 9
         },
         "sdk-能力": {
           "title": "SDK 能力",
-          "index": 9
+          "index": 10
         },
         "控制权类型": {
           "title": "控制权类型",
-          "index": 10
+          "index": 11
         },
         "通信与连接": {
           "title": "通信与连接",
-          "index": 11
+          "index": 12
         },
         "highlevel-通信结构": {
           "title": "HighLevel 通信结构",
-          "index": 12
+          "index": 13
         },
         "json-over-udp": {
           "title": "JSON over UDP",
-          "index": 13
+          "index": 14
         },
         "心跳与连接": {
           "title": "心跳与连接",
-          "index": 14
+          "index": 15
         },
         "工程目录与静态库": {
           "title": "工程目录与静态库",
-          "index": 15
+          "index": 16
         },
         "dimensions": {
           "title": "钢镚L1 尺寸与安装参考",
@@ -338,7 +342,7 @@
         }
       },
       "sectionGrid": {
-        "columns": 4,
+        "columns": 5,
         "rows": 4
       }
     },
@@ -1674,37 +1678,41 @@
           "title": "Genisom L1 EDU",
           "index": 7
         },
+        "genisom-l1-w-edu": {
+          "title": "Genisom L1-W EDU",
+          "index": 8
+        },
         "sdk-and-control": {
           "title": "SDK and Control",
-          "index": 8
+          "index": 9
         },
         "sdk-capacity": {
           "title": "SDK Capacity",
-          "index": 9
+          "index": 10
         },
         "type-of-control": {
           "title": "Type of Control",
-          "index": 10
+          "index": 11
         },
         "communications-and-connectivity": {
           "title": "Communications and Connectivity",
-          "index": 11
+          "index": 12
         },
         "highlevel-communications-structure": {
           "title": "HighLevel Communications Structure",
-          "index": 12
+          "index": 13
         },
         "json-over-udp": {
           "title": "JSON Over UDP",
-          "index": 13
+          "index": 14
         },
         "heartbeat-and-connection-status": {
           "title": "Heartbeat and Connection Status",
-          "index": 14
+          "index": 15
         },
         "project-directory-and-static-library": {
           "title": "Project Directory and Static Library",
-          "index": 15
+          "index": 16
         },
         "dimensions": {
           "title": "Genisom L1 Size and Installation Reference",
@@ -1716,7 +1724,7 @@
         }
       },
       "sectionGrid": {
-        "columns": 4,
+        "columns": 5,
         "rows": 4
       }
     },

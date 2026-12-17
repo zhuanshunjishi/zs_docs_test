@@ -4,7 +4,26 @@
 
 ## 系统组成
 
-L2 开发系统由机器人本体、扩展仓、网络连接、开发主机和 Robot SDK 组成。应用程序运行在 Ubuntu 开发主机上，通过 Wi-Fi 或以太网连接机器人，并调用 `robot_sdk::SDKClient` 发送命令、读取状态和处理回调。
+开发主机可直连机器人热点，也可和机器人接入同一局域网。有线连接可选扩展仓的 [M14 网口 1](#m14-18pin) 或 [M12 网口 2](#m12-17pin)，两者均支持千兆以太网。连接时使用[机器人当前的 IP 地址](./06-sdk-quickstart.md#连接机器人)。
+
+<SdkCommunication />
+
+### 通信通道与数据方向 {#sdk-network}
+
+应用在开发主机上创建 [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient)，通过 `client.GetDogHandler()` 取得 [`DogHandler`](./07-sdk-api-reference.md#sdk-versions)，在连接前注册[数据回调和控制应答回调](./08-callbacks-data-types-and-status-reference.md#回调模型)。
+
+| 通信通道 | 发送端、接收端与用途 |
+| --- | --- |
+| UDP `8082` 或 WebSocket `8081` | 机器人监听所选端口。开发主机与机器人经[主通道](./07-01-connection-and-device-info.md#connect)交换握手、命令、应答、状态和会话信息。 |
+| UDP `8084` | 机器人向开发主机上报关节与 IMU 复合状态，典型频率 500 Hz。 |
+| UDP `8083` | 开发主机通过 [`JointControl()`](./07-02-robot-control.md#lowlevel) 向机器人发送关节目标，典型频率 1 kHz。 |
+| ROS 2 图像话题 | L2-W Ultra 的相机节点发布图像，应用按[相机、格式和分辨率](./camera-topic-configuration.md)订阅。采用 DDS 时，端口取决于[域 ID 和参与者配置](https://github.com/ros2/ros2_documentation/blob/humble/source/Concepts/Intermediate/About-Domain-ID.rst)。 |
+
+- **确认起立。** `OnStandUp()` 确认机器人收到请求。查看新上报的 [`motion_status`](./08-callbacks-data-types-and-status-reference.md#运动状态) 判断姿态是否已切换。
+- **核对关节反馈。** 收到 `granted` 后，SDK 在主机端监听 `8084`。先对照[本次会话的名称列表](./08-callbacks-data-types-and-status-reference.md#lowlevel-feedback)核对首帧，再向机器人端 `8083` 发送目标。运行中持续核对反馈，断连后按[恢复流程](./07-01-connection-and-device-info.md#recovery)重新确认会话。
+- **调整码率。** 主通道上的 [`UpdateCameraBitrate()`](./07-05-peripherals-and-camera.md#updatecamerabitrate) 用 `camera_name` 指定 `camera_front` 或 `camera_back`，通过 `OnUpdateCameraBitrateAck()` 核对生效值。读取图像时，使用发布节点提供的 Topic。
+
+端口和频率依据 SDK v1.0.1 的[客户端接口](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_client_api_zh.md)、[机型能力表](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_api_capability_zh.md#lowlevel-低层控制接口)和 [Lowlevel V2 数据通道](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_network_zh.md#lowlevel-数据通道端口-80838084)。可按帧序号和接收时间核对实际到达频率。
 
 ## 上装安装范围
 
@@ -18,12 +37,24 @@ L2 开发系统由机器人本体、扩展仓、网络连接、开发主机和 R
 
 ## 外观模型下载
 
-按设备型号下载对应的 STP 外观模型，在支持 STEP 格式的 CAD 软件中查看外观尺寸、布置上装和核对装配空间。
+按设备型号下载对应的 STP 外观模型，在支持 STEP 格式的 CAD 软件中查看外观尺寸、布置上装和核对装配空间。也可在[下载汇总](./downloads.md#models)按机型筛选。
 
 | 资料 | 用途 | 下载 |
 | --- | --- | --- |
-| 智身钢镚 L2 外观模型 | 查看 L2 外观尺寸和核对上装空间 | <a href="../assets/downloads/l2-exterior-model.stp" download>下载 STP 模型</a> |
+| 智身钢镚 L2 外观模型 | 文件显示轮足结构，设计点足版上装前请核对机型和安装孔位 | <a href="../assets/downloads/l2-exterior-model.stp" download>下载 STP 模型</a> |
 | 智身钢镚 L2-W Ultra 外观模型 | 查看 L2-W Ultra 外观尺寸和核对上装空间 | <a href="../assets/downloads/l2-w-ultra-exterior-model.stp" download>下载 STP 模型</a> |
+
+## URDF 机器人模型 {#urdf-models}
+
+查看连杆、关节和碰撞几何时，点击对应的 URDF 文件。用于可视化或仿真时，请获取**完整机型目录**。描述文件通过 `../meshes/BASE_LINK.STL` 等相对路径引用网格，`urdf/` 与 `meshes/` 需保持同级。
+
+| 机型 | 足端形态 | URDF 描述文件 | 描述文件与网格 |
+| --- | --- | --- | --- |
+| L2 | 点足 | [`genisom_l2.urdf`](https://github.com/zsibot/genisom_model/blob/main/genisom_l2/urdf/genisom_l2.urdf) | [查看机型目录](https://github.com/zsibot/genisom_model/tree/main/genisom_l2) |
+| L2-W | 轮足 | [`genisom_l2_w.urdf`](https://github.com/zsibot/genisom_model/blob/main/genisom_l2_w/urdf/genisom_l2_w.urdf) | [查看机型目录](https://github.com/zsibot/genisom_model/tree/main/genisom_l2_w) |
+| L2-W Ultra | 轮足 | [`genisom_l2_w_ultra.urdf`](https://github.com/zsibot/genisom_model/blob/main/genisom_l2_w_ultra/urdf/genisom_l2_w_ultra.urdf) | [查看机型目录](https://github.com/zsibot/genisom_model/tree/main/genisom_l2_w_ultra) |
+
+URDF 中的关节名用于描述模型。进行 Lowlevel 控制时，请使用[当前会话协商的关节名称](./08-callbacks-data-types-and-status-reference.md#lowlevel-feedback)。[模型与预览图许可](../assets/downloads/genisom-model-LICENSE.txt)
 
 ## 扩展仓与接口位置
 
@@ -40,14 +71,21 @@ L2 开发系统由机器人本体、扩展仓、网络连接、开发主机和 R
 | 1、4 | USB 接口 | Type-C | 2 | 输出 5 V、1 A，可连接外部存储设备、摄像头和传感器等 USB 设备 |
 | 2 | M14 18PIN | PPS 接口 | 1 | 用于 GNSS 同步、基站同步、多设备协同、上装同步触发、SLAM 地图时间校准和日志同步分析 |
 | 2 | M14 18PIN | 以太网口 | 1 | 支持 1000 Mbps 传输，可用于高速数据传输、网络连接、远程监控和上装通信 |
-| 2 | M14 18PIN | 电源接口 | 1 | `VBAT` 输出，总功率不高于 100 W |
+| 2 | M14 18PIN | 电源接口 | 1 | `VBAT` 输出，本路总功率不高于 100 W。见[供电限制](#power-limits) |
 | 2 | M14 18PIN | RS485 接口 | 1 | 差分串行总线，可连接工业 PLC、外置传感器和执行机构。说明书标注的传输距离不超过 1200 m |
+| 2 | M14 18PIN | UART1_TX | 1 | [针脚 5](#m14-18pin) 标为 `UART1_TX`。使用前按硬件版本确认开放用途与逻辑电平 |
 | 3 | M12 17PIN | SBUS 接口 | 1 | 用于连接遥控接收器或其他支持 SBUS 协议的设备 |
-| 3 | M12 17PIN | UART 接口 | 1 | 用于连接嵌入式系统、通信设备或其他支持 UART 协议的设备 |
+| 3 | M12 17PIN | UART2 | 1 | [针脚 4](#m12-17pin) 为 `UART2_TX`，针脚 9 为 `UART2_RX`。接入外设前核对逻辑电平和串口参数 |
 | 3 | M12 17PIN | 以太网口 | 1 | 支持 1000 Mbps 传输，可用于高速数据传输、网络连接、远程监控和上装通信 |
 | 3 | M12 17PIN | 电源接口 | 1 | 24 V 输出，总功率不高于 100 W |
 | 5 | SIM 卡槽 | 4G/5G 卡槽 | 1 | 用于蜂窝通信，仅支持中国移动、中国联通和中国电信的 SIM 卡 |
 | 顶部 | RTK 接口 | RTK | 2 | L2-W Ultra 使用，用于连接 RTK 天线或定位模块 |
+
+### 供电限制 {#power-limits}
+
+M14 的电源引脚标为 `VBAT`。早期手册标注的 50.4 V 不能作为恒定输出电压的保证。选用外设前，请按交付硬件的电气规格核对输出电压范围和稳压方式。
+
+M14 的 `VBAT` 和 M12 的 24 V 各自标注的功率上限为 100 W。两路同时带载时，需另行核实整机可用的总功率和启动峰值限制。软件控制见 [SDK 外设供电通道](./07-05-peripherals-and-camera.md#外设供电控制)。
 
 ## 接线要求
 
@@ -61,7 +99,7 @@ L2 开发系统由机器人本体、扩展仓、网络连接、开发主机和 R
 ## 航插线序
 
 ::: warning 端面方向与通电检查
-下图为机器狗本体的板端航插端面视图。外接线端的端面视图与之镜像。关机后接线，完成线束后逐针检查短路、反接和绝缘，再进行空载通电测试。
+下图均为机器人**板端对接面（VIEW A）**。从线端插头的对接面观察时，应按定位键方向核对镜像关系，并对照配套线束图确认针号。关机后接线，完成线束后逐针检查短路、反接和绝缘，再进行空载通电测试。
 :::
 
 ### M14 18PIN
@@ -106,21 +144,11 @@ L2 开发系统由机器人本体、扩展仓、网络连接、开发主机和 R
 
 ### 航插调试线
 
-M14 和 M12 调试线各一条。A 端接机器狗对应的航插。B 端分为 ① 以太网、② 电源和 ③ 信号三个接口，编号与下表对应。
+M14 和 M12 调试线各一条。A 端连接机器人。B 端的编号 ①、②、③ 分别表示以太网、电源和信号分支。板端针脚编号见上方两张线序表。
 
-**M14 18PIN 航插调试线**
+**核对线束版本**　先按交付资料确认线束图号和适用批次。图中 VIEW A 表示板端对接面，线端针号按配套线束图核对。下列线色用于辅助识别。
 
-![M14 航插调试线示意图，A 端为 18PIN 航插，B 端分为 ① 以太网、② 电源、③ 信号](../assets/product/l2-m14-debug-cable.png)
-
-**M12 17PIN 航插调试线**
-
-![M12 航插调试线示意图，A 端为 17PIN 航插，B 端分为 ① 以太网、② 电源、③ 信号](../assets/product/l2-m12-debug-cable.png)
-
-| B 端分支 | M14 航插调试线 | M12 航插调试线 |
-| --- | --- | --- |
-| ① 以太网 | T-568B | T-568B |
-| ② 电源 | 红色 `Vbat`、黑色 `GND` | 红色 24 V、黑色 `GND` |
-| ③ 信号 | 橙色 `PPS`、蓝色 `UART_TX`、黄色 `RS485_B`、紫色 `RS485_A`、灰色 `GND` | 黄色 `UART_TX`、蓝色 `UART_RX`、紫色 `SBUS`、灰色 `GND` |
+<CableReference />
 
 ## 上装集成流程
 

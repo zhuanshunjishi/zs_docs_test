@@ -1,0 +1,181 @@
+@media (min-width: 960px) {
+  .VPNavBarTitle .title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.m1-downloads .vp-doc h1 + p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 14px;
+}
+
+.m1-downloads .product-images {
+  max-width: 220px;
+  grid-template-columns: 1fr;
+}
+
+.vp-doc {
+  --vp-code-lang-color: var(--vp-c-text-2);
+}
+
+.vp-doc a > code {
+  overflow-wrap: anywhere;
+}
+
+:is(.m1-downloads .vp-doc, .vp-doc .m1-reference-table) table {
+  display: table;
+  width: 100%;
+}
+
+:is(.m1-downloads .vp-doc, .vp-doc .m1-reference-table) td {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  :is(.m1-downloads .vp-doc, .vp-doc .m1-reference-table) :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  :is(.m1-downloads .vp-doc, .vp-doc .m1-reference-table) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :is(.m1-downloads .vp-doc, .vp-doc .m1-reference-table) td {
+    border: 0;
+    padding: 4px 12px;
+  }
+
+  :is(.m1-downloads .vp-doc, .vp-doc .m1-reference-table) tr {
+    padding-block: 10px;
+  }
+
+  .vp-doc .m1-reference-table td:first-child {
+    font-weight: 600;
+  }
+
+  .vp-doc .m1-reference-table td a {
+    display: inline-block;
+    max-width: 100%;
+    padding-block: 2px;
+  }
+}
+
+.vp-doc .m1-migration-checks table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.vp-doc .m1-migration-checks :is(td, th) {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.vp-doc .m1-migration-checks :is(td, th):first-child {
+  width: 18%;
+  font-weight: 600;
+}
+.vp-doc .m1-migration-checks :is(td, th):nth-child(2) { width: 36%; }
+.vp-doc .m1-version-matrix a code {
+  color: var(--vp-c-brand-1);
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .vp-doc .m1-migration-checks :is(table, tbody, tr, td) { display: block; }
+  .vp-doc .m1-migration-checks thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .vp-doc .m1-migration-checks td { border: 0; }
+  .vp-doc .m1-migration-checks td:is(:first-child, :nth-child(2)) { width: auto; }
+  .vp-doc .m1-migration-checks td:nth-child(2)::before { content: "v0.2.3  "; }
+  .vp-doc .m1-migration-checks td:nth-child(3)::before { content: "v1.0.1  "; }
+  .vp-doc .m1-migration-checks td::before { color: var(--vp-c-text-2); font-weight: 600; }
+}
+
+.vp-doc .specification-table {
+  max-height: min(75vh, 760px);
+  overflow: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overscroll-behavior-x: contain;
+}
+.vp-doc .specification-table:focus-visible { outline: 2px solid var(--vp-c-brand-1); }
+.vp-doc .specification-table-scrollable { cursor: grab; }
+.vp-doc .specification-table-dragging,
+.vp-doc .specification-table-dragging * { cursor: grabbing; user-select: none; }
+.vp-doc .specification-table table {
+  display: table;
+  margin: 0;
+  width: 100%;
+  min-width: 910px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.vp-doc .specification-table :is(th, td) {
+  padding: 10px;
+  border-width: 0 1px 1px 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.vp-doc .specification-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+}
+.vp-doc .specification-table th:first-child { width: 96px; }
+.vp-doc .specification-table th:nth-child(2) { width: 126px; z-index: 3; left: 0; }
+.vp-doc .specification-table :is(td[rowspan] + td, td:first-child:not([rowspan])) {
+  position: sticky;
+  left: 0;
+  font-weight: 600;
+  background: var(--vp-c-bg-soft);
+  z-index: 1;
+}
+.vp-doc .specification-table tbody tr:hover td:not([rowspan]) { color: var(--vp-c-brand-1); }
+.vp-doc :is(.m1-version-matrix, .specification-table) code { white-space: nowrap; }
+.vp-doc .m1-fault-list table { display: table; width: 100%; }
+.vp-doc .m1-fault-list td:first-child { overflow-wrap: anywhere; }
+.vp-doc :is(p, li, td) code { overflow-wrap: anywhere; }
+.vp-doc .m1-fault-list td:nth-child(2) { white-space: nowrap; }
+@media (max-width: 620px) {
+  .vp-doc .m1-fault-list table { display: block; }
+  .vp-doc .m1-fault-list td:first-child { min-width: 160px; }
+}
+
+.vp-doc img.m1-drawing {
+  max-width: 100%;
+  height: auto;
+  background-color: #fff;
+  border-radius: 6px;
+}
+.vp-doc :is(.sdk-comms, .m1-player, #m1-joints, #motion-guide, #sensor-paths, #command-flow) {
+  scroll-margin-top: calc(var(--vp-nav-height) + 18px);
+}
+
+@media (max-width: 640px) {
+  .vp-doc .specification-table th:first-child { width: 102px; }
+  .vp-doc .specification-table :is(td, th) { font-size: 13px; padding: 7px 8px; }
+  .vp-doc .specification-table :is(td[rowspan], thead th:first-child) { display: none; }
+  .vp-doc .specification-table table { min-width: 746px; }
+  .vp-doc .specification-table th:nth-child(2) { width: 114px; }
+  .vp-doc .m1-reference-table td { line-height: 1.55; }
+  .vp-doc .m1-reference-table td:last-child { padding-bottom: 12px; }
+  .vp-doc .m1-reference-table td:first-child { padding-top: 12px; }
+  .vp-doc table:not(.m1-version-matrix) code { overflow-wrap: normal; }
+  .vp-doc :is(.m1-reference-table, .m1-migration-checks, .m1-fault-list) td code {
+    overflow-wrap: anywhere;
+  }
+}

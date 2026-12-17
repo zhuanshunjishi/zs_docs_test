@@ -1,10 +1,16 @@
 # Reading Sensor Data
 
+<script setup>
+import SensorPaths from '../../m1/.vitepress/theme/SensorPaths.vue'
+</script>
+
 [Documentation overview](../index.md)
 
 The ROS 2 topics listed here are for the reference configuration. Available topics depend on the hardware and running services on your robot.
 
 For coordinates relative to the body origin, see [Sensor Mounting Positions](./03-system-components-and-hardware-interfaces.md#sensor-mounting-positions).
+
+<SensorPaths />
 
 ## Connect to the Robot and List Topics
 
@@ -80,7 +86,7 @@ In the Genisom M1 reference configuration, RoboSense's `rslidar_sdk` runs on the
 
 The front and rear LiDAR point clouds in the ROS 2 topics contain `x`, `y`, `z`, `intensity`, `ring`, and `timestamp`. When parsing a point cloud, use `fields`, `point_step`, and `row_step` from the received message.
 
-Availability of the standalone IMU topic depends on the hardware revision. Use `ros2 topic echo` to view messages, for example `ros2 topic echo /front_lidar/imu`.
+Availability of the standalone IMU topic depends on the hardware revision. Use `ros2 topic echo` to view messages, for example `ros2 topic echo /front_lidar/imu`. Before fusing IMU readings, check `header.frame_id` and `header.stamp` against the [mounting information](./03-system-components-and-hardware-interfaces.md#sensor-mounting-positions). Check the time base and orientation for each sensor, including the SDK and LiDAR IMUs.
 
 Use the `range` field for the ultrasonic distance reading. The following command reads one value from the left sensor.
 
@@ -104,6 +110,8 @@ ros2 topic echo --once /rtk_pvh
 ```
 
 If the first command returns `Unknown package 'robots_dog_msgs'`, check that the ROS 2 workspace containing the package is loaded in the current terminal.
+
+For `/rtk_pvh`, check `heading.sol_status` and `bestnav.p_sol_status` before interpreting heading and position. Consider solution type, uncertainty, and data age. Avoid double-counting a measurement if the system also publishes legacy topics.
 
 ### Solution Status and Type
 
@@ -173,3 +181,51 @@ In the reference configuration, the RK3588 provides data from the front and rear
 | Rear camera compressed image | `/rear_camera/image_compressed` | `sensor_msgs/msg/CompressedImage` |
 
 In a ROS 2 environment that can discover the camera topics, run `ros2 topic type /front_camera/image_compressed` to check the message type. To play RTSP video over Wi-Fi, the G20 remote controller link, or Ethernet, see [Reading Video Streams](./video-stream-reading.md).
+
+## M1 Ultra stereo NV12 images {#ultra-nv12}
+
+This section covers **M1 Ultra** (`ZSM-1-Ultra`) with stereo output enabled. Both ROS 2 streams publish `sensor_msgs/msg/Image`. Check the model, system version, and camera nodes first. [Official stereo output guide](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_m1_ultra_camera_output_zh.md)
+
+| Camera | ROS 2 topic |
+| --- | --- |
+| Front stereo | `/front_stereo_camera/nv12` |
+| Rear stereo | `/rear_stereo_camera/nv12` |
+
+Use a terminal with access to the robot’s topics. Substitute the rear topic to check that stream separately. Press `Ctrl+C` to stop the continuous `ros2 topic hz` measurement.
+
+```bash
+TOPIC=/front_stereo_camera/nv12
+ros2 topic info -v "$TOPIC"
+ros2 topic echo --once "$TOPIC" --field encoding
+ros2 topic echo --once "$TOPIC" --field width
+ros2 topic echo --once "$TOPIC" --field height
+ros2 topic echo --once "$TOPIC" --field step
+ros2 topic hz "$TOPIC"
+```
+
+Expect `nv12` in `encoding`. The first `height` rows contain luma Y, followed by `height / 2` rows of interleaved U and V. The Y-plane row stride in bytes is `step`. The size formula `width × height × 3 / 2` applies to tightly packed images. For padded rows, verify both plane offsets and strides and remove the padding before conversion.
+
+::: details Convert packed NV12 to RGB with Python
+Pass the image message from the subscription callback to this NumPy and OpenCV function. It checks dimensions, stride, and buffer size.
+
+```python
+import cv2
+import numpy as np
+
+def nv12_to_rgb(msg):
+    w, h = msg.width, msg.height
+    if msg.encoding.lower() != "nv12":
+        raise ValueError("Expected NV12")
+    if w <= 0 or h <= 0 or w % 2 or h % 2:
+        raise ValueError("Expected positive, even dimensions")
+    if msg.step != w:
+        raise ValueError("Expected tightly packed rows")
+    data = np.frombuffer(msg.data, dtype=np.uint8)
+    if data.size != w * h * 3 // 2:
+        raise ValueError("Unexpected NV12 byte count")
+    pixels = data.reshape(h * 3 // 2, w)
+    return cv2.cvtColor(pixels, cv2.COLOR_YUV2RGB_NV12)
+```
+:::
+
+For missing topics, check the onboard publishers and the local ROS 2 environment. For a visible topic with no frames, check publisher and subscriber QoS and connectivity. For incorrect colors, verify UV order and the RGB/BGR convention used by your viewer.

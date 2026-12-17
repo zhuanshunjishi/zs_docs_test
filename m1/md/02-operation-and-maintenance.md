@@ -6,9 +6,9 @@
 
 ### 标准装箱组成
 
-![M1 标准装箱组成](../assets/product/m1-package-contents.png)
+![M1 标准装箱组成](../assets/product/m1-package-contents.png){width=1091 height=545 .m1-drawing}
 
-开箱后应核对机器人本体、G20 航模遥控器、两块电池、电源线、充电座、航空插头线包、航空包装箱、操作手册、装箱清单、合格证和维保工具配件。发现外观损伤、数量不符或接口变形时，不要开机或充电。
+开箱后应核对机器人本体、G20 航模遥控器、两块电池、电源线、双电池充电座、航空插头线包、航空包装箱、操作手册、装箱清单、合格证和维保工具配件。发现外观损伤、数量不符或接口变形时，不要开机或充电。
 
 ### 使用环境
 
@@ -55,7 +55,7 @@ M1 使用两块可拆卸电池，支持单电池供电、双电池供电和热�
 
 ### G20 航模遥控器
 
-![G20 航模遥控器结构示意](../assets/product/m1-remote-controller-diagram.png)
+![G20 航模遥控器结构示意](../assets/product/m1-remote-controller-diagram.png){width=700 height=460 .m1-drawing}
 
 #### 连接与启动
 
@@ -108,9 +108,11 @@ M1 使用两块可拆卸电池，支持单电池供电、双电池供电和热�
 
 运动模式通常提供低速、中速和高速档。速度提高后，左右平移和原地旋转等组合动作可能受到限制。
 
+开发者可从 [`RobotState`](./07-callbacks-data-types-and-status-reference.md#robotstate) 同时读取 `motion_status`（当前姿态）、`machine_status`（整机工作状态）和 `control_source`（控制来源）。排查 App 与 SDK 交接问题时，再核对[本次控制权申请的应答](./05-sdk-control-flow-and-task-handling.md#控制权处理流程)。
+
 ### 状态指示灯
 
-![M1 状态指示灯位置](../assets/product/m1-status-light-locations.png)
+![M1 状态指示灯位置](../assets/product/m1-status-light-locations.png){width=687 height=350 .m1-drawing}
 
 | 指示灯颜色 | 灯效 | 机器人状态 |
 | --- | --- | --- |
@@ -142,7 +144,9 @@ M1 使用两块可拆卸电池，支持单电池供电、双电池供电和热�
 
 ### 软急停
 
-按下遥控器软急停按键，机器人停止当前动作，App 同步显示提示。确认现场安全后，在 App 中解除软急停。软件急停和遥控器软急停不能替代机身硬急停。
+**G20 遥控器**　按下软急停按键后，机器人停止当前动作，GenisDog App 同步显示提示。按设备操作说明确认现场安全后，可在 App 中解除。
+
+**SDK 应用**　[`dog->SoftEmergencyStop(true)`](./06-02-robot-control.md#softemergencystop) 发出软件急停请求。`OnSoftEmergencyStop()` 返回应答，当前状态由 `software_emergency_status` 上报。机身按键对应 `hardware_emergency_status`。操作人员应保留可直接操作的[机身硬急停](#硬急停)。
 
 ### 过热保护
 
@@ -165,6 +169,8 @@ M1 使用两块可拆卸电池，支持单电池供电、双电池供电和热�
 3. 将已充电电池插入空出的电池仓并确认卡扣锁紧。
 4. 检查两块电池状态和 App 电量显示。
 
+使用 SDK 监测换电过程时，先核对 [`battery.present1` 和 `battery.present2`](./07-callbacks-data-types-and-status-reference.md#电池数据)，再分别查看两路电量和供电状态。
+
 ### 关机
 
 1. 通过遥控器 App 让机器人水平趴下。
@@ -175,6 +181,8 @@ M1 使用两块可拆卸电池，支持单电池供电、双电池供电和热�
 不要在站立姿态下直接断开唯一一块开机电池。
 
 ### 双电池充电座与充电
+
+标配充电座有两个充电仓，供从机器人上取出的电池充电。机器人自主回充需要选配充电桩，操作见[充电桩配对](./06-04-dock-and-tasks.md#充电桩配对)。
 
 | 参数 | 数值 |
 | --- | --- |

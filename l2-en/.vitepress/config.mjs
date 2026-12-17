@@ -1,12 +1,15 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { englishConfig } from '../../.vitepress/english.mjs'
 import chineseConfig from '../../l2/.vitepress/config.mjs'
 
-export default defineConfig(englishConfig(
+const config = englishConfig(
   chineseConfig,
   'l2',
   'User guides, SDK development, and API reference for the Genisom L2 series.',
   {
+    '首页': 'Home',
+    '下载汇总': 'Downloads',
     '产品与设备': 'Product and Operation',
     '产品介绍与规格': 'Product Introduction and Specifications',
     '配件与设备组成': 'Accessories and Components',
@@ -30,4 +33,15 @@ export default defineConfig(englishConfig(
     '回调、数据类型与状态': 'Callbacks, Data Types, and Status',
     '示例程序与故障排查': 'Examples and Troubleshooting',
   },
-))
+)
+
+// On Windows, Git can check out the assets symlink as a plain text file.
+const assets = fileURLToPath(new URL('../../l2/assets/', import.meta.url)).replaceAll('\\', '/')
+export default defineConfig({
+  ...config,
+  vite: {
+    resolve: {
+      alias: [{ find: /^(?:\.\/)?\.{1,2}\/assets\//, replacement: assets }],
+    },
+  },
+})

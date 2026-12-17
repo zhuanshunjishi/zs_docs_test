@@ -33,20 +33,27 @@ The diagram shows the robot’s functional layers. Dashed boxes indicate optiona
 | --- | --- | --- |
 | L1 payload capacity reference | View load reference values, coordinates and test conditions for different load core positions | [Download PDF](../assets/downloads/zsl-1-payload-design-reference.pdf) |
 | L1 exterior model | Check the external dimensions, payload layout, and mounting space | <a href="../assets/downloads/zsl-1-exterior-model.stp" download> Download STP Model </a> |
-| L1 URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/zsl-1) |
+| L1 URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/genisom_l1) |
 
 #### Genisom L1-W
 
 | Information | Use | Download |
 | --- | --- | --- |
 | L1-W exterior model | Check the external dimensions, payload layout, and mounting space | <a href="../assets/downloads/l1-w-exterior-model.zip" download> Download STP Model </a> |
-| L1-W URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/zsl-1w) |
+| L1-W URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/genisom_l1_w) |
 
 #### Genisom L1 EDU
 
 | Information | Use | Download |
 | --- | --- | --- |
 | L1 EDU exterior model | Check the external dimensions, payload layout, and mounting space | <a href="../assets/downloads/l1-edu-exterior-model.step" download> Download STEP Model </a> |
+| L1 EDU URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/genisom_l1_edu) |
+
+#### Genisom L1-W EDU
+
+| Information | Use | Download |
+| --- | --- | --- |
+| L1-W EDU URDF Model | Inspect robot links, joints, and collision geometry. | [View URDF on GitHub](https://github.com/zsibot/genisom_model/tree/main/genisom_l1_w_edu) |
 
 ## SDK and Control
 

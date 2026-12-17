@@ -30,7 +30,7 @@
 
   <rect width="1500" height="800" fill="#f8fafc"/>
   <text x="50" y="54" class="title">Synchronous and Asynchronous SDK Command Flow</text>
-  <text x="50" y="86" class="subtitle">Command APIs use timeout_ms to select the mode. The four checks below progress from the send result to action or task completion.</text>
+  <text x="50" y="86" class="subtitle">For StandUp(), timeout_ms selects the send mode. Check RobotState to confirm the final posture.</text>
 
   <!-- Asynchronous mode -->
   <g filter="url(#shadow)">
@@ -39,7 +39,7 @@
   <text x="70" y="152" class="panel-title" fill="#1d4ed8">Asynchronous (timeout_ms = 0, recommended at high rates)</text>
 
   <rect x="180" y="172" width="400" height="48" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="380" y="193" class="box-text" fill="#1e40af">Call the command API</text>
+  <text x="380" y="193" class="box-text" fill="#1e40af">dog-&gt;StandUp(timeout_ms)</text>
   <text x="380" y="212" class="box-sub">timeout_ms = 0</text>
 
   <line x1="380" y1="220" x2="380" y2="230" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
@@ -54,22 +54,22 @@
   <line x1="380" y1="312" x2="380" y2="322" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="180" y="324" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
   <text x="380" y="346" class="box-text">Queue the command for sending</text>
-  <text x="380" y="366" class="box-sub">Return success immediately without blocking the caller</text>
+  <text x="380" y="366" class="box-sub">!ec confirms submission to the queue</text>
 
   <line x1="380" y1="376" x2="380" y2="386" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="180" y="388" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
   <text x="380" y="410" class="box-text">Send completes</text>
-  <text x="380" y="430" class="box-sub">WriteHandler(error_code) reports the send result</text>
+  <text x="380" y="430" class="box-sub">WriteHandler(ec, bytes) reports the send result</text>
 
   <line x1="380" y1="440" x2="380" y2="450" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
-  <rect x="180" y="452" width="400" height="52" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="380" y="474" class="box-text" fill="#b91c1c">Robot receives and executes the command</text>
-  <text x="380" y="494" class="box-sub">Robot replies with Cmd ACK</text>
+  <rect x="180" y="452" width="400" height="52" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="380" y="474" class="box-text" fill="#1e40af">Robot receives the posture request</text>
+  <text x="380" y="494" class="box-sub">StandUp acknowledgment</text>
 
   <line x1="380" y1="504" x2="380" y2="514" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="180" y="516" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
   <text x="380" y="538" class="box-text">SDK decodes the ACK</text>
-  <text x="380" y="558" class="box-sub">Invoke the corresponding IControlCallback</text>
+  <text x="380" y="558" class="box-sub">Invoke the corresponding IDogControlCallback</text>
 
   <!-- Synchronous mode -->
   <g filter="url(#shadow)">
@@ -78,7 +78,7 @@
   <text x="820" y="152" class="panel-title" fill="#15803d">Synchronous (timeout_ms &gt; 0, for infrequent critical commands)</text>
 
   <rect x="920" y="172" width="400" height="48" rx="10" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="1120" y="193" class="box-text" fill="#166534">Call the command API</text>
+  <text x="1120" y="193" class="box-text" fill="#166534">dog-&gt;StandUp(timeout_ms)</text>
   <text x="1120" y="212" class="box-sub">timeout_ms &gt; 0</text>
 
   <line x1="1120" y1="220" x2="1120" y2="230" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
@@ -108,8 +108,8 @@
 
   <line x1="1120" y1="480" x2="1120" y2="514" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
   <rect x="920" y="516" width="400" height="52" rx="10" fill="#fff" stroke="#e2e8f0"/>
-  <text x="1120" y="538" class="box-text">Robot replies with Cmd ACK</text>
-  <text x="1120" y="558" class="box-sub">Invoke IControlCallback as in asynchronous mode</text>
+  <text x="1120" y="538" class="box-text">StandUp acknowledgment</text>
+  <text x="1120" y="558" class="box-sub">Invoke IDogControlCallback</text>
 
   <!-- Four levels of result confirmation -->
   <g filter="url(#shadow)">
@@ -120,21 +120,21 @@
   </g>
   <circle cx="72" cy="662" r="14" fill="#64748b"/><text x="72" y="667" class="fail-text" fill="#fff">1</text>
   <text x="96" y="668" class="layer-title" fill="#334155">Return Value (error_code)</text>
-  <text x="60" y="700" class="layer-body">Reports prechecks and whether sending started.</text>
-  <text x="60" y="722" class="layer-body">In synchronous mode, reports the send result.</text>
+  <text x="60" y="700" class="layer-body">Async calls report queue submission.</text>
+  <text x="60" y="722" class="layer-body">Sync calls return the send result or timeout.</text>
 
   <circle cx="432" cy="662" r="14" fill="#3b82f6"/><text x="432" y="667" class="fail-text" fill="#fff">2</text>
   <text x="456" y="668" class="layer-title" fill="#1d4ed8">WriteHandler Callback</text>
   <text x="420" y="700" class="layer-body">Reports the asynchronous send result.</text>
-  <text x="420" y="722" class="layer-body">A successful result confirms transmission only.</text>
+  <text x="420" y="722" class="layer-body">Check ec before waiting for the ACK.</text>
 
   <circle cx="792" cy="662" r="14" fill="#f59e0b"/><text x="792" y="667" class="fail-text" fill="#fff">3</text>
-  <text x="816" y="668" class="layer-title" fill="#b45309">IControlCallback Acknowledgment</text>
+  <text x="816" y="668" class="layer-title" fill="#b45309">IDogControlCallback ACK</text>
   <text x="780" y="700" class="layer-body">The robot acknowledges receipt of the command.</text>
   <text x="780" y="722" class="layer-body">Check robot state for action completion.</text>
 
   <circle cx="1152" cy="662" r="14" fill="#22c55e"/><text x="1152" y="667" class="fail-text" fill="#fff">4</text>
   <text x="1176" y="668" class="layer-title" fill="#15803d">RobotState / Task Callback</text>
-  <text x="1140" y="700" class="layer-body">Check motion_status or OnTaskStateData()</text>
-  <text x="1140" y="722" class="layer-body">to confirm action or task completion.</text>
+  <text x="1140" y="700" class="layer-body">Check a new state after StandUp().</text>
+  <text x="1140" y="722" class="layer-body">Wait for MOTION_STATUS_WALK.</text>
 </svg>

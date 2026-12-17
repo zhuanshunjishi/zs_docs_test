@@ -3,28 +3,40 @@
 [返回文档总览](../index.md) | [硬件接口与系统架构](./03-hardware-interfaces-and-system-architecture.md) | [SDK 接口参考](./07-sdk-api-reference.md)
 
 ::: tip 开始前
-请查阅 [L2 系统与 SDK 版本兼容性](./sdk-version-compatibility.md)，根据机器人的 RK3588 版本选择 SDK。
+核对[版本对应表](./sdk-version-compatibility.md#版本对应表)，再[下载 SDK v1.0.1](./downloads.md#sdk)。已有 v0.2.3 工程请先看[版本迁移说明](./sdk-version-compatibility.md#migration)。
 :::
 
 ## 开发环境
 
-| 项目 | 配置 |
+[SDK 环境说明](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/README_zh.md#L9-L14)列出的验证环境是 Ubuntu 22.04。下表以该环境下的 GCC 11.4 为编译器示例。
+
+| 项目 | 要求或参考配置 |
 | --- | --- |
-| 操作系统 | Ubuntu 22.04 |
-| 编译器 | GCC 11.4 |
+| 操作系统 | Ubuntu 22.04（已验证环境） |
+| 编译器 | 支持 C++17，例如 GCC 11.4 |
 | CMake | 3.8 及以上 |
 | Boost | 1.74 |
-| C++ 标准 | C++17 |
+| 目标架构 | x86_64 或 aarch64，使用对应架构的动态库 |
 
 ## SDK 目录
 
-以下目录指包含 `include`、`lib` 和 `example` 的 SDK 根目录：
+解压或克隆后，进入同时包含 `include/`、`lib/` 和 `example/` 的 SDK 根目录。下文用 `SDK_ROOT` 表示该目录的绝对路径。
+
+```bash
+export SDK_ROOT="$PWD"
+ls "$SDK_ROOT"/{include/robot_sdk,lib,example}
+```
 
 ```text
-genisom_robot_sdk-main/
+genisom_robot_sdk-1.0.1/
 ├── include/robot_sdk/
 │   ├── sdk_client.hpp
-│   ├── sdk_callback.hpp
+│   ├── dog_handler.hpp
+│   ├── dog_callback.hpp
+│   ├── robot_handler.hpp
+│   ├── sdk_export.hpp
+│   ├── humanoid_handler.hpp
+│   ├── humanoid_callback.hpp
 │   ├── sdk_connection.hpp
 │   ├── sdk_error.hpp
 │   └── sdk_type.hpp
@@ -39,11 +51,12 @@ genisom_robot_sdk-main/
 
 | 文件或目录 | 作用 |
 | --- | --- |
-| `sdk_client.hpp` | `SDKClient` 和公开控制接口 |
-| `sdk_callback.hpp` | 数据回调与控制应答回调 |
-| `sdk_connection.hpp` | 连接状态和自动重连配置 |
-| `sdk_error.hpp` | SDK 专用错误码 |
-| `sdk_type.hpp` | 枚举、状态和数据结构 |
+| [`sdk_client.hpp`](./downloads.md#source) | [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient)、连接、设备查询与获取机型处理器 |
+| [`dog_handler.hpp`](./downloads.md#source) | [`DogHandler`](./07-sdk-api-reference.md#sdk-versions)、四足业务与回调注册 |
+| [`dog_callback.hpp`](./downloads.md#source) | [`IDogDataCallback` 和 `IDogControlCallback`](./08-callbacks-data-types-and-status-reference.md#回调模型) |
+| [`sdk_connection.hpp`](./downloads.md#source) | 连接状态和自动重连配置 |
+| [`sdk_error.hpp`](./downloads.md#source) | SDK 专用错误码 |
+| [`sdk_type.hpp`](./downloads.md#source) | 枚举、状态和数据结构 |
 | `lib/x86_64` | x86_64 Linux 动态库 |
 | `lib/aarch64` | ARM64 Linux 动态库 |
 | `example` | 可编译的 C++ 示例 |
@@ -68,12 +81,12 @@ sudo apt install -y build-essential cmake libboost-all-dev
 确认版本和架构：
 
 ```bash
-gcc --version
+g++ --version
 cmake --version
 uname -m
 ```
 
-`uname -m` 输出 `x86_64` 时使用 x86_64 库，输出 `aarch64` 时使用 ARM64 库。
+在运行示例的主机上执行 `uname -m`。输出 `x86_64` 时使用 `lib/x86_64/`，输出 `aarch64` 时使用 `lib/aarch64/`。
 
 ## 连接机器人
 
@@ -83,31 +96,33 @@ uname -m
 
 | 项目 | 配置 |
 | --- | --- |
-| SDK 客户端 | `robot_sdk::SDKClient` |
+| SDK 客户端 | [`robot_sdk::SDKClient`](./07-01-connection-and-device-info.md#sdkclient) |
 | 默认传输协议 | UDP |
 | UDP 端口 | `8082` |
 | WebSocket 端口 | `8081` |
 
 ```bash
 ip addr
-ping <机器人IP>
+read -r -p '机器人 IP 地址：' ROBOT_IP
+ping -c 4 "$ROBOT_IP"
 ```
 
-SDK 默认使用 UDP `8082`。WebSocket 模式使用 `8081`，只有显式构造 `TransportProtocol::WebSocket` 时才使用该端口。App 可以连接或查看视频，不代表 SDK 端口已经可用；SDK 连接还需要对应端口可达并完成握手。
+示例默认连接机器人侧的 UDP 端口 `8082`。使用 WebSocket 时，构造客户端时选择 [`TransportProtocol::WebSocket`](./07-01-connection-and-device-info.md#sdkclient)，并向 [`Connect()`](./07-01-connection-and-device-info.md#connect) 传入端口 `8081`。`ping` 用于检查 IP 可达性。SDK 是否完成握手，请查看[连接状态](./07-01-connection-and-device-info.md#连接状态)。
 
 ## 编译示例
 
 ```bash
-cd genisom_robot_sdk-main/example
+cd "$SDK_ROOT/example"
 mkdir -p build
 cd build
 cmake ..
-cmake --build . -j6
+cmake --build . -- -j6
 ```
 
-生成的程序包括：
+v1.0.1 构建结果中与四足机器人相关的示例如下。各程序的用途和前提见[示例程序列表](./10-examples-and-troubleshooting.md#示例程序)。
 
 ```text
+quick_start
 data
 control
 async
@@ -119,45 +134,48 @@ camera_bitrate
 recharge
 led
 dock_pairing
+dog_lowlevel_control
 ```
 
 `dock_pairing` 的使用步骤见[充电桩配对示例](./10-examples-and-troubleshooting.md#充电桩配对示例)。
 
 ## 配置运行库
 
-如果启动程序时报错 `librobot_sdk.so` 找不到，设置动态库路径：
+若首次启动 `quick_start` 时提示找不到动态库，在同一个终端设置搜索路径，并检查该程序实际加载的库。自建程序报错时，把 `ldd` 后面的路径换成报错的可执行文件。
 
 ```bash
-# x86_64
-export LD_LIBRARY_PATH=/path/to/genisom_robot_sdk-main/lib/x86_64:$LD_LIBRARY_PATH
-
-# ARM64
-export LD_LIBRARY_PATH=/path/to/genisom_robot_sdk-main/lib/aarch64:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH="$SDK_ROOT/lib/$(uname -m)${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ldd "$SDK_ROOT/example/build/quick_start" | grep librobot_sdk
 ```
 
-可以将对应命令写入应用启动脚本。不要把两个架构的库目录同时加入搜索路径。
+确认 `ldd` 输出中的 `librobot_sdk.so.1.0.1` 指向所选 SDK 的 `lib/x86_64/` 或 `lib/aarch64/` 目录。若仍显示 `not found`，请核对[动态库路径](./10-examples-and-troubleshooting.md#找不到-librobot-sdk-so)。
 
 ## 第一次运行
 
-::: tip 首次运行
-先运行只读示例，不要直接执行运动控制。
-:::
+首次联调先检查连接和状态上报。以下命令在前面设置了 `SDK_ROOT` 和 `ROBOT_IP` 的开发主机终端中执行。
+
+首次运行使用只读示例 [`quick_start`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/quick_start.cpp)。它先在 `DogHandler` 上注册数据回调，再通过 `SDKClient` 连接设备。连接成功后，程序最多等待 5 秒接收首条机器人状态。查看连续上报时参阅 [data.cpp](./10-examples-and-troubleshooting.md#data-cpp)。
 
 ```bash
-cd genisom_robot_sdk-main/example/build
-./data <机器人IP> 8082
+cd "$SDK_ROOT/example/build"
+./quick_start "$ROBOT_IP" 8082
+printf 'Exit code = %s\n' "$?"
 ```
 
-检查以下结果：
+| 终端输出 | 如何核对 |
+| --- | --- |
+| `[OK] Connected` | 握手成功。按[终端打印的设备类型](./07-sdk-api-reference.md#l2-系列设备类型)和序列号核对目标机器人。 |
+| `SDK version`、`Protocol version`、`Robot system version` | 依次为开发库、通信协议和机器人系统版本。对照[版本和设备信息](./07-01-connection-and-device-info.md#版本和设备信息)查询来源。 |
+| `[OK] First robot state received` | [`OnRobotStateData()`](./08-callbacks-data-types-and-status-reference.md#data-events) 已收到首帧状态。 |
+| `[WARN] Connected, but no robot state was received in 5 seconds` | 已建立连接，等待 5 秒仍未收到状态。见[首帧排查](./10-examples-and-troubleshooting.md#first-state)。 |
+| `[FAILED] Disconnect` | 断开调用返回错误，记录错误码和消息。 |
+| `[OK] Disconnected cleanly` | 已正常断开。还要核对首帧提示和程序退出码。 |
 
-1. 连接状态进入 `CONNECTED`。
-2. `GetDeviceInfo()` 返回正确的 L2 系列设备类型和序列号。
-3. `SystemVersion()` 返回非空的机器人系统版本信息。
-4. `OnRobotStateData()` 持续收到状态。
-5. `OnFaultData()` 没有致命故障。
+[quick_start.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/quick_start.cpp#L72-L92) 在连接成功、收到状态且正常断开后返回 `0`。`[WARN] Active faults` 后面的数字是当前上报的故障数量，进行控制前要另行查看[故障详情](./08-callbacks-data-types-and-status-reference.md#故障信息)。
 
 ## 最小连接程序
 
+把以下代码保存为 `l2_demo/main.cpp`，再按[自建 CMake 工程](#自建-cmake-工程)编译。程序在握手后调用 [`GetDeviceInfo()`](./07-01-connection-and-device-info.md#版本和设备信息) 读取设备类型和序列号，调用 [`SystemVersion()`](./07-01-connection-and-device-info.md#版本和设备信息) 读取机器人系统版本，最后主动断开连接。
 ```cpp
 #include <iostream>
 #include "robot_sdk/sdk_client.hpp"
@@ -189,7 +207,7 @@ int main(int argc, char** argv) {
 
 ## 自建 CMake 工程
 
-目录：
+在 SDK 目录之外新建 `l2_demo/`。把上一节的代码保存为 `main.cpp`，再在同一目录创建 `CMakeLists.txt`。
 
 ```text
 l2_demo/
@@ -206,28 +224,27 @@ project(l2_demo LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(ROBOT_SDK_ROOT "/path/to/genisom_robot_sdk-main")
-set(ROBOT_SDK_ARCH "x86_64") # ARM64 主机改为 aarch64
+set(ROBOT_SDK_ROOT "$ENV{SDK_ROOT}")
+set(ROBOT_SDK_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
 
 add_executable(l2_demo main.cpp)
 target_include_directories(l2_demo PRIVATE
     "${ROBOT_SDK_ROOT}/include")
-target_link_directories(l2_demo PRIVATE
-    "${ROBOT_SDK_ROOT}/lib/${ROBOT_SDK_ARCH}")
-target_link_libraries(l2_demo PRIVATE robot_sdk pthread)
+target_link_libraries(l2_demo PRIVATE
+    "${ROBOT_SDK_ROOT}/lib/${ROBOT_SDK_ARCH}/librobot_sdk.so" pthread)
 
 set_target_properties(l2_demo PROPERTIES
     BUILD_RPATH "${ROBOT_SDK_ROOT}/lib/${ROBOT_SDK_ARCH}")
 ```
 
-编译：
+在 `l2_demo/` 目录执行以下命令。沿用前面设置的 `SDK_ROOT` 和 `ROBOT_IP`。
 
 ```bash
 mkdir -p build
 cd build
 cmake ..
-cmake --build . -j6
-./l2_demo <机器人IP>
+cmake --build . -- -j6
+./l2_demo "$ROBOT_IP"
 ```
 
 ## 同步与异步调用
@@ -236,32 +253,43 @@ cmake --build . -j6
 不要在 SDK 回调线程中调用同步接口。回调中只复制数据或更新轻量状态，文件写入、数据库操作和复杂计算放到应用工作线程。
 :::
 
-命令接口通常包含 `timeout_ms` 和 `WriteHandler`：
+以下两段代码任选一种。示例假定 `client` 已连接，已通过 `auto dog = client.GetDogHandler();` 取得四足处理器并确认控制权。以 [`StandUp()`](./07-02-robot-control.md#姿态控制) 为例，`timeout_ms` 决定应用如何获取[命令发送结果](./07-sdk-api-reference.md#通用参数和返回值)。
 
-- `timeout_ms == 0`：异步发送，结果通过 `WriteHandler` 返回。
-- `timeout_ms > 0`：同步等待，结果通过函数返回的 `std::error_code` 返回。
+- `timeout_ms == 0` 时，先检查函数返回值，确认请求已提交。随后由 [`WriteHandler`](./07-sdk-api-reference.md#通用参数和返回值) 报告发送结果。
+- [`timeout_ms > 0`](./07-sdk-api-reference.md#通用参数和返回值) 时，函数等待发送完成或超时，返回 [`std::error_code`](./07-sdk-api-reference.md#通用参数和返回值)。示例中的 `2000` 表示最多等待 2 秒。
+
+[`OnStandUp()`](./08-callbacks-data-types-and-status-reference.md#idogcontrolcallback) 确认机器人收到了请求。起立过程中，`RobotState::motion_status` 可能为 `MOTION_STATUS_STAND_UP`。如需继续移动，应等后续新收到的[运动状态](./08-callbacks-data-types-and-status-reference.md#运动状态)变为 `MOTION_STATUS_WALK`。
 
 ```cpp
 // 异步
-client.StandUp(0, [](const std::error_code& ec, std::size_t) {
+auto submit_ec = dog->StandUp(0, [](const std::error_code& ec, std::size_t) {
     if (ec) {
         std::cerr << ec.message() << '\n';
     }
 });
 
+if (submit_ec) {
+    std::cerr << submit_ec.message() << '\n';
+}
+```
+
+```cpp
 // 同步，最多等待 2 秒
-auto ec = client.StandUp(2000);
+auto ec = dog->StandUp(2000);
+if (ec) {
+    std::cerr << ec.message() << '\n';
+}
 ```
 
 ## 推荐控制顺序
 
-1. 创建 `SDKClient`。
-2. 注册 `IDataCallback` 和 `IControlCallback`。
-3. 调用 `Connect()` 并确认握手成功。
-4. 读取设备类型、系统版本、急停状态、故障和电量，并通过 `RobotState::control_source` 确认当前 SDK 客户端已获得控制权，再继续后续测试。
-5. 先以低速测试站立和零速度命令。
-6. 周期发送运动命令，停止时明确发送零速度。
-7. 退出前释放控制权并断开连接。
+1. 创建 [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient)，通过 `client.GetDogHandler()` 取得四足处理器。
+2. 在 `DogHandler` 上[注册](./07-03-data-reporting.md#回调注册) `IDogDataCallback` 和 `IDogControlCallback`。
+3. 调用 [`Connect()`](./07-01-connection-and-device-info.md#connect) 并确认握手成功。
+4. 核对设备类型、系统版本、急停状态、故障和电量。通过 [`RobotState::control_source`](./08-callbacks-data-types-and-status-reference.md#控制来源与急停) 查看当前控制来源。需要申请控制权时，按[控制权流程](./09-control-ownership-tasks-and-peripherals.md#推荐控制流程)检查本次申请的应答。
+5. 调用 `StandUp()` 后，等待新的 `RobotState` 报告 `MOTION_STATUS_WALK`。等待超时、失去控制权、发生急停或故障时，中止本次流程并[检查状态和控制权](./09-control-ownership-tasks-and-peripherals.md#退出和异常处理)。
+6. 确认姿态就绪后，再选择速度档位并核对档位上报。移动期间周期发送运动命令，正常停止时明确发送零速度。
+7. 退出时，根据当前模式和连接状态执行[相应的退出流程](./09-control-ownership-tasks-and-peripherals.md#退出和异常处理)。
 
 ## 下一步
 

@@ -4,6 +4,13 @@
 
 These settings apply to the Genisom L2-W Ultra. Topics marked **Surround-view only** are available only on units equipped with surround-view cameras.
 
+| Goal | Identifier to use | How to verify |
+| --- | --- | --- |
+| Read images | Select a topic below by camera, format and resolution. | Check the publisher’s message type, encoding and dimensions, then verify continuous delivery. |
+| Adjust the encoded bitrate | [`UpdateCameraBitrate(cmd)`](./07-05-peripherals-and-camera.md#updatecamerabitrate) accepts `camera_front` or `camera_back` as `camera_name`. | Read the applied bitrate in `OnUpdateCameraBitrateAck()`. |
+
+The encoder uses `camera_name`. The image publisher defines its topics. Several topics containing `front` can publish different image formats.
+
 | Image | Image Format | Resolution (Pixels) | Topic | Notes |
 | --- | --- | --- | --- | --- |
 | Front stereo camera, left lens | NV12 | 1920 × 1080 | `/front_stereo_camera/left/nv12` |  |

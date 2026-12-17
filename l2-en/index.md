@@ -6,7 +6,18 @@
 
 This documentation covers device operation, application development, and on-site integration for Genisom L2, Genisom L2-W, and Genisom L2-W Ultra. RoamerX Pro is available only on the L2-W Ultra.
 
-Applications use `robot_sdk::SDKClient` to connect to the robot, request control ownership, and send control commands. Callbacks deliver robot state, sensor data, fault reports, and task status.
+This guide uses [Robot SDK v1.0.1](./md/sdk-version-compatibility.md#migration). On the development host, use [`SDKClient`](./md/07-01-connection-and-device-info.md#sdkclient) for the connection and device queries. Call `client.GetDogHandler()` to access [quadruped control and callback registration](./md/07-sdk-api-reference.md#sdk-versions). [Check the control source](./md/09-control-ownership-tasks-and-peripherals.md#control-ownership-model) before sending commands.
+
+[Downloads](./md/downloads.md) · [First use](./md/11-first-use.md) · [API support by model](./md/07-sdk-api-reference.md#api-support-by-model)
+
+<details>
+<summary>First steps with the L2 SDK</summary>
+
+1. Check the [version matrix](./md/sdk-version-compatibility.md#version-matrix) and [download the matching SDK](./md/downloads.md#sdk).
+2. [Connect the development host](./md/06-sdk-quickstart.md#connecting-to-the-robot) and [build the examples](./md/06-sdk-quickstart.md#building-the-examples).
+3. [Verify the connection and the first state report](./md/06-sdk-quickstart.md#first-run). If the connection fails, see [connection and handshake troubleshooting](./md/10-examples-and-troubleshooting.md#connect-fails).
+
+</details>
 
 ## Documentation Contents
 
@@ -15,7 +26,7 @@ Applications use `robot_sdk::SDKClient` to connect to the robot, request control
 | [1. Product Introduction and Specifications](./md/01-product-introduction-and-specifications.md) | Foot configurations, dimensions, motion capabilities, runtime, perception, communications, and expansion options for all three variants | When choosing a model or learning about the product |
 | [2. Accessories and Components](./md/02-accessories.md) | Robot, battery, battery charging base, adapter, remote controller, UWB beacon, and included accessories | When unpacking or checking accessories |
 | [3. First Use](./md/11-first-use.md) | Unpacking, positioning, installing the battery, powering on, setting up the network in GenisDog, and activating the robot | When setting up the robot for the first time |
-| [4. Hardware Interfaces and System Architecture](./md/03-hardware-interfaces-and-system-architecture.md) | Payload mounting envelope, [exterior model downloads](./md/03-hardware-interfaces-and-system-architecture.md#exterior-model-downloads), expansion compartment location, power, Gigabit Ethernet, UART, RS485, SBUS, PPS, USB, SIM card slot, and aviation connector breakout cables | Before connecting to a network or installing a payload |
+| [4. Hardware Interfaces and System Architecture](./md/03-hardware-interfaces-and-system-architecture.md) | [Communication diagram](./md/03-hardware-interfaces-and-system-architecture.md#system-components), payload mounting envelope, [exterior models](./md/03-hardware-interfaces-and-system-architecture.md#exterior-model-downloads), [URDF files and meshes](./md/03-hardware-interfaces-and-system-architecture.md#urdf-models), expansion compartment, power, Gigabit Ethernet, UART, RS485, SBUS, PPS, USB, SIM card slot, and breakout cables | Before connecting to a network, selecting a simulation model or installing a payload |
 | [5. Operation and Safety](./md/04-device-controller-and-app-guide.md) | Safety checks, powering on and off, remote controllers, emergency stop, app operation, and charging | Before operating the robot |
 | [6. Maintenance, Storage, and Troubleshooting](./md/12-maintenance.md) | Cleaning, routine checks, storage, and device troubleshooting | When servicing, storing, or troubleshooting the robot |
 | [7. RoamerX Pro User Guide](./md/05-roamerx-pro-guide.md) | Network setup, mapping, route networks, cruise tasks, autonomous recharging, and cruise history for Genisom L2-W Ultra | When deploying Autonomous Navigation on Genisom L2-W Ultra |

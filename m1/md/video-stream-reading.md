@@ -2,12 +2,14 @@
 
 [返回文档总览](../index.md)
 
-M1 前置和后置摄像头提供 RTSP 视频流。按开发电脑的接入方式选择地址，再用 VLC 播放。
+需要实时查看前后相机时，可用 VLC 打开 RTSP 视频。需要在程序中读取图像时，按实际发布的话题选择 [ROS 2 图像消息](./sensor-data-reading.md#相机数据)或 [M1 Ultra 双目 NV12](./sensor-data-reading.md#ultra-nv12)。
 
 ## 连接与流地址
 
 - **Wi-Fi**：连接机器人的 `M1-xxxxxxx` 热点，出厂密码为 `12345678`。
 - **网线**：将开发电脑接到机器人网口，并将电脑的 IPv4 地址配置在同一网段，例如 `192.168.168.12/24`。
+
+通过 G20 的网络通道查看视频时，使用 G20 行的地址。现场更改过 IP 时，替换地址中的主机部分，保留对应的流路径。
 
 | 接入方式 | 前置摄像头 | 后置摄像头 |
 | --- | --- | --- |
@@ -23,10 +25,14 @@ M1 前置和后置摄像头提供 RTSP 视频流。按开发电脑的接入方�
 
 ### Wi-Fi 前置摄像头示例
 
-![VLC 输入前置摄像头 RTSP 地址并播放](../assets/sdk/m1-vlc-front.png)
+![VLC 输入前置摄像头 RTSP 地址并播放](../assets/sdk/m1-vlc-front.png){width=1269 height=420}
 
 ### Wi-Fi 后置摄像头示例
 
-![VLC 输入后置摄像头 RTSP 地址并播放](../assets/sdk/m1-vlc-back.png)
+![VLC 输入后置摄像头 RTSP 地址并播放](../assets/sdk/m1-vlc-back.png){width=1269 height=435}
 
-无法播放时，先核对接入方式、目标 IP 和流路径（`/front` 或 `/back`）。相机码率配置见[相机码率接口](./06-05-peripherals-and-camera.md#相机码率)。
+## 画面与码率排查 {#video-checks}
+
+1. **没有画面**。核对开发机当前网络和流地址。分别打开 `/front` 与 `/back`，记录两路是否都能播放。
+2. **前后画面不符**。RTSP 使用 `/front`、`/back`，SDK 请求使用 `camera_front`、`camera_back`。核对[对应设备和流](./03-system-components-and-hardware-interfaces.md#网络结构与通信端口)。
+3. **码率修改后仍卡顿**。先看 [`OnUpdateCameraBitrateAck()`](./06-05-peripherals-and-camera.md#updatecamerabitrate) 的 `camera_name` 和 `camera_bps`，再观察实际画面及带宽。ROS 2 原始图像按本身的编码和行跨度解析。

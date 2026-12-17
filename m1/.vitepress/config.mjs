@@ -1,28 +1,62 @@
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
+import { buildLinkPreviews } from '../../.vitepress/build-link-previews.mjs'
+import { readPreviewPages } from './preview-pages.mjs'
+import { seriesDev } from './series-dev.mjs'
+
+// Windows checkouts may store m1-en/assets as a text file instead of a symlink.
+const assets = fileURLToPath(new URL('../assets/', import.meta.url)).replaceAll('\\', '/')
 
 export default defineConfig({
   lang: 'zh-CN',
   title: '智身铜锤 M1 SDK 开发文档',
   description: '智身铜锤 M1 系列的设备使用、SDK 开发和接口参考',
   base: docsBase('m1'),
-  async buildEnd({ srcDir, outDir }) {
-    await cp(join(srcDir, 'assets', 'downloads'), join(outDir, 'assets', 'downloads'), {
+  vite: {
+    resolve: {
+      alias: [{ find: /^(?:\.\/)?(?:\.\.\/)?assets\/(?=product\/|sdk\/)/, replacement: assets }],
+    },
+    plugins: [seriesDev(), {
+      name: 'm1-shared-assets',
+      configureServer({ config, middlewares }) {
+        // Direct Markdown image URLs and download links need a real path in both dev servers.
+        const prefix = config.base + 'assets/'
+        const download = /^downloads\/m1-[\w-]+\.(pdf|zip)(?:\?.*)?$/
+        const image = /^(?:product\/(?:connector-pinouts\/)?|sdk\/)[\w-]+\.(png|jpe?g|webp|svg|gif)(?:\?.*)?$/i
+        middlewares.use((req, _res, next) => {
+          if (req.url?.startsWith(prefix)) {
+            const name = req.url.slice(prefix.length)
+            if (download.test(name) || image.test(name)) {
+              req.url = config.base + '@fs/' + assets + name
+            }
+          }
+          next()
+        })
+      },
+    }],
+  },
+  async buildEnd(config) {
+    const { srcDir, outDir } = config
+    await cp(join(assets, 'downloads'), join(outDir, 'assets', 'downloads'), {
       recursive: true,
     })
+    await buildLinkPreviews(config, await readPreviewPages(srcDir))
   },
   themeConfig: {
     nav: docsNav('m1'),
     sidebar: [
+      { text: '首页', link: '/' },
       {
         text: '产品与设备',
         items: [
           { text: '产品介绍与规格', link: '/md/01-product-introduction-and-specifications' },
           { text: '设备使用与维护', link: '/md/02-operation-and-maintenance' },
           { text: '系统组成、硬件接口与结构设计资料', link: '/md/03-system-components-and-hardware-interfaces' },
+          { text: '下载汇总', link: '/md/downloads' },
         ],
       },
       {
@@ -53,6 +87,7 @@ export default defineConfig({
           },
           { text: '回调、数据类型与状态参考', link: '/md/07-callbacks-data-types-and-status-reference' },
           { text: '示例程序与故障排查', link: '/md/08-examples-and-troubleshooting' },
+          { text: 'Lowlevel 关节控制', link: '/md/09-lowlevel' },
         ],
       },
     ],

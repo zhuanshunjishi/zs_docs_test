@@ -7,6 +7,8 @@ export default defineConfig(englishConfig(
   'm1',
   'User guides, SDK development, and API reference for the Genisom M1 series.',
   {
+    '首页': 'Home',
+    '下载汇总': 'Downloads',
     '产品与设备': 'Product and Operation',
     '产品介绍与规格': 'Product Introduction and Specifications',
     '设备使用与维护': 'Operation and Maintenance',
@@ -26,5 +28,6 @@ export default defineConfig(englishConfig(
     '传感器数据读取': 'Reading Sensor Data',
     '回调、数据类型与状态参考': 'Callbacks, Data Types, and Status Reference',
     '示例程序与故障排查': 'Examples and Troubleshooting',
+    'Lowlevel 关节控制': 'Lowlevel Joint Control',
   },
 ))

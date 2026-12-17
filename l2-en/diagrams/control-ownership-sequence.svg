@@ -43,11 +43,11 @@
   <line x1="1040" y1="368" x2="1040" y2="548" stroke="#2563eb" stroke-width="6" stroke-linecap="round" opacity=".85"/>
 
   <g filter="url(#shadow)">
-    <rect x="85" y="120" width="230" height="44" rx="12" fill="#fff" stroke="#16a34a" stroke-width="2"/>
-    <rect x="505" y="120" width="230" height="44" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
-    <rect x="925" y="120" width="230" height="44" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="70" y="120" width="260" height="44" rx="12" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+    <rect x="490" y="120" width="260" height="44" rx="12" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="910" y="120" width="260" height="44" rx="12" fill="#fff" stroke="#2563eb" stroke-width="2"/>
   </g>
-  <text x="200" y="142" class="actor">SDK Client</text>
+  <text x="200" y="142" class="actor">SDKClient + DogHandler</text>
   <text x="620" y="142" class="actor">Robot (Control Arbiter)</text>
   <text x="1040" y="142" class="actor">App</text>
 
@@ -80,9 +80,9 @@
 
   <rect x="230" y="635" width="360" height="62" rx="10" fill="#eff6ff" stroke="#3b82f6"/>
   <text x="250" y="660" class="note-title" fill="#1d4ed8">OnControlAvailable()</text>
-  <text x="250" y="683" class="note-body" fill="#1e40af">Call TakeControl() if the application needs control.</text>
+  <text x="250" y="683" class="note-body" fill="#1e40af">Use DogHandler to request control if needed.</text>
 
-  <text x="410" y="713" class="msg">⑧ TakeControl() requests control</text>
+  <text x="410" y="713" class="msg">⑧ dog-&gt;TakeControl() requests control</text>
   <line x1="212" y1="725" x2="608" y2="725" stroke="#64748b" stroke-width="2" marker-end="url(#m-slate)"/>
 
   <text x="410" y="758" class="msg">⑨ OnTakeControlAck(error_code = 0) confirms control</text>

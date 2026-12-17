@@ -196,7 +196,7 @@ The Genisom L2 and Genisom L2-W have no physical emergency stop on the body. Use
 
 ### SDK Software Emergency Stop {#软件急停}
 
-Call [`SoftEmergencyStop(true)`](./07-02-robot-control.md#softemergencystop) to trigger a software emergency stop through the SDK. During on-site operation, verify that the emergency stop on the remote controller is available for your model. For the Genisom L2-W Ultra, also verify that the physical emergency stop is available.
+In SDK v1.0.1, call [`dog->SoftEmergencyStop(true)`](./07-02-robot-control.md#softemergencystop) on the quadruped handler to trigger a software emergency stop. During on-site operation, verify that the emergency stop on the remote controller is available for your model. For the Genisom L2-W Ultra, also verify that the physical emergency stop is available.
 
 ## Status Indicator
 

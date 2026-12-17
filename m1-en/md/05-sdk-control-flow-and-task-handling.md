@@ -1,67 +1,86 @@
 # Genisom M1 SDK Control Workflow
 
+<script setup>
+import OwnershipGif from '../../m1/.vitepress/theme/OwnershipGif.vue'
+import overviewLight from '../diagrams/control-ownership-overview.gif'
+import overviewDark from '../diagrams/control-ownership-overview-dark.gif'
+import sequenceLight from '../diagrams/control-ownership-sequence.gif'
+import sequenceDark from '../diagrams/control-ownership-sequence-dark.gif'
+import stateflowLight from '../diagrams/control-ownership-stateflow.gif'
+import stateflowDark from '../diagrams/control-ownership-stateflow-dark.gif'
+</script>
+
 [Documentation overview](../index.md) | [M1 SDK quickstart](./04-sdk-quickstart.md) | [SDK API reference](./06-sdk-api-reference.md) | [Callbacks, data types, and status reference](./07-callbacks-data-types-and-status-reference.md)
 
 ## Application Workflow
 
-A complete M1 SDK control program runs in the following order:
+In Robot SDK v1.0.1, `client` manages connections and device queries. The [`DogHandler`](./06-sdk-api-reference.md#sdk-versions) for that client handles quadruped commands and callback registration. A read-only application can disconnect after [the first state report](./04-sdk-quickstart.md#first-run).
 
-1. Create `SDKClient`.
-2. Register `IDataCallback` and `IControlCallback`.
-3. Call `Connect()` and wait for the handshake to succeed.
-4. Call `GetDeviceInfo()` to verify the robot model.
-5. Check control ownership and call `TakeControl()` if needed.
-6. Send posture, motion, task, or peripheral commands.
-7. Keep processing state data, faults, acknowledgments, and connection changes.
-8. Stop motion, release control, and call `Disconnect(true)`.
+1. Create an [`SDKClient`](./06-01-connection-and-device-info.md#sdkclient). Set timeouts and reconnection options in [`ConnectionConfig`](./06-01-connection-and-device-info.md#connection-config).
+2. Obtain the handler with `auto dog = client.GetDogHandler();`. [Register both callbacks](./06-03-data-reporting.md#callback-settings) on `dog` and listen for [connection events](./06-01-connection-and-device-info.md#connection-events) on `client`.
+3. Call [`Connect()`](./06-01-connection-and-device-info.md#connect) and wait for the handshake to succeed.
+4. Call [`GetDeviceInfo()`](./06-01-connection-and-device-info.md#version-and-device-information) to verify the model and serial number.
+5. [Check control ownership](#acquiring-and-releasing-control). If you need to request control, call [`dog->TakeControl()`](./06-02-robot-control.md#takecontrol) and check the acknowledgment.
+6. Choose the API for [robot control](./06-02-robot-control.md), [docking and tasks](./06-04-dock-and-tasks.md), or [peripherals and cameras](./06-05-peripherals-and-camera.md).
+7. Keep processing state reports, faults, acknowledgments, and connection changes.
+8. Follow the [shutdown procedure](./08-examples-and-troubleshooting.md#application-exit-processing). Stop motion, end active tasks, release any control you hold, then call [`Disconnect(true)`](./06-01-connection-and-device-info.md#disconnect).
 
-## Three Levels of Call Results {#three-levels-of-call-results}
+## How to verify a command {#three-levels-of-call-results}
 
-Check the send result, acknowledgment, and execution state separately.
+For `dog->StandUp()`, check the local result first and follow the robot’s response. For methods without a dedicated acknowledgment, use the relevant state report.
 
 | Level | Where to check | What it indicates |
 | --- | --- | --- |
-| API call | Return value or `WriteHandler` | Whether the API call returned an error |
-| Acknowledgment | `IControlCallback` | Whether the robot received and processed the command |
-| Execution | `RobotState` or `IDataCallback` | Whether the action or task is running, complete, or failed |
+| Submission | Immediate asynchronous return value | Check whether the request entered the send queue |
+| Transmission | Synchronous return value or [`WriteHandler`](./06-sdk-api-reference.md#command-results) | Check whether sending succeeded or timed out |
+| Acknowledgment | [`IDogControlCallback`](./07-callbacks-data-types-and-status-reference.md#acknowledgment-callback-categories) | For commands with a dedicated acknowledgment, check the robot’s response or error code. |
+| Execution | [`RobotState`](./07-callbacks-data-types-and-status-reference.md#robotstate) or [`TaskStateInfo`](./07-callbacks-data-types-and-status-reference.md#task-state) | Follow the reported posture or task status to verify progress and the outcome. |
 
-After a successful `StandUp()` call, check `RobotState::motion_status` to confirm the robot stood up. Use `OnTaskStateData()` to track task execution.
+[`OnStandUp()`](./07-callbacks-data-types-and-status-reference.md#idogcontrolcallback) acknowledges receipt. While the robot rises, `motion_status` may be `MOTION_STATUS_STAND_UP`. Before moving, wait for a fresh [`RobotState`](./07-callbacks-data-types-and-status-reference.md#robotstate) reporting `MOTION_STATUS_WALK` and recheck ownership, faults, and emergency stops. For task results, see [recharge and undocking](./06-04-dock-and-tasks.md#task-outcomes).
 
 ## Synchronous and Asynchronous Calls {#synchronous-and-asynchronous-calls}
 
-Use `timeout_ms` and `WriteHandler` to choose how to call a command.
+For commands with [`timeout_ms` and `WriteHandler`](./06-sdk-api-reference.md#common-parameters-and-return-values), `timeout_ms` determines whether the caller waits for the send to finish. Connection and disconnection use [`block`](./06-01-connection-and-device-info.md#connect).
 
 | Mode | Usage | How to get the result |
 | --- | --- | --- |
-| Asynchronous | `timeout_ms == 0` | The function returns immediately and `WriteHandler` reports the result later |
-| Synchronous | `timeout_ms > 0` | The function waits for the result or timeout and returns a `std::error_code` |
+| Asynchronous | `timeout_ms == 0` | Check the immediate return value for submission errors. Once submitted, `WriteHandler` reports the send result. |
+| Synchronous | `timeout_ms > 0` | Wait for the send to finish or time out. The returned `std::error_code` reports the send result. |
 
-Asynchronous example
+These alternatives send the same request. They assume a live `dog` handler and verified ownership and operating conditions. Choose one and call it on an application worker thread.
+
+**Asynchronous send**
 
 ```cpp
-client.StandUp(0, [](const std::error_code& ec, std::size_t) {
+auto submitted = dog->StandUp(0, [](const std::error_code& ec, std::size_t) {
     if (ec) {
-        std::cerr << "call failed: " << ec.message() << std::endl;
+        std::cerr << "send failed: " << ec.message() << std::endl;
     }
 });
+if (submitted) {
+    std::cerr << "submission failed: " << submitted.message() << '\n';
+}
 ```
 
-Synchronous example
+**Synchronous send.** The 2,000 ms timeout applies to sending. Separate callbacks report receipt and posture changes.
 
 ```cpp
-auto ec = client.StandUp(2000);
+auto ec = dog->StandUp(2000);
 if (ec) {
     std::cerr << "call failed: " << ec.message() << std::endl;
 }
 ```
 
-Keep synchronous calls out of SDK callbacks. Callbacks run on the SDK I/O thread, so waiting synchronously can block subsequent acknowledgments and data processing.
+Keep [SDK callbacks](./07-callbacks-data-types-and-status-reference.md#threads) short. Copy data, update state, or enqueue work. Perform blocking waits on the application thread.
 
 ## Control Ownership Mechanism {#control-ownership-mechanism}
 
-Only one client at a time owns control and can send regular motion, posture, task, and device commands. Other connected clients can receive state and fault data.
+Only one client holds ordinary control at a time. Observers can receive state and fault data and use the [software emergency stop](./06-02-robot-control.md#softemergencystop). `RobotState::control_source` identifies the source category. When multiple SDK processes connect, `CTRL_SOURCE_SDK` alone cannot identify the owner.
 
-![Control ownership between the M1 SDK and the app](../diagrams/Control-Ownership-Overview.svg)
+<OwnershipGif
+  diagram="overview" :light="overviewLight" :dark="overviewDark" :steps="7" :height="2008"
+  alt="SDK-first and app-first connections side by side. After the app disconnects, the SDK waits for availability, requests control and checks the acknowledgment."
+/>
 
 ### Control Ownership Rules
 
@@ -74,11 +93,23 @@ Only one client at a time owns control and can send regular motion, posture, tas
 | Controller disconnects | The SDK can request control after receiving `OnControlAvailable()` |
 | Control lost | Immediately stop sending regular control commands and continuous motion commands |
 
-![M1 control ownership sequence](../diagrams/Control-Ownership-Sequence.svg)
+The gateway can still reject the SDK request if the app stays connected after release. Wait for the app to disconnect and for `OnControlAvailable()` before requesting control from an application thread. [Ownership rules](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_control_ownership_zh.md#L16-L24)
+
+### Control handover sequence {#handover}
+
+<OwnershipGif
+  diagram="sequence" :light="sequenceLight" :dark="sequenceDark" :steps="10" :height="1722"
+  alt="Ten steps between the SDK, robot and app. Stop regular commands on OnControlLost. OnControlAvailable allows a request and OnTakeControlAck reports the result."
+/>
 
 ### SDK Control States
 
-![M1 SDK control ownership state machine](../diagrams/Control-Ownership-Stateflow.svg)
+<OwnershipGif
+  diagram="stateflow" :light="stateflowLight" :dark="stateflowDark" :steps="6" :height="1492"
+  alt="The SDK starts as controller or observer. A request leaves the SDK observing until granted. Denial, app takeover or confirmed release returns it to observer mode."
+/>
+
+Track these three application states separately from [`ConnectionState`](./06-01-connection-and-device-info.md#getconnectionstate).
 
 | State | Meaning |
 | --- | --- |
@@ -91,13 +122,17 @@ Only one client at a time owns control and can send regular motion, posture, tas
 1. Register control ownership events and acknowledgment callbacks.
 2. When the handshake completes, check whether the SDK has control.
 3. If it does not, wait for `OnControlAvailable()`.
-4. Call `TakeControl()` on the application's worker thread.
-5. Check `error_code` in `OnTakeControlAck()`.
-6. While controlling the robot, keep listening for `OnControlLost()`.
-7. If control is lost, immediately stop sending regular control commands.
-8. Before exiting, call `ReleaseControl()` and disconnect.
+4. Call [`dog->TakeControl()`](./06-02-robot-control.md#takecontrol) on an application worker thread.
+5. In [`OnTakeControlAck()`](./07-callbacks-data-types-and-status-reference.md#structure-of-control-response), `ack.error_code == 0` confirms the request succeeded. On failure, check `ack.reason`.
+6. Keep listening for [`OnControlLost()`](./07-callbacks-data-types-and-status-reference.md#control-ownership-events).
+7. Stop sending regular control commands immediately if control is lost.
+8. If the application still holds control at shutdown, call [`dog->ReleaseControl()`](./06-02-robot-control.md#releasecontrol) and check the acknowledgment before disconnecting.
 
-The prototype of the function is [M1 SDK Interface reference](./06-02-robot-control.md#control-ownership) and the event and response structure is [M1 callbacks, data types, and status reference](./07-callbacks-data-types-and-status-reference.md#control-ownership-events).
+[`take_control.cpp`](./08-examples-and-troubleshooting.md#take-control-sample) covers loss of control and reacquisition. See the [handover example](./06-02-robot-control.md#handoff) for explicit release.
+
+### Resuming after disconnection {#control-recovery}
+
+Pause the command loop as soon as the state leaves `CONNECTED`. Clear cached targets and the local ownership flag. After [recovery](./06-01-connection-and-device-info.md#recovery), verify a fresh `RobotState`, faults and control source. Check [any active task](./06-04-dock-and-tasks.md#task-recovery) before requesting control again. A [Lowlevel session](./09-lowlevel.md#session) needs a new grant, metadata and initial feedback frame.
 
 <a id="dock-pairing"></a>
 
@@ -121,4 +156,10 @@ std::error_code SwitchIdleState(int timeout_ms = 0, WriteHandler handler = ...);
 | `SwitchRemoteState()` | Switch to remote control state | `OnSwitchRemote()` |
 | `SwitchIdleState()` | Switch to idle state | `OnSwitchIdle()` |
 
-The acknowledgment confirms that the robot processed the state change command. Check `RobotState::machine_status` to verify the actual state.
+`OnSwitchRemote()` and `OnSwitchIdle()` acknowledge the corresponding switch requests. Check [`RobotState::machine_status`](./07-callbacks-data-types-and-status-reference.md#machinestatus) to verify the current state.
+
+## Errors and shutdown {#shutdown}
+
+- On loss of control, connection interruption, an emergency stop, or a critical fault, stop producing regular commands. Discard pending targets and record the last state and its arrival time.
+- If a recharge or undocking task was running, [refresh task and dock information](./06-04-dock-and-tasks.md#task-recovery) before considering another request. See [Lowlevel session loss](./09-lowlevel.md#targets) for joint control.
+- On normal shutdown, release resources held by this process. Follow the [shutdown procedure](./08-examples-and-troubleshooting.md#application-exit-processing) to confirm release, disconnect, and join the application threads.

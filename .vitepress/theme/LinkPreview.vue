@@ -1,13 +1,16 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
-import pages from './LinkPreviewPages.json'
-import { modelPreview } from './model-previews.js'
 
-const previewId = 'l1-link-preview'
+const props = defineProps({
+  pages: { type: Object, required: true },
+  modelPreview: Function,
+})
 const { isDark, lang } = useData()
 const route = useRoute()
-const docsRoot = withBase('/').replace(/l1(?:-en)?\/$/, '')
+const base = withBase('/')
+const docsRoot = base.slice(0, base.lastIndexOf('/', base.length - 2) + 1)
+const previewId = base.slice(docsRoot.length, -1).replace(/-en$/, '') + '-link-preview'
 const imageExtensions = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i
 const attachmentExtensions = /\.(?:7z|csv|docx?|dwg|dxf|gz|pdf|pptx?|rar|stl|step|stp|tar|xlsx?|zip)$/i
 const labels = computed(() => lang.value === 'en'
@@ -50,7 +53,7 @@ let closeTimer
 function findLink(target) {
   const link = target instanceof Element ? target.closest('a[href]') : null
   if (!(link instanceof HTMLAnchorElement) || !link.closest('.Layout, .VPLocalSearchBox')) return null
-  if (link.closest('.VPSidebar, .VPDocAsideOutline, .VPLocalNavOutlineDropdown')) return null
+  if (link.closest('.VPSidebar, .VPDocAside, .VPDocAsideOutline, .VPLocalNavOutlineDropdown')) return null
 
   const href = link.getAttribute('href').trim()
   return href && href !== '#' && ['http:', 'https:', 'mailto:', 'tel:'].includes(link.protocol)
@@ -70,6 +73,7 @@ function documentPreview(url, linkTitle) {
   if (!url.pathname.startsWith(docsRoot)) return null
 
   const [site, ...segments] = url.pathname.slice(docsRoot.length).split('/')
+  const { pages } = props
   if (!Object.hasOwn(pages, site)) return null
 
   const relativePath = decode(segments.join('/')).replace(/\/$/, '').replace(/\.(?:html|md)$/i, '')
@@ -108,7 +112,7 @@ function previewContent(link) {
     const address = decode(url.pathname)
     return { title: linkTitle || address, detail: linkTitle === address ? '' : address }
   }
-  const model = modelPreview(url, lang.value)
+  const model = props.modelPreview?.(url, lang.value)
   if (model) return model
 
   if (url.origin !== window.location.origin) {
@@ -116,7 +120,14 @@ function previewContent(link) {
   }
 
   const chapter = documentPreview(url, linkTitle)
-  if (chapter) return chapter
+  if (chapter) {
+    const { previewTitle, previewDetail } = link.dataset
+    if (!previewTitle || !previewDetail) return chapter
+    // A section with many methods may put a different function at the top of its screenshot.
+    const method = previewTitle.split('(')[0]
+    if (chapter.title === method) return { ...chapter, title: previewTitle, detail: previewDetail }
+    return { title: chapter.title, signature: previewTitle, detail: previewDetail }
+  }
 
   const path = decode(url.pathname)
   const filename = path.split('/').pop()
@@ -167,10 +178,12 @@ function placePreview() {
   const { width, height } = panel.value.getBoundingClientRect()
   const maxLeft = Math.max(margin, document.documentElement.clientWidth - width - margin)
   const maxTop = Math.max(margin, window.innerHeight - height - margin)
-  // Keep the column of download links clear when comparing adjacent models.
-  if (candidate.models) {
-    const right = anchor.right + gap
-    const left = anchor.left - width - gap
+  // Keep neighboring methods or downloads visible while moving down a column.
+  const cell = candidate.link.closest('[data-preview-side] td')
+  if (candidate.models || cell) {
+    const column = cell?.getBoundingClientRect() ?? anchor
+    const right = column.right + gap
+    const left = column.left - width - gap
     if (right <= maxLeft || left >= margin) {
       const center = (anchor.top + anchor.bottom - height) / 2
       position.value = {
@@ -326,6 +339,7 @@ onUnmounted(() => {
       @pointerleave="leavePanel"
     >
       <p class="preview-title">{{ active.title }}</p>
+      <code v-if="active.signature" class="preview-signature">{{ active.signature }}</code>
       <p v-if="active.detail" class="preview-detail">{{ active.detail }}</p>
       <ul v-if="active.topics?.length" class="preview-topics">
         <li v-for="topic in active.topics" :key="topic">{{ topic }}</li>
@@ -378,6 +392,17 @@ onUnmounted(() => {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+}
+
+.preview-signature {
+  display: block;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-brand-1);
+  border-radius: 6px;
+  font: 500 13px/1.55 var(--vp-font-family-mono);
+  overflow-wrap: anywhere;
 }
 
 .preview-detail,
