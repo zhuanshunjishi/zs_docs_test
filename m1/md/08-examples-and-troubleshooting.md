@@ -4,7 +4,7 @@
 
 ## 示例程序目录
 
-下表列出 [Robot SDK v1.0.1](./downloads.md#examples) 中适用于四足开发的 13 个示例。首次接入只运行 `quick_start`。其他示例可能修改上报、灯光、控制权或运动状态。
+下表列出 [Robot SDK v1.0.1](./downloads.md#repositories) 中适用于四足开发的 13 个示例。首次接入只运行 `quick_start`。其他示例可能修改上报、灯光、控制权或运动状态。
 
 | 文件 | 主要内容 |
 | --- | --- |

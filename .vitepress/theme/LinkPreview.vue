@@ -10,7 +10,9 @@ const { isDark, lang } = useData()
 const route = useRoute()
 const base = withBase('/')
 const docsRoot = base.slice(0, base.lastIndexOf('/', base.length - 2) + 1)
-const previewId = base.slice(docsRoot.length, -1).replace(/-en$/, '') + '-link-preview'
+const product = base.slice(docsRoot.length, -1).replace(/-en$/, '')
+const previewId = product + '-link-preview'
+const skipTitlePreview = ['l1', 'l2', 'm1'].includes(product)
 const imageExtensions = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i
 const attachmentExtensions = /\.(?:7z|csv|docx?|dwg|dxf|gz|pdf|pptx?|rar|stl|step|stp|tar|xlsx?|zip)$/i
 const labels = computed(() => lang.value === 'en'
@@ -51,8 +53,11 @@ let openTimer
 let closeTimer
 
 function findLink(target) {
-  const link = target instanceof Element ? target.closest('a[href]') : null
-  if (!(link instanceof HTMLAnchorElement) || !link.closest('.Layout, .VPLocalSearchBox')) return null
+  const link = target instanceof Element ? target.closest('a[href], button[data-product-preview]') : null
+  if (!link?.closest('.Layout, .VPLocalSearchBox')) return null
+  if (link instanceof HTMLButtonElement) return link
+  if (!(link instanceof HTMLAnchorElement)) return null
+  if (skipTitlePreview && link.closest('.VPNavBarTitle, .docs-version')) return null
   if (link.closest('.VPSidebar, .VPDocAside, .VPDocAsideOutline, .VPLocalNavOutlineDropdown')) return null
 
   const href = link.getAttribute('href').trim()
@@ -100,6 +105,9 @@ function documentPreview(url, linkTitle) {
 }
 
 function previewContent(link) {
+  if (link.dataset.productPreview) {
+    return { title: link.textContent.trim(), image: link.dataset.productPreview, product: true }
+  }
   const url = new URL(link.href)
   const linkTitle = [
     link.textContent,
@@ -178,6 +186,26 @@ function placePreview() {
   const { width, height } = panel.value.getBoundingClientRect()
   const maxLeft = Math.max(margin, document.documentElement.clientWidth - width - margin)
   const maxTop = Math.max(margin, window.innerHeight - height - margin)
+  if (candidate.product) {
+    // Leave the active row, its download button and the filter strip accessible.
+    const row = candidate.link.closest('.resource-row')
+    const group = row ?? candidate.link.closest('.filters')
+    const area = group?.getBoundingClientRect() ?? anchor
+    const left = anchor.left - width - gap
+    let x = anchor.left
+    let y = area.top - height - gap
+    if (row && left >= margin) {
+      x = left
+      y = anchor.top + (anchor.height - height) / 2
+    } else if (y < margin) {
+      y = area.bottom + gap
+    }
+    position.value = {
+      left: Math.min(Math.max(x, margin), maxLeft) + 'px',
+      top: Math.min(Math.max(y, margin), maxTop) + 'px',
+    }
+    return
+  }
   // Keep neighboring methods or downloads visible while moving down a column.
   const cell = candidate.link.closest('[data-preview-side] td')
   if (candidate.models || cell) {
@@ -278,7 +306,13 @@ function dismissOnEscape(event) {
 }
 
 function followLink(event) {
-  if (findLink(event.target)) resetPreview()
+  const link = findLink(event.target)
+  if (link?.dataset.productPreview) {
+    if (active.value?.link === link && event.pointerType === 'touch') resetPreview()
+    else showPreview(link)
+    return
+  }
+  if (link || (active.value?.product && !panel.value?.contains(event.target))) resetPreview()
 }
 
 function updateOnViewportChange(event) {
@@ -332,7 +366,7 @@ onUnmounted(() => {
       :id="previewId"
       ref="panel"
       class="link-preview"
-      :class="{ 'above-search': active.link.closest('.VPLocalSearchBox') }"
+      :class="{ 'above-search': active.link.closest('.VPLocalSearchBox'), 'product-preview': active.product }"
       :style="position ?? { visibility: 'hidden' }"
       role="tooltip"
       @pointerenter="enterPanel"
@@ -356,7 +390,7 @@ onUnmounted(() => {
           :class="{ 'preview-image-original': active.image, 'preview-image-sheet': active.section }"
           :style="sectionImageStyle"
           :src="imageSrc"
-          alt=""
+          :alt="active.product ? active.title : ''"
           decoding="async"
           @error="handleImageError"
         >
@@ -386,6 +420,17 @@ onUnmounted(() => {
 
 .link-preview.above-search {
   z-index: 1100;
+}
+
+.link-preview.product-preview {
+  width: min(252px, calc(100vw - 24px));
+}
+
+.product-preview .preview-image {
+  aspect-ratio: 4 / 3;
+  background: var(--vp-c-bg-soft);
+  border: 0;
+  padding: 8px;
 }
 
 .preview-title {

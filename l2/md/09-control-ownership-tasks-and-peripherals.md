@@ -1,13 +1,13 @@
 # L2 SDK 控制流程
 
 <script setup>
-import OwnershipGif from '../.vitepress/theme/OwnershipGif.vue'
-import overviewLight from '../assets/sdk/control-ownership-overview.gif'
-import overviewDark from '../assets/sdk/control-ownership-overview-dark.gif'
-import sequenceLight from '../assets/sdk/control-ownership-sequence.gif'
-import sequenceDark from '../assets/sdk/control-ownership-sequence-dark.gif'
-import stateflowLight from '../assets/sdk/control-ownership-stateflow.gif'
-import stateflowDark from '../assets/sdk/control-ownership-stateflow-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import overviewLight from '../../.vitepress/theme/diagrams/control-ownership-overview-zh-light.png'
+import overviewDark from '../../.vitepress/theme/diagrams/control-ownership-overview-zh-dark.png'
+import sequenceLight from '../../.vitepress/theme/diagrams/control-ownership-sequence-zh-light.png'
+import sequenceDark from '../../.vitepress/theme/diagrams/control-ownership-sequence-zh-dark.png'
+import stateflowLight from '../../.vitepress/theme/diagrams/control-ownership-stateflow-zh-light.png'
+import stateflowDark from '../../.vitepress/theme/diagrams/control-ownership-stateflow-zh-dark.png'
 </script>
 
 [返回文档总览](../index.md) | [SDK 接口参考](./07-sdk-api-reference.md) | [回调、数据类型与状态](./08-callbacks-data-types-and-status-reference.md) | [示例程序与故障排查](./10-examples-and-troubleshooting.md)
@@ -18,8 +18,8 @@ import stateflowDark from '../assets/sdk/control-ownership-stateflow-dark.gif'
 
 同一时间只有一个客户端持有普通控制权。第一个完成握手的客户端取得控制权，后连接的客户端进入观察模式。观察方可以接收状态与故障信息，也可以使用软件急停。详见[控制权规则](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_control_ownership_zh.md#L16-L24)。
 
-<OwnershipGif
-  diagram="overview" :light="overviewLight" :dark="overviewDark" :steps="7" :height="1710"
+<StaticDiagram
+  :light="overviewLight" :dark="overviewDark" :width="2304" :height="2320"
   alt="左右对照 SDK 先连接与 App 先连接。App 断开后，SDK 等待可申请通知、发起申请，再核对应答。"
 />
 
@@ -37,15 +37,15 @@ import stateflowDark from '../assets/sdk/control-ownership-stateflow-dark.gif'
 
 ### 控制权切换时序
 
-<OwnershipGif
-  diagram="sequence" :light="sequenceLight" :dark="sequenceDark" :steps="10" :height="1620"
+<StaticDiagram
+  :light="sequenceLight" :dark="sequenceDark" :width="2304" :height="2068"
   alt="SDK、机器人和 App 间的十步交接。失权后停止普通控制，收到可申请通知后再申请，应答成功后恢复控制。"
 />
 
 ### 控制权状态流转
 
-<OwnershipGif
-  diagram="stateflow" :light="stateflowLight" :dark="stateflowDark" :steps="6" :height="1492"
+<StaticDiagram
+  :light="stateflowLight" :dark="stateflowDark" :width="2320" :height="1800"
   alt="SDK 侧控制权状态机。握手后根据已有控制方确定身份。观察方申请期间继续监听，申请成功后成为控制方，失败、被接管或释放成功后回到观察方。"
 />
 

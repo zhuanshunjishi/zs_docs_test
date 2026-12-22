@@ -42,6 +42,7 @@ The [wheeled M1 URDF](https://github.com/zsibot/genisom_model/blob/main/genisom_
 
 Use this helper on an application thread with metadata and a feedback snapshot from the same session. It checks counts, order, unique names, and finite joint positions and velocities.
 
+::: details Show C++ example
 ```cpp
 #include <cmath>
 #include <string>
@@ -75,6 +76,7 @@ bool matchesLayout(const robot_sdk::LowlevelMetadata& meta,
     return true;
 }
 ```
+:::
 
 After the check, verify freshness, joint enable flags, joint errors, and test conditions. `sequence` is a wrapping frame counter. Record arrival time with a monotonic clock and discard the previous snapshot at the start of each session.
 

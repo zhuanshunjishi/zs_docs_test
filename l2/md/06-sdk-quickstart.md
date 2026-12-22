@@ -51,12 +51,12 @@ genisom_robot_sdk-1.0.1/
 
 | 文件或目录 | 作用 |
 | --- | --- |
-| [`sdk_client.hpp`](./downloads.md#source) | [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient)、连接、设备查询与获取机型处理器 |
-| [`dog_handler.hpp`](./downloads.md#source) | [`DogHandler`](./07-sdk-api-reference.md#sdk-versions)、四足业务与回调注册 |
-| [`dog_callback.hpp`](./downloads.md#source) | [`IDogDataCallback` 和 `IDogControlCallback`](./08-callbacks-data-types-and-status-reference.md#回调模型) |
-| [`sdk_connection.hpp`](./downloads.md#source) | 连接状态和自动重连配置 |
-| [`sdk_error.hpp`](./downloads.md#source) | SDK 专用错误码 |
-| [`sdk_type.hpp`](./downloads.md#source) | 枚举、状态和数据结构 |
+| [`sdk_client.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_client.hpp) | [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient)、连接、设备查询与获取机型处理器 |
+| [`dog_handler.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_handler.hpp) | [`DogHandler`](./07-sdk-api-reference.md#sdk-versions)、四足业务与回调注册 |
+| [`dog_callback.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_callback.hpp) | [`IDogDataCallback` 和 `IDogControlCallback`](./08-callbacks-data-types-and-status-reference.md#回调模型) |
+| [`sdk_connection.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_connection.hpp) | 连接状态和自动重连配置 |
+| [`sdk_error.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_error.hpp) | SDK 专用错误码 |
+| [`sdk_type.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp) | 枚举、状态和数据结构 |
 | `lib/x86_64` | x86_64 Linux 动态库 |
 | `lib/aarch64` | ARM64 Linux 动态库 |
 | `example` | 可编译的 C++ 示例 |
@@ -176,6 +176,7 @@ printf 'Exit code = %s\n' "$?"
 ## 最小连接程序
 
 把以下代码保存为 `l2_demo/main.cpp`，再按[自建 CMake 工程](#自建-cmake-工程)编译。程序在握手后调用 [`GetDeviceInfo()`](./07-01-connection-and-device-info.md#版本和设备信息) 读取设备类型和序列号，调用 [`SystemVersion()`](./07-01-connection-and-device-info.md#版本和设备信息) 读取机器人系统版本，最后主动断开连接。
+::: details 展开 C++ 示例源码
 ```cpp
 #include <iostream>
 #include "robot_sdk/sdk_client.hpp"
@@ -204,6 +205,7 @@ int main(int argc, char** argv) {
     return 0;
 }
 ```
+:::
 
 ## 自建 CMake 工程
 

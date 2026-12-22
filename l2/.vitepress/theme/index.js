@@ -6,6 +6,7 @@ import { modelPreview } from './model-previews.js'
 import SdkCommunication from './SdkCommunication.vue'
 import CableReference from './CableReference.vue'
 import SdkFlow from './SdkFlow.vue'
+import '../../../.vitepress/theme/compact-nav.css'
 import './style.css'
 
 export default {

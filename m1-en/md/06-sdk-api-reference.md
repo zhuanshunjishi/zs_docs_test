@@ -4,14 +4,14 @@
 
 <script setup>
 import ModelCapabilities from '../../m1/.vitepress/theme/ModelCapabilities.vue'
-import OwnershipGif from '../../m1/.vitepress/theme/OwnershipGif.vue'
-import sendLight from '../diagrams/sdk-send-command.gif'
-import sendDark from '../diagrams/sdk-send-command-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import sendLight from '../../.vitepress/theme/diagrams/sdk-send-command-en-light.png'
+import sendDark from '../../.vitepress/theme/diagrams/sdk-send-command-en-dark.png'
 </script>
 
 ## Call ownership by version {#sdk-versions}
 
-With [Robot SDK v1.0.1](./downloads.md#headers), `SDKClient` manages connections and device queries. Use `auto dog = client.GetDogHandler();` to obtain the `DogHandler` for that connection. Register callbacks, configure reports, and submit control requests on `dog`. Keep `client` alive while using the handler.
+With [Robot SDK v1.0.1](./downloads.md#repositories), `SDKClient` manages connections and device queries. Use `auto dog = client.GetDogHandler();` to obtain the `DogHandler` for that connection. Register callbacks, configure reports, and submit control requests on `dog`. Keep `client` alive while using the handler.
 
 | Purpose | v0.2.3 | v1.0.1 |
 | --- | --- | --- |
@@ -62,9 +62,9 @@ The 63 entries match the [official capability table](https://github.com/zsibot/g
 
 Follow `StandUp()` through asynchronous submission and synchronous waiting. Check the acknowledgment and the reported posture in both cases. [Verify a command](./05-sdk-control-flow-and-task-handling.md#three-levels-of-call-results)
 
-<OwnershipGif
-  id="command-flow" diagram="sdk-send-command"
-  :light="sendLight" :dark="sendDark" :steps="8" :height="1788"
+<StaticDiagram
+  id="command-flow"
+  :light="sendLight" :dark="sendDark" :width="2304" :height="2180"
   alt="StandUp() command flow. On the left, the asynchronous call reports queue submission, then WriteHandler reports the send result. On the right, the synchronous call returns the send result or a timeout. OnStandUp() confirms receipt. Check a new RobotState to confirm posture."
 />
 

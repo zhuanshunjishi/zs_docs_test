@@ -78,7 +78,7 @@ For the first test, follow the steps below in order. Check the robot’s respons
 4. Test any other directions one at a time. Press `c` after each test to stop.
 5. Once the robot has stopped moving, press `1` to request the prone posture. When the robot is stable in that posture, press `Ctrl+C` in the example’s terminal to exit.
 
-**Do not rely on releasing a direction key to stop the robot.** The example reads characters and does not send zero motion on key release itself. Press `c` to send zero motion immediately. If something goes wrong, press `0` to request a software emergency stop and use a separate means of taking control if required on site.
+**Press `c` to send zero on all axes immediately and verify that the robot has stopped.** The [200 ms timeout](./06-01-control-commands.md#set-continuous-movement-input) applies only to the keyboard example supplied with the V0.1 reference version. If something goes wrong, press `0` to request a software emergency stop and use a separate means of taking control if needed.
 
 ## Run the SDK example {#sdk-example-uses-process}
 
@@ -199,7 +199,7 @@ If the terminal still does not display your input, run `reset`.
 | The terminal prints a motion command but the robot stays still | Check UDP connectivity, control ownership, the current mode, reported faults, and model support. |
 | The SDK example cannot move the robot | Press `k` to request control, then press `i` to verify the reported function mode. `ROLE_SDK` specifies the [communication role](./03-system-architecture.md#type-of-control). |
 | Status values are all zero or stop updating | Pause motion tests. Check the IP address, UDP ports, firewall rules, and robot services. |
-| The robot keeps moving after you release a direction key | Press `c` to send zero motion input. The example handles key presses and does not send zero input on key release. |
+| The robot keeps moving after you release a direction key | Press `c` immediately to send zero on all axes. Verify that the robot has stopped, then check how your example handles input timeouts. |
 | The example cannot bind the receive port | Close any other SDK example or process using local UDP port `8080`, then try again. |
 | The terminal stops echoing input after exit | Run `stty sane`. If necessary, run `reset` in the same terminal. |
 

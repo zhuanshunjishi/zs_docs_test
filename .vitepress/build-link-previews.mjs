@@ -88,9 +88,11 @@ async function screenshotPage(page, url, article, dark) {
         top: heading.getBoundingClientRect().top + window.scrollY,
         index: Object.hasOwn(anchors, heading.id) ? anchors[heading.id].index : null,
       }))
-      const bounds = content.getBoundingClientRect()
+      // Short overviews can use the diagram itself without clipping the lower branches.
+      const figure = content.querySelector('figure[data-link-preview-figure]')
+      const bounds = (figure ?? content).getBoundingClientRect()
       const x = Math.max(0, Math.floor(bounds.left) - 10)
-      const y = Math.max(0, Math.floor(sections[0].top) - 12)
+      const y = Math.max(0, Math.floor(figure ? bounds.top + window.scrollY : sections[0].top) - 12)
       const clip = {
         x,
         y,

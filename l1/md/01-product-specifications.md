@@ -213,8 +213,8 @@
     </tr>
     <tr>
       <th class="specification-label">最长续航里程</th>
-      <td>6 km<br><small>1 m/s，无负载</small></td>
-      <td>9 km<br><small>1 m/s，无负载</small></td>
+      <td>6 km</td>
+      <td>9 km</td>
       <td>/</td>
       <td>/</td>
       <td>/</td>
@@ -382,9 +382,9 @@
 
 - 重点是步态、平衡、关节控制或通用四足开发时，优先选择 L1。
 - 重点是轮式移动、低噪音、较长续航里程和轮足控制时，选择 L1-W。
-- 需要激光雷达、深度相机、Orin NX、GNSS/RTK、5G 或 ROS 导航开发环境时，选择 EDU 版本。
-- 希望直接获得建图、定位、导航、规划、避障和回充软件集成功能时，选择EDU--智航 Pro 版本。
-- EDU 版本 上装会占用本体载荷并增加功耗。计算可用载荷和续航时，不能直接照搬裸机参数。
+- 需要激光雷达、深度相机、Orin NX、GNSS/RTK、5G 或 ROS 导航开发环境时，选择钢镚 L1 EDU 或钢镚 L1-W EDU。
+- 希望直接获得建图、定位、导航、规划、避障和回充软件集成功能时，选择钢镚 L1 EDU 智航 Pro 版或钢镚 L1-W EDU 智航 Pro 版。
+- 钢镚 L1 EDU 和钢镚 L1-W EDU 的上装会占用本体载荷并增加功耗。计算可用载荷和续航时，不能直接照搬裸机参数。
 - 智航 Pro 包含的“回充”是软件能力，实际自动回充还需要充电桩、机身电极片和正确配置的地图定位环境，详见[配件列表](./02-accessories.md#charging-dock)。
 
 <a id="developer-differences"></a>

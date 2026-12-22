@@ -85,6 +85,7 @@ See the [recharge and undock task reference](https://github.com/zsibot/genisom_r
 
 Copy the task report from `OnTaskStateData()` and call the function below on the application thread to display progress.
 
+::: details Show C++ example
 ```cpp
 #include <string>
 #include "robot_sdk/dog_handler.hpp"
@@ -112,6 +113,7 @@ std::string describeDockTask(const robot_sdk::TaskStateInfo& info) {
     }
 }
 ```
+:::
 
 ### Checking a task after reconnection {#task-recovery}
 

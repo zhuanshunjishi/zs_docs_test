@@ -1,7 +1,6 @@
 <script setup>
 import { computed, inject } from 'vue'
 import { useData } from 'vitepress'
-import StepDiagram from './StepDiagram.vue'
 
 const props = defineProps({ lowlevel: Boolean })
 const { lang } = useData()
@@ -56,7 +55,7 @@ const title = computed(() => props.lowlevel
 const actors = computed(() => [t('用户程序', 'Application'), 'Robot SDK', t(edition.name + ' 运控主机', edition.name + ' motion host')])
 const steps = computed(() => (props.lowlevel ? session : connection).map(
   ([id, from, to, method, zh, en, note, hint]) => ({
-    id, from, to, method, label: t(zh, en), note: t(note, hint),
+    id, method, label: t(zh, en), note: t(note, hint),
     start: 142 + from * 318,
     end: 142 + to * 318,
     reverse: from > to,
@@ -64,20 +63,10 @@ const steps = computed(() => (props.lowlevel ? session : connection).map(
 </script>
 
 <template>
-  <StepDiagram :name="name" :title="title" :steps="steps" v-slot="{ index, expanded, select }">
-    <div v-if="!expanded" class="narrow-steps">
-      <button v-for="(step,n) in steps" :key="step.id" type="button"
-        :aria-pressed="index === n" :class="{ reply: step.reverse }" @click="select(n)">
-        <span>{{ n + 1 }}</span>
-        <span>
-          <small>{{ actors[step.from] }} → {{ actors[step.to] }}</small>
-          <b>{{ step.method }}</b>
-        </span>
-      </button>
-    </div>
+  <figure :id="name" class="session-sequence">
     <svg viewBox="0 0 920 566" role="img" :aria-label="title">
       <title>{{ title }}</title>
-      <desc>{{ steps.map(step => step.method).join(' → ') }}</desc>
+      <desc>{{ steps.map(step => step.method + ' · ' + step.note).join(' ') }}</desc>
       <g v-for="(actor, lane) in actors" :key="actor" :transform="'translate(' + (142 + lane * 318) + ',0)'">
         <rect x="-122" y="20" width="244" height="56" rx="10" class="actor" />
         <text y="49" class="lane">{{ actor }}</text>
@@ -85,8 +74,8 @@ const steps = computed(() => (props.lowlevel ? session : connection).map(
       </g>
       <g v-for="(step, n) in steps" :key="step.id"
         :transform="'translate(0,' + (136 + n * 77) + ')'"
-        :class="{ active: index === n, reply: step.reverse }">
-        <rect v-if="index === n" x="22" y="-46" width="876" height="68" rx="10" class="highlight" />
+        :class="{ reply: step.reverse }">
+        <text x="10" y="-9" class="step-label">{{ n + 1 }} · {{ step.label }}</text>
         <text :x="(step.start + step.end)/2" y="-23" class="method">{{ step.method }}</text>
         <path :d="'M' + step.start + ' 0 H' + step.end" class="line" />
         <circle :cx="step.start" cy="0" r="5" class="tip" />
@@ -94,12 +83,18 @@ const steps = computed(() => (props.lowlevel ? session : connection).map(
           d="M0 0 L-15 -8 L-15 8 Z" class="tip" />
       </g>
     </svg>
-  </StepDiagram>
+  </figure>
 </template>
 
 <style scoped>
+.session-sequence {
+  --ink: var(--vp-c-brand-1);
+  margin: 18px auto 24px;
+  overflow-x: auto;
+  scroll-margin-top: calc(var(--vp-nav-height) + 18px);
+}
 svg {
-  display: block; width: 100%;
+  display: block; width: 100%; min-width: 580px;
   text-anchor: middle;
   dominant-baseline: central;
   fill: var(--vp-c-text-1);
@@ -109,32 +104,9 @@ svg {
 .lane { font-weight: 650; }
 .lifeline { stroke: var(--vp-c-divider); stroke-width: 2; stroke-dasharray: 6 6; }
 .method { font: 500 19px var(--vp-font-family-mono); }
-.line { stroke: var(--vp-c-text-3); stroke-width: 2; }
-.tip { fill: var(--vp-c-text-3); }
-.active { --ink: var(--vp-c-brand-1); }
-.active.reply { --ink: var(--vp-c-green-1); }
-.highlight { fill: var(--vp-c-brand-soft); }
-.reply .highlight { fill: var(--vp-c-green-soft); }
-.active :is(.method, .tip) { fill: var(--ink); font-weight: 700; }
-.active .line {
-  stroke: var(--ink); stroke-width: 3; stroke-dasharray: 11 6;
-  animation: travel .85s linear infinite;
-  animation-play-state: var(--play, paused);
-}
-@keyframes travel { to { stroke-dashoffset: -34; } }
-.narrow-steps { display: none; }
-@container (max-width: 530px) {
-  .narrow-steps { display: grid; gap: 4px; padding: 8px; }
-  .narrow-steps + svg { display: none; }
-  .narrow-steps button {
-    display: grid; grid-template-columns: 22px 1fr; align-items: center;
-    gap: 7px; text-align: left; padding: 8px 6px; border-radius: 6px;
-  }
-  .narrow-steps button span:first-child { text-align: center; }
-  .narrow-steps small { display: block; color: var(--vp-c-text-2); font-size: 12px; }
-  .narrow-steps b { display: block; font: 550 12px/1.6 var(--vp-font-family-mono); overflow-wrap: anywhere; }
-  .narrow-steps button[aria-pressed=true] { background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }
-  .narrow-steps button.reply[aria-pressed=true] { background: var(--vp-c-green-soft); color: var(--vp-c-green-1); }
-  .narrow-steps button:focus-visible { outline: 2px solid var(--vp-c-brand-1); }
-}
+.reply { --ink: var(--vp-c-green-1); }
+.step-label { text-anchor: start; font-size: 17px; font-weight: 600; fill: var(--ink); }
+.line { stroke: var(--ink); stroke-width: 2.5; }
+.reply .line { stroke-dasharray: 10 6; }
+.tip { fill: var(--ink); }
 </style>

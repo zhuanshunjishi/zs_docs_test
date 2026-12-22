@@ -4,7 +4,7 @@
 
 ## 关于本指南
 
-本指南适用于钢镚L1、L1-W、L1 EDU、L1-W EDU 系列产品，内容涵盖产品规格、配件配置、设备操作、网络连接、系统架构、SDK 通信、硬件接口、SDK 构建、示例调试和本体相机视频流。
+本指南适用于钢镚 L1、钢镚 L1-W、钢镚 L1 EDU 和钢镚 L1-W EDU 系列产品，内容涵盖产品规格、配件配置、设备操作、网络连接、系统架构、SDK 通信、硬件接口、SDK 构建、示例调试和本体相机视频流。
 
 第一次使用机器人时，建议先了解产品型号和安全要求，再完成开关机、遥控器、网络和 SSH 连接。进行 SDK 开发前，应确认机器人型号、固件版本、控制模式和现场安全条件。
 
@@ -22,13 +22,13 @@
   3. [运行示例并查看设备状态](./md/09-official-examples.md#运行准备)。
 
   </details>
-- LowLevel 开发：先了解[机载通信原理](./md/lowlevel-overview.md)，再[核对 SDK 文件和开发环境](./md/lowlevel-setup.md)，学习如何在自己的程序中[读取关节状态](./md/lowlevel-state.md)。
+- LowLevel 开发：先了解[机载通信原理](./md/lowlevel-overview.md)，再[核对 SDK 文件和开发环境](./md/lowlevel-overview.md#开发环境与部署)，学习如何在自己的程序中[读取关节状态](./md/joint-map.md#read)。
   <details>
   <summary>首次 LowLevel 开发</summary>
 
-  1. [检查头文件和机载数据源](./md/lowlevel-setup.md#build)。
+  1. [检查头文件和机载数据源](./md/lowlevel-overview.md#build)。
   2. [按腿名查找关节读数](./md/joint-map.md#legs)。
-  3. [读取右前腿髋外展角](./md/lowlevel-state.md#read)。
+  3. [读取右前腿髋外展角](./md/joint-map.md#read)。
 
   </details>
 - 视频开发：先完成机器人网络连接，再阅读[本体相机视频流](./md/07-onboard-camera-stream.md)并选择对应的播放或取帧方式。
@@ -41,7 +41,7 @@
 2. [配件列表](./md/02-accessories.md)
    介绍图传套装、充电桩、电极片、航空箱、电池、遥控器和智航 Pro，包含图片、规格、适配机型及注意事项。
 3. [硬件、软件与结构架构](./md/03-system-architecture.md)
-   说明机器人本体、Remote、SDK 和上位机之间的关系，以及 UDP 通信、心跳连接、工程目录和静态库。提供钢镚L1 尺寸图和负载设计参考，并按 L1、L1-W 和 L1 EDU 提供模型下载。
+   说明机器人本体、Remote、SDK 和上位机之间的关系，以及 UDP 通信、心跳连接、工程目录和静态库。提供钢镚 L1 尺寸图和负载设计参考，并按钢镚 L1、钢镚 L1-W 和钢镚 L1 EDU 提供模型下载。
 4. [二次开发硬件接口说明](./md/04-hardware-interfaces.md)
    说明机身拓展接口、供电、网络、USB 和串行通信。
 5. [设备操作、遥控器与 App 使用说明](./md/05-device-controller-and-app-guide.md)
@@ -55,6 +55,6 @@
 9. [官方示例使用说明](./md/09-official-examples.md)
    介绍 Remote 与 SDK 两个官方示例的下载编译、键盘操作、控制权切换、状态检查和常见问题。
 10. [LowLevel 开发](./md/lowlevel-overview.md)
-    从[工程文件](./md/lowlevel-files.md)与[状态字段](./md/lowlevel-interfaces.md)追踪关节反馈，了解[关节零位测定与排查](./md/lowlevel-zero.md)。
+    从[工程文件](./md/lowlevel-files.md)与[状态字段](./md/lowlevel-files.md#feedback)追踪关节反馈，了解[关节零位测定与排查](./md/joint-map.md#关节零位测定与排查)。
 
 > 任何会影响机器人运动的程序连接实体设备前，都应清理周围人员和障碍物，并准备可靠的急停或阻尼切换方式。

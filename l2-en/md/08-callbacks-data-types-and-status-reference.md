@@ -340,6 +340,7 @@ This example records state for the application thread. Call `auto monitor = regi
 - An empty `fault_count` indicates no snapshot yet. A value of `0` indicates an empty report.
 - `request_granted` records the result of an explicit request. The example clears it on a release reply, loss of control or a connection interruption. Verify any rejected request or release. Before controlling the robot, also check state freshness, operating mode and [ownership handoff](./07-02-robot-control.md#handoff).
 
+::: details Show C++ example
 ```cpp
 #include <chrono>
 #include <memory>
@@ -420,3 +421,4 @@ std::shared_ptr<Monitor> registerMonitor(SDKClient& client) {
     return monitor;
 }
 ```
+:::

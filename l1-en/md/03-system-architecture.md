@@ -1,7 +1,6 @@
 # System Architecture
 
 <script setup>
-import SdkTransport from '../../l1/.vitepress/theme/SdkTransport.vue'
 import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 </script>
 
@@ -84,9 +83,7 @@ The SDK supports these operations.
 
 ## Communications and Connectivity
 
-<SdkTransport />
-
-HighLevel uses UDP between a development computer and the robot. LowLevel exchanges motor commands and state through shared memory on the robot. See [the same joint in both interfaces](./sdk-overview.md#same-joint).
+HighLevel uses UDP between a development computer and the robot. LowLevel exchanges motor commands and state through shared memory on the robot. See [the same joint in both interfaces](./joint-map.md#legs).
 
 ### HighLevel Communications Structure
 
@@ -122,7 +119,7 @@ A successful `ping` confirms IP reachability only. Check `IsConnected()` for the
 
 ## Project Directory and Static Library
 
-[Trace the SDK build and source files](./sdk-overview.md#files) · [Trace a LowLevel joint field](./lowlevel-files.md#trace)
+[HighLevel build and header dependencies](./08-sdk-development-guide.md#dependencies) · [LowLevel files and code paths](./lowlevel-files.md#files)
 
 The [Genisom L1 SDK repository](https://github.com/zsibot/genisom_L1_sdk/tree/main) provides public headers, API documentation, prebuilt static libraries and two HighLevel examples. The tree below shows the files used in this guide.
 

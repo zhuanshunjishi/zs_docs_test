@@ -210,6 +210,7 @@ This example demonstrates an **observer** taking over after the app disconnects.
 
 The program sends no motion commands. All waits and synchronous SDK calls run on the application thread. The time limits are choices for this example.
 
+::: details Show C++ example
 ```cpp
 #include <chrono>
 #include <condition_variable>
@@ -301,6 +302,7 @@ int main(int argc, char** argv) {
     return ok && !ec ? 0 : 1;
 }
 ```
+:::
 
 ## Lowlevel joint control {#lowlevel}
 

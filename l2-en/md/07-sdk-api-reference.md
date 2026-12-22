@@ -5,9 +5,9 @@ pageClass: l2-api
 # Genisom L2 SDK API Reference
 
 <script setup>
-import OwnershipGif from '../../l2/.vitepress/theme/OwnershipGif.vue'
-import sendLight from '../diagrams/sdk-send-command.gif'
-import sendDark from '../diagrams/sdk-send-command-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import sendLight from '../../.vitepress/theme/diagrams/sdk-send-command-en-light.png'
+import sendDark from '../../.vitepress/theme/diagrams/sdk-send-command-en-dark.png'
 </script>
 
 [Documentation Overview](../index.md) | [SDK Quickstart](./06-sdk-quickstart.md) | [Callbacks, Data Types, and Status](./08-callbacks-data-types-and-status-reference.md) | [Genisom L2 SDK Control Workflow](./09-control-ownership-tasks-and-peripherals.md)
@@ -18,7 +18,7 @@ Applications use `robot_sdk::SDKClient` to [create a client](./07-01-connection-
 
 ### Which object to use by SDK version {#sdk-versions}
 
-Use [v1.0.1 headers and libraries](./downloads.md#source) together. `SDKClient` owns the connection. Keep it alive while using the `DogHandler` returned by `client.GetDogHandler()`. See the [migration example](./sdk-version-compatibility.md#callback-migration) for the old callback types.
+Use [v1.0.1 headers and libraries](./downloads.md#sdk) together. `SDKClient` owns the connection. Keep it alive while using the `DogHandler` returned by `client.GetDogHandler()`. See the [migration example](./sdk-version-compatibility.md#callback-migration) for the old callback types.
 
 | SDK version | Connection and device information | Quadruped control and callbacks |
 | --- | --- | --- |
@@ -27,9 +27,9 @@ Use [v1.0.1 headers and libraries](./downloads.md#source) together. `SDKClient` 
 
 In v1.0.1, call [`SetConnectionStateHandler()`](./07-01-connection-and-device-info.md#connection-events) on the client and access [Lowlevel joint control](./07-02-robot-control.md#lowlevel) through the quadruped handler.
 
-<OwnershipGif
-  id="command-flow" diagram="sdk-send-command"
-  :light="sendLight" :dark="sendDark" :steps="8" :height="1788"
+<StaticDiagram
+  id="command-flow"
+  :light="sendLight" :dark="sendDark" :width="2304" :height="2180"
   alt="StandUp() command flow. On the left, the asynchronous call reports queue submission, then WriteHandler reports the send result. On the right, the synchronous call returns the send result or a timeout. OnStandUp() confirms receipt. Check a new RobotState to confirm posture."
 />
 

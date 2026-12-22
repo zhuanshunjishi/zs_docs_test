@@ -10,6 +10,7 @@ Build this complete C++17 example using the [CMake instructions](./06-sdk-quicks
 
 `main()` creates `dog`, `data` and `ack` in the same scope. Register both callbacks before [`Connect()`](./07-01-connection-and-device-info.md#connect). A synchronous send has a 1,000 ms timeout. The application then allows two seconds for acknowledgment.
 
+::: details Show C++ example
 ```cpp
 #include <atomic>
 #include <chrono>
@@ -101,6 +102,7 @@ int main(int argc, char** argv) {
     return measured && disabled && !ec ? 0 : 1;
 }
 ```
+:::
 
 `ack_hz=-1` means no configuration acknowledgment arrived during the wait. `0` indicates disabled reporting. Compare the enabled rate with the [measured arrival rate](#speed-measurement). If the connection or subscription changes, discard the measurement and recheck the configuration.
 

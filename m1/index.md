@@ -4,7 +4,7 @@
 
 ## 文档说明
 
-本指南面向铜锤 M1 系列的设备操作人员和应用开发者。首次使用前，请先阅读[设备使用与维护](./md/02-operation-and-maintenance.md)。上装图纸、模型和示例源码可在[下载汇总](./md/downloads.md)中查找。
+本指南面向铜锤 M1 系列的设备操作人员和应用开发者。首次使用前，请先阅读[设备使用与维护](./md/02-operation-and-maintenance.md)。上装图纸、模型和 SDK 安装包可在[下载汇总](./md/downloads.md)中查找。
 
 本指南以 [Robot SDK v1.0.1](./md/sdk-version-compatibility.md#sdk-migration) 为例。应用通过 [`SDKClient`](./md/06-01-connection-and-device-info.md#sdkclient) 连接机器人、查询版本。通过 `client.GetDogHandler()` 获取[四足机器人接口 `DogHandler`](./md/06-sdk-api-reference.md#sdk-versions)。要接收首帧状态，先在 `DogHandler` 上注册数据回调，再发起连接。
 
@@ -31,7 +31,7 @@
 | [1. M1 产品介绍与规格](./md/01-product-introduction-and-specifications.md) | M1 系列各版本的外观、参数、传感器和软件能力 | 选型或初次了解产品时阅读 |
 | [2. M1 设备使用与维护](./md/02-operation-and-maintenance.md) | 使用准备、开关机、遥控器、运动模式、安全保护、换电、充电和维护 | 首次操作设备前阅读 |
 | [3. M1 系统组成、硬件接口与结构设计资料](./md/03-system-components-and-hardware-interfaces.md) | 介绍系统组成、网络通信、扩展仓和视频接口，提供[航空插头线序](./md/03-system-components-and-hardware-interfaces.md#aviation-connector-pinouts)、[上装空间示意图、负载设计参考和外观模型](./md/03-system-components-and-hardware-interfaces.md#payload-model-downloads)及 [M1 URDF 模型](https://github.com/zsibot/genisom_model/tree/main/genisom_m1)。 | 接入网络或安装上装设备前阅读 |
-| [下载汇总](./md/downloads.md) | SDK 安装包、示例源码、头文件、URDF、尺寸图和外观模型 | 准备开发环境或查找图纸时使用 |
+| [下载汇总](./md/downloads.md) | SDK 安装包、代码仓库、URDF、尺寸图和外观模型 | 准备开发环境或查找图纸时使用 |
 | [M1 系统与 SDK 版本兼容性](./md/sdk-version-compatibility.md) | RK3588、App、SDK、S100 和 Orin NX 的版本对应关系，以及 [v0.2.3 升级到 v1.0.1 的步骤](./md/sdk-version-compatibility.md#sdk-migration) | 核对组件版本或选择 SDK 时阅读 |
 | [4. M1 SDK 快速开始](./md/04-sdk-quickstart.md) | 开发环境、SDK 目录、连接、编译、运行和自定义工程 | 第一次运行 SDK 时阅读 |
 | [5. M1 SDK 控制流程](./md/05-sdk-control-flow-and-task-handling.md) | 调用结果层级、同步与异步调用、控制权管理、远程和空闲状态切换 | 编写正式控制程序前阅读 |

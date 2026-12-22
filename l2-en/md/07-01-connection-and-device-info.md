@@ -94,6 +94,7 @@ The callback copies each event into a queue. The application thread prints the o
 | 6 / 7 / 8 | `TRANSPORT_RECOVERY_STARTED` / `TRANSPORT_RECOVERY_SUCCEEDED` / `TRANSPORT_RECOVERY_FAILED` | Transport recovery started / succeeded / failed |
 | 9 | `USER_DISCONNECT` | Explicit disconnection |
 
+::: details Show C++ example
 ```cpp
 #include <chrono>
 #include <iostream>
@@ -155,6 +156,7 @@ int main(int argc, char** argv) {
     return result ? 1 : 0;
 }
 ```
+:::
 
 Transport recovery stays in `RECONNECTING` until the handshake succeeds and the SDK receives a fresh valid `RobotState`. The example leaves transport reconnection disabled. After any session or transport loss, recheck [ownership](./09-control-ownership-tasks-and-peripherals.md#control-recovery), task status, and the [Lowlevel session](./07-02-robot-control.md#lowlevel). See [recovery errors](./10-examples-and-troubleshooting.md#recovery-errors).
 

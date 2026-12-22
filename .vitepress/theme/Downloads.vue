@@ -12,6 +12,10 @@ const { lang } = useData()
 const english = computed(() => lang.value === 'en')
 const download = computed(() => english.value ? 'Download' : '下载')
 const models = computed(() => [...new Set(props.data.models.map(file => file.model))])
+const photos = computed(() => new Map(props.data.images.map(image => [image.model, {
+  thumbnail: props.asset(image.thumbnail),
+  full: props.asset(image.path),
+}])))
 const selected = ref('')
 const files = computed(() => props.data.models.filter(file => !selected.value || file.model === selected.value))
 
@@ -42,6 +46,7 @@ onUnmounted(() => clearTimeout(timer))
         v-for="model in ['', ...models]"
         :key="model"
         type="button"
+        :data-product-preview="photos.get(model)?.full"
         :aria-pressed="model === selected"
         @click="selected = model"
       >{{ model || (english ? 'All models' : '全部机型') }}</button>
@@ -49,7 +54,17 @@ onUnmounted(() => clearTimeout(timer))
     </div>
     <div class="resource-list">
       <div v-for="file in files" :key="file.url || file.path" class="resource-row">
-        <span class="model">{{ file.model }}</span>
+        <button
+          v-if="photos.has(file.model)"
+          type="button"
+          class="model model-preview"
+          :data-product-preview="photos.get(file.model).full"
+          :aria-label="english ? 'Preview ' + file.model : '预览 ' + file.model + ' 产品图'"
+        >
+          <img :src="photos.get(file.model).thumbnail" alt="" width="40" height="32">
+          <span>{{ file.model }}</span>
+        </button>
+        <span v-else class="model">{{ file.model }}</span>
         <div class="resource-info">
           <strong>{{ english ? file.en : file.zh }}</strong>
           <span v-if="file.url">{{ english ? 'Includes mesh files' : '含配套网格文件' }}</span>
@@ -205,6 +220,33 @@ onUnmounted(() => clearTimeout(timer))
   font-weight: 600;
 }
 
+.model-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 134px;
+  text-align: left;
+  color: var(--vp-c-text-1);
+  border-radius: 5px;
+}
+
+.model-preview img {
+  width: 40px;
+  height: 32px;
+  margin: 0;
+  object-fit: contain;
+}
+
+.model-preview:is(:hover, :focus-visible, [aria-describedby]) {
+  color: var(--vp-c-brand-1);
+}
+
+.model-preview:focus-visible,
+.filters button:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 3px;
+}
+
 .resource-info {
   flex: 1;
   min-width: 0;
@@ -291,6 +333,18 @@ onUnmounted(() => clearTimeout(timer))
   .model {
     font-size: 12px;
     color: var(--vp-c-text-2);
+  }
+
+  .model-preview {
+    min-width: 0;
+    justify-self: start;
+    gap: 6px;
+    min-height: 32px;
+  }
+
+  .model-preview img {
+    width: 34px;
+    height: 26px;
   }
 
   .resource-row .action {

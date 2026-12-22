@@ -161,7 +161,7 @@
   background-color: #fff;
   border-radius: 6px;
 }
-.vp-doc :is(.sdk-comms, .m1-player, #m1-joints, #motion-guide, #sensor-paths, #command-flow) {
+.vp-doc :is(.sdk-comms, #m1-joints, #motion-guide, #sensor-paths, #command-flow) {
   scroll-margin-top: calc(var(--vp-nav-height) + 18px);
 }
 

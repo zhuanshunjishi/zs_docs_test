@@ -85,6 +85,7 @@ std::error_code SwitchIdleState(int timeout_ms = 0, WriteHandler handler = ...);
 
 在 `OnTaskStateData()` 中复制本次任务报告，再由应用线程调用下列函数显示进度。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <string>
 #include "robot_sdk/dog_handler.hpp"
@@ -112,6 +113,7 @@ std::string describeDockTask(const robot_sdk::TaskStateInfo& info) {
     }
 }
 ```
+:::
 
 ### 连接恢复后如何判断任务进度 {#task-recovery}
 

@@ -94,6 +94,7 @@ ConnectionState GetConnectionState() const;
 | 6 / 7 / 8 | `TRANSPORT_RECOVERY_STARTED` / `TRANSPORT_RECOVERY_SUCCEEDED` / `TRANSPORT_RECOVERY_FAILED` | 传输重连开始 / 成功 / 失败 |
 | 9 | `USER_DISCONNECT` | 应用主动断开 |
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <chrono>
 #include <iostream>
@@ -155,6 +156,7 @@ int main(int argc, char** argv) {
     return result ? 1 : 0;
 }
 ```
+:::
 
 开启传输重连后，SDK 重建通道并收到成功的握手应答时仍处于 `RECONNECTING`，还要接收新的有效 `RobotState` 才能恢复。本例使用默认的传输重连关闭配置。失效后应重新核对[控制权](./09-control-ownership-tasks-and-peripherals.md#control-recovery)、任务进度和 [Lowlevel 会话](./07-02-robot-control.md#lowlevel)。详见[恢复失败排查](./10-examples-and-troubleshooting.md#recovery-errors)。
 

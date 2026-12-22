@@ -79,7 +79,7 @@ file -L "lib/$(uname -m)/librobot_sdk.so"
 | [`sdk_connection.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_connection.hpp) | 连接状态事件、逻辑会话恢复和传输重连 |
 | [`sdk_type.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp) · [`sdk_error.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_error.hpp) | 设备类型、状态结构、故障码和 SDK 错误码 |
 | `lib/<arch>/` | `librobot_sdk.so` 指向 `librobot_sdk.so.1.0.1` |
-| [`example/`](./downloads.md#examples) | 示例源文件和 CMake 构建脚本 |
+| [`example/`](./08-examples-and-troubleshooting.md) | 示例源文件和 CMake 构建脚本 |
 
 </div>
 
@@ -186,6 +186,7 @@ echo "$?"
 3. **连接并识别设备**。[`Connect()`](./06-01-connection-and-device-info.md#connect) 成功后，用 [`GetDeviceInfo()`](./06-01-connection-and-device-info.md#版本和设备信息) 核对机型。
 4. **等待首帧并断开**。回调通过 `std::call_once` 只通知一次。主线程收到通知或等待超时后，调用 [`Disconnect(true)`](./06-01-connection-and-device-info.md#disconnect) 并检查返回值。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <chrono>
 #include <future>
@@ -240,6 +241,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 ```
+:::
 
 `Connect()` 的第三个参数 `true` 让主线程等待握手结束。`wait_for` 的 5 秒用于等待首帧数据，连接本身的超时由 [`ConnectionConfig`](./06-01-connection-and-device-info.md#connection-config) 设置。
 
@@ -247,6 +249,7 @@ int main(int argc, char* argv[]) {
 
 将下面的内容保存为 `m1_demo/CMakeLists.txt`，与 `main.cpp` 放在同一目录。工程使用 `CMAKE_SYSTEM_PROCESSOR` 选择架构，链接 v1.0.1 的动态库。
 
+::: details 展开 CMake 示例源码
 ```cmake
 cmake_minimum_required(VERSION 3.8)
 project(m1_demo LANGUAGES CXX)
@@ -270,6 +273,7 @@ target_compile_features(m1_demo PRIVATE cxx_std_17)
 target_link_libraries(m1_demo PRIVATE robot_sdk Threads::Threads)
 set_target_properties(m1_demo PROPERTIES BUILD_RPATH "${SDK_LIB_DIR}")
 ```
+:::
 
 进入存放 `main.cpp` 和 `CMakeLists.txt` 的 `m1_demo/` 目录，执行以下命令。若换了终端，请先重新设置 [`SDK_ROOT`](#sdk-root) 和 [`ROBOT_IP`](#连接机器人)。
 
@@ -285,6 +289,6 @@ cmake --build . --target m1_demo
 
 ## 下一步
 
-- 要查阅示例和头文件，打开[下载汇总](./downloads.md#examples)。
+- 查看[示例程序目录](./08-examples-and-troubleshooting.md)和 [SDK 目录中的头文件](#sdk-root)。
 - 要读取设备状态，查看[版本和设备信息](./06-01-connection-and-device-info.md#版本和设备信息)及 [`RobotState` 字段](./07-callbacks-data-types-and-status-reference.md#robotstate)。
 - 要开发控制程序，先了解[控制权处理流程](./05-sdk-control-flow-and-task-handling.md#控制权处理流程)，再查[接口参考](./06-sdk-api-reference.md)。

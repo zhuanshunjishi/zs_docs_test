@@ -2,6 +2,10 @@
 
 [Back to Documentation Overview](../index.md) | [Genisom L2 SDK Quickstart](./06-sdk-quickstart.md)
 
+<script setup>
+import RobotSdkFlow from '../../.vitepress/theme/RobotSdkFlow.vue'
+</script>
+
 ## Version Matrix
 
 Find the RK3588 version first, then read the app, SDK and S100 versions in the same group. For example, app `v1.3.8` appears twice. With RK3588 `v0.2.1` the table lists SDK `v0.2.3` and `v1.0.0`. The **RK3588 `v0.2.2`** group also lists **SDK `v1.0.1`**.
@@ -157,50 +161,58 @@ Find the RK3588 version first, then read the app, SDK and S100 versions in the s
 
 ## Migrating from v0.2.3 to v1.0.1 {#migration}
 
-After checking the device versions in the table, rebuild and relink the C++ application using the headers and shared library from the same v1.0.1 package.
+Check the robot system version in the [version matrix](#version-matrix). Apply the **v0.2.3 → v1.0.1** changes below, then rebuild and relink with headers and libraries from the same v1.0.1 package.
 
-<SdkFlow variant="migration" />
+### Quadruped methods and callback registration {#callback-migration}
 
-**v1.0.0** moved quadruped methods to `DogHandler` and changed the encoding of device fault codes. **v1.0.1** adds connection events, logical session recovery, and Lowlevel joint control. Existing v1.0.0 applications can start with recovery behavior and the new interfaces.
+- **Update includes**<br>
+  `robot_sdk/sdk_client.hpp` → `robot_sdk/dog_handler.hpp`. If you include callback declarations separately, change `sdk_callback.hpp` → `dog_callback.hpp`.
+- **Get the handler (since v1.0.0)**<br>
+  Direct calls on `SDKClient` → call motion, peripheral and task methods on the `DogHandler` obtained with `auto dog = client.GetDogHandler();`. Keep `client` alive while using `dog`. Use [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient) for `Connect()`, `GetDeviceInfo()` and `Disconnect()`.
+- **Register data callbacks**<br>
+  Change the base class `IDataCallback` → `IDogDataCallback` and the call `client.SetDataCallback(data)` → `dog->SetDataCallback(data)`.
+- **Register command acknowledgments**<br>
+  Change the base class `IControlCallback` → `IDogControlCallback` and the call `client.SetControlCallback(ctrl)` → `dog->SetControlCallback(ctrl)`. Register the required [callbacks](./08-callbacks-data-types-and-status-reference.md#callback-model) before `Connect()`.
+- **Enable joint reports**<br>
+  `client.SetJointStateConfig(true)` → `dog->SetJointStateConfig(true)`. Continue receiving reports in `OnJointStateData()`.
+- **Request control**<br>
+  `client.TakeControl()` → [`dog->TakeControl()`](./07-02-robot-control.md#takecontrol). In `OnTakeControlAck()`, check for `ack.error_code == 0` to confirm that the request succeeded.
 
-### Callback registration {#callback-migration}
+### Connection recovery and data interpretation {#changes}
 
-Lines marked `−` show the old code and `+` marks the replacement. Keep the includes at the top of the file and define the receiver classes at file or namespace scope. Create the objects and register the callbacks inside your initialization function before `Connect()`.
+- **Recovery**<br>
+  One transport setting, `auto_reconnect` → separate policies for session recovery (`session_recovery.enabled`, on by default) and transport reconnection (`auto_reconnect`, off by default). Track [recovery events](./07-01-connection-and-device-info.md#recovery) with `client.SetConnectionStateHandler()`.
+- **Connection errors**<br>
+  Existing `Errc` handlers → add cases for `Errc::SessionLost` (`10005`, logical session lost) and `Errc::TransportLost` (`10006`, transport lost). After a successful recovery handshake and a fresh, valid `RobotState`, recheck ownership and task status. The application decides whether to resume tasks or resend commands.
+- **Device faults**<br>
+  `ActuatorOffline` changed in v1.0.0 (`1201` → `0x00121000`). Log the SDK version and decode [fault codes](./08-callbacks-data-types-and-status-reference.md#fault-codes) for that version.
+- **Joint feedback**<br>
+  High-level joint reports → high-level reports plus an optional [Lowlevel session](./07-02-robot-control.md#lowlevel). Lowlevel sends targets to UDP port `8083` and receives feedback on UDP port `8084`. After recovery, start a new Lowlevel session and check joint and IMU order with `dog->GetLowlevelMetadata()`.
 
-```diff
-  #include <memory>
-- #include "robot_sdk/sdk_client.hpp"
-+ #include "robot_sdk/dog_handler.hpp"  // Quadruped handler and callbacks
+### L2 capabilities and command defaults
 
-- struct Data : robot_sdk::IDataCallback { /* ... */ };
-- struct Ack : robot_sdk::IControlCallback { /* ... */ };
-+ struct Data : robot_sdk::IDogDataCallback {};    // State and sensor reports
-+ struct Ack : robot_sdk::IDogControlCallback {};  // Command acknowledgments
+- **Illuminance reporting**<br>
+  `SetLuxConfig()` for L2 models changed from supported → unsupported in the [v1.0.1 capability table](./07-sdk-api-reference.md#api-support-by-model). Remove this call from L2 initialization.
+- **Pose commands**<br>
+  The six fields in `PosControlCmd` change from no in-class initializers → a default of `0.0f`. Set the target [pose](./07-02-robot-control.md#posmove) explicitly. Also specify the [camera bitrate](./07-05-peripherals-and-camera.md#updatecamerabitrate), power channel and LED settings when sending those commands.
 
-  robot_sdk::SDKClient client;  // Keep connections and queries on client
-  auto data = std::make_shared<Data>();
-  auto ack = std::make_shared<Ack>();
-- client.SetDataCallback(data);
-- client.SetControlCallback(ack);
-+ auto dog = client.GetDogHandler();  // Use the same client
-+ dog->SetDataCallback(data);         // Register before Connect()
-+ dog->SetControlCallback(ack);       // Register command acknowledgments
+### Connection handshake, data callbacks and control requests {#call-paths}
+
+The first client to complete the handshake gains control automatically. The read-only example never requests control. Other clients that need control wait for the availability notification, then submit a request on a worker thread.
+
+<RobotSdkFlow />
+
+### v1.0.1 read-only example {#read-only-example}
+
+Save the code as `robot-state.cpp`. Build it and pass the robot IP address and UDP port (typically `8082`) as arguments. The program registers only a data callback and waits up to 5 seconds after the handshake. It returns `0` after receiving the first state and disconnecting cleanly, or `1` on connection failure, timeout or disconnect failure.
+
+::: details Show the read-only example source (C++17)
+```cpp
+<!--@include: ../../.vitepress/snippets/robot-state.cpp-->
 ```
+:::
 
-The empty classes highlight the base-class changes. Keep the callback implementations from your application. For complete v1.0.1 code, see [speed reporting and callback registration](./07-03-data-reporting.md#callback-registration) or the [minimal connection program](./06-sdk-quickstart.md#minimal-connection-program).
-
-### What changes in an application {#changes}
-
-| Area | v0.2.3 | v1.0.1 |
-| --- | --- | --- |
-| Connection and device queries | `client.Connect()`, `client.GetDeviceInfo()` | Keep these calls on [SDKClient](./07-01-connection-and-device-info.md#sdkclient). |
-| Quadruped methods | `client.TakeControl()` | Call [`dog->TakeControl()`](./07-02-robot-control.md#takecontrol). Check the acknowledgment to confirm ownership. |
-| Data and acknowledgments | `sdk_callback.hpp` | Implement [quadruped callbacks](./08-callbacks-data-types-and-status-reference.md#callback-model) declared in `dog_callback.hpp`. |
-| Recovery | `auto_reconnect` configures transport reconnection | [Session recovery](./07-01-connection-and-device-info.md#recovery) is enabled by default. Transport reconnection is opt-in. |
-| Fault logs | `ActuatorOffline` = `1201` | Use the new [fault code](./08-callbacks-data-types-and-status-reference.md#fault-codes) `0x00121000` and record the SDK version with the log. |
-| Model support | The old table listed `SetLuxConfig()` for L2 | The [v1.0.1 capability table](./07-sdk-api-reference.md#api-support-by-model) lists illuminance configuration as unsupported on L2 models. |
-| Command defaults | Several scalar fields had no in-class initializers | [Pose fields](./07-02-robot-control.md#posmove) default to zero. Set the [camera bitrate](./07-05-peripherals-and-camera.md#updatecamerabitrate), power channel and LED settings explicitly before sending. |
-| Joint data | High-level joint reports | [Lowlevel](./07-02-robot-control.md#lowlevel) adds a dedicated session, negotiated joint names, and combined joint and IMU feedback. |
+[Official quick_start.cpp example](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/quick_start.cpp) · [Speed reporting and callback registration](./07-03-data-reporting.md#callback-registration)
 
 ### Verify the upgrade {#verify-upgrade}
 

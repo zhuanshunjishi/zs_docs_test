@@ -1,13 +1,13 @@
 # Genisom L2 SDK Control Workflow
 
 <script setup>
-import OwnershipGif from '../../l2/.vitepress/theme/OwnershipGif.vue'
-import overviewLight from '../diagrams/control-ownership-overview.gif'
-import overviewDark from '../diagrams/control-ownership-overview-dark.gif'
-import sequenceLight from '../diagrams/control-ownership-sequence.gif'
-import sequenceDark from '../diagrams/control-ownership-sequence-dark.gif'
-import stateflowLight from '../diagrams/control-ownership-stateflow.gif'
-import stateflowDark from '../diagrams/control-ownership-stateflow-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import overviewLight from '../../.vitepress/theme/diagrams/control-ownership-overview-en-light.png'
+import overviewDark from '../../.vitepress/theme/diagrams/control-ownership-overview-en-dark.png'
+import sequenceLight from '../../.vitepress/theme/diagrams/control-ownership-sequence-en-light.png'
+import sequenceDark from '../../.vitepress/theme/diagrams/control-ownership-sequence-en-dark.png'
+import stateflowLight from '../../.vitepress/theme/diagrams/control-ownership-stateflow-en-light.png'
+import stateflowDark from '../../.vitepress/theme/diagrams/control-ownership-stateflow-en-dark.png'
 </script>
 
 [Documentation Overview](../index.md) | [SDK API Reference](./07-sdk-api-reference.md) | [Callbacks, Data Types, and Status](./08-callbacks-data-types-and-status-reference.md) | [Examples and Troubleshooting](./10-examples-and-troubleshooting.md)
@@ -18,8 +18,8 @@ Call `client.GetDogHandler()` to obtain the quadruped handler. Register [`IDogDa
 
 One client at a time holds regular control. The first client to complete the handshake acquires it. Later clients enter observer mode and can read state and fault reports. Software emergency stop remains available to observers. See [ownership rules](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/en/sdk_control_ownership_en.md).
 
-<OwnershipGif
-  diagram="overview" :light="overviewLight" :dark="overviewDark" :steps="7" :height="2008"
+<StaticDiagram
+  :light="overviewLight" :dark="overviewDark" :width="2304" :height="2320"
   alt="SDK-first and app-first connections side by side. After the app disconnects, the SDK waits for availability, requests control and checks the acknowledgment."
 />
 
@@ -37,15 +37,15 @@ One client at a time holds regular control. The first client to complete the han
 
 ### Control Handover Sequence
 
-<OwnershipGif
-  diagram="sequence" :light="sequenceLight" :dark="sequenceDark" :steps="10" :height="1722"
+<StaticDiagram
+  :light="sequenceLight" :dark="sequenceDark" :width="2304" :height="2068"
   alt="Ten steps between the SDK, robot and app. Stop regular commands on OnControlLost. OnControlAvailable allows a request and OnTakeControlAck reports the result."
 />
 
 ### Control Ownership State Transitions
 
-<OwnershipGif
-  diagram="stateflow" :light="stateflowLight" :dark="stateflowDark" :steps="6" :height="1492"
+<StaticDiagram
+  :light="stateflowLight" :dark="stateflowDark" :width="2320" :height="1800"
   alt="The SDK starts as controller or observer. A request leaves the SDK observing until granted. Denial, app takeover or confirmed release returns it to observer mode."
 />
 

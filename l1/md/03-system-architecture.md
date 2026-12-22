@@ -1,7 +1,6 @@
 # 硬件、软件与结构架构
 
 <script setup>
-import SdkTransport from '../.vitepress/theme/SdkTransport.vue'
 import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 </script>
 
@@ -84,9 +83,7 @@ import dimensionsImage from '../assets/images/dimensions/zsl-1-dimensions.png'
 
 ## 通信与连接
 
-<SdkTransport />
-
-HighLevel 通过 UDP 在开发机和机器人之间传送消息。LowLevel 在机器人本机通过共享内存交换电机命令和状态。查看[同一个关节在两套接口中的读法](./sdk-overview.md#same-joint)。
+HighLevel 通过 UDP 在开发机和机器人之间传送消息。LowLevel 在机器人本机通过共享内存交换电机命令和状态。查看[同一个关节在两套接口中的读法](./joint-map.md#legs)。
 
 ### HighLevel 通信结构
 
@@ -122,7 +119,7 @@ JSON 负责组织命令、角色、遥控量和状态字段，UDP 负责低延�
 
 ## 工程目录与静态库
 
-[查看 SDK 核心文件与代码联动图](./sdk-overview.md#files) · [追踪 LowLevel 关节字段](./lowlevel-files.md#trace)
+[HighLevel 示例的构建与依赖](./08-sdk-development-guide.md#dependencies) · [LowLevel 核心文件与代码联动](./lowlevel-files.md#files)
 
 [Genisom L1 SDK 仓库](https://github.com/zsibot/genisom_L1_sdk/tree/main)提供接口头文件、API 文档、预编译静态库和两个 HighLevel 示例。下图列出开发时常用的文件。
 

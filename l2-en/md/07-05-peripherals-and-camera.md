@@ -186,6 +186,7 @@ This example tracks a single LED command. `sendLed()` checks submission, then wa
 
 Before connecting, create `auto result = std::make_shared<LedResult>();` and register it with `dog->SetControlCallback(result)`. Use the result object for one request only. If your project already has a control callback, integrate the acknowledgment logic into that object.
 
+::: details Show C++ example
 ```cpp
 #include <chrono>
 #include <condition_variable>
@@ -248,6 +249,7 @@ bool sendLed(DogHandler& dog, const std::shared_ptr<LedResult>& result,
     return matches;
 }
 ```
+:::
 
 After confirming ownership and receiving the manual-mode acknowledgment for [`SetLedAutoMode(false)`](#setledautomode), request an orange blink from the application thread. Check the physical LEDs even if the acknowledgment matches.
 

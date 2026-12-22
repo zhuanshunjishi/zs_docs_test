@@ -3,11 +3,10 @@
 [返回文档总览](../index.md) | [M1 SDK 快速开始](./04-sdk-quickstart.md)
 
 <script setup>
-import SdkMigration from '../.vitepress/theme/SdkMigration.vue'
-import ArchitectureComparison from '../.vitepress/theme/ArchitectureComparison.vue'
+import RobotSdkFlow from '../../.vitepress/theme/RobotSdkFlow.vue'
 </script>
 
-[查看 v1.0.1 变化](#sdk-migration) · [对照 C++ 代码](#quick-start-diff)
+[查看 v1.0.1 变化](#sdk-migration) · [v1.0.1 只读示例](#read-only-example)
 
 ## 版本对应表
 
@@ -185,66 +184,51 @@ import ArchitectureComparison from '../.vitepress/theme/ArchitectureComparison.v
 
 ## 从 v0.2.3 迁移到 v1.0.1 {#sdk-migration}
 
-**已有 M1 项目先改哪一处？** 先找到创建 `SDKClient` 和注册回调的代码。连接管理留在 `SDKClient`，通过 `client.GetDogHandler()` 取得四足业务接口。再把数据上报、控制权、运动、外设和任务相关调用移到 `DogHandler`，使用新版头文件和动态库重新编译、链接。
+先按[版本对应表](#版本对应表)核对机器人系统版本，再按 **v0.2.3 → v1.0.1** 修改代码，最后用同一份 v1.0.1 开发包中的头文件和动态库重新编译、链接。
 
-- **v0.2.3**　连接、回调注册和四足业务方法都在 `SDKClient` 上。
-- **v1.0.0**　按机型拆分业务接口。M1 使用 `DogHandler`，四足回调基类和设备故障码也随之调整。
-- **v1.0.1**　增加连接状态事件、逻辑会话恢复和内置 Lowlevel 关节接口。
+### 四足接口与回调注册 {#quick-start-diff}
 
-<ArchitectureComparison />
+- **更换头文件**<br>
+  `robot_sdk/sdk_client.hpp` → `robot_sdk/dog_handler.hpp`。单独引用回调声明时，`sdk_callback.hpp` → `dog_callback.hpp`。
+- **取得四足接口（v1.0.0 起）**<br>
+  直接调用 `SDKClient` 的四足方法 → 用 `auto dog = client.GetDogHandler();` 取得 `DogHandler`，通过 `dog` 调用运动、外设和任务接口。使用 `dog` 期间保持 `client` 存活。`Connect()`、`GetDeviceInfo()` 和 `Disconnect()` 仍由 [`SDKClient`](./06-01-connection-and-device-info.md#sdkclient) 调用。
+- **注册数据回调**<br>
+  基类 `IDataCallback` → `IDogDataCallback`，注册语句 `client.SetDataCallback(data)` → `dog->SetDataCallback(data)`。
+- **注册控制应答回调**<br>
+  基类 `IControlCallback` → `IDogControlCallback`，注册语句 `client.SetControlCallback(ctrl)` → `dog->SetControlCallback(ctrl)`。在 `Connect()` 前完成所需的[回调注册](./07-callbacks-data-types-and-status-reference.md#回调模型)。
+- **配置关节上报**<br>
+  `client.SetJointStateConfig(true)` → `dog->SetJointStateConfig(true)`。继续通过 `OnJointStateData()` 接收上报。
+- **申请控制权**<br>
+  `client.TakeControl()` → [`dog->TakeControl()`](./06-02-robot-control.md#takecontrol)。在 `OnTakeControlAck()` 中检查 `ack.error_code`，值为 `0` 表示申请成功。
 
-### 同一个调用，两个版本怎么写 {#call-paths}
+### 连接恢复与数据解析 {#migration-checks}
 
-切换下方的调用场景，查看每一步由哪个对象负责。
+- **断线恢复**<br>
+  仅配置传输重连 → 分别配置逻辑会话恢复（`session_recovery.enabled` 默认开启）和传输重连（`auto_reconnect` 默认关闭）。用 `client.SetConnectionStateHandler()` 监听[恢复进度](./06-01-connection-and-device-info.md#recovery)。
+- **连接错误**<br>
+  原有 `Errc` 错误码 → 新增 `Errc::SessionLost`（`10005`，逻辑会话失效）和 `Errc::TransportLost`（`10006`，传输失效）。重新握手成功并收到新的有效 `RobotState` 后，再核对控制权和任务状态。应用需自行决定是否恢复任务或重新发送命令。
+- **设备故障码**<br>
+  `ActuatorOffline` 的码值在 v1.0.0 中变更（`1201` → `0x00121000`）。日志中记录 SDK 版本，按对应版本的[故障码](./07-callbacks-data-types-and-status-reference.md#fault-codes)解析告警。
+- **关节反馈**<br>
+  高层关节上报 → 高层上报或独立的 [Lowlevel 会话](./09-lowlevel.md#joint-map)。Lowlevel 通过 UDP `8083` 下发关节目标，通过 UDP `8084` 接收反馈。连接恢复后需重新建立 Lowlevel 会话，通过 `dog->GetLowlevelMetadata()` 核对本次关节和 IMU 的顺序。
 
-<SdkMigration />
+### 连接握手、数据回调与控制权申请 {#call-paths}
 
-### 旧项目需要改哪些地方 {#migration-checks}
+首个完成握手的客户端自动获得控制权。只读示例无需主动申请。其他客户端需要控制机器人时，先等待控制权可用通知，再由工作线程申请。
 
-<div class="m1-migration-checks">
+<RobotSdkFlow />
 
-| 检查项 | v0.2.3 | v1.0.1 |
-| --- | --- | --- |
-| 连接和查询 | `client.Connect()`、`client.GetDeviceInfo()` | 仍由 `SDKClient` 调用。可用 `SetConnectionStateHandler()` 监听状态变化 |
-| 回调基类 | `IDataCallback`、`IControlCallback` | `IDogDataCallback`、`IDogControlCallback` |
-| 回调注册 | `client.SetDataCallback()` 和 `client.SetControlCallback()` | 在 `dog` 上调用 `SetDataCallback()` 和 `SetControlCallback()` |
-| 控制与上报 | `client.TakeControl()`、`client.SetJointStateConfig()` | `dog->TakeControl()`、`dog->SetJointStateConfig()` |
-| 连接恢复 | 用 `auto_reconnect` 配置传输重连 | 逻辑会话恢复默认开启，传输自动重连默认关闭。恢复成功需重新握手并收到新的有效 `RobotState` |
-| SDK 错误 | 连接和命令调用错误由 `Errc` 表示 | 新增 `SessionLost`（10005）与 `TransportLost`（10006），分别表示逻辑会话和传输失效 |
-| 设备故障码 | 例如 `ActuatorOffline` 为 `1201` | 同一故障改为 `0x00121000`。按新版 `FaultCode` 更新日志解析、告警规则和历史数据映射 |
-| 关节数据 | 通过 `OnJointStateData()` 接收关节状态 | 保留高层上报，增加独立的 Lowlevel 会话。关节与 IMU 顺序按当次会话的 `GetLowlevelMetadata()` 解析 |
+### v1.0.1 只读示例 {#read-only-example}
 
-</div>
+将以下代码保存为 `robot-state.cpp`，编译后依次传入机器人 IP 和 UDP 端口（通常为 `8082`）。程序只注册数据回调，握手成功后最多等待 5 秒。收到首帧并正常断开时返回 `0`，连接失败、等待超时或断开失败时返回 `1`。
 
-**恢复连接后**，应用应核对最新状态和控制权。若之前使用 Lowlevel，需重新建立低层会话并读取元数据。SDK 不会自动重放运动命令或恢复业务任务。
-
-### 对照首个只读示例 {#quick-start-diff}
-
-下方以 [`quick_start.cpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/quick_start.cpp) 的数据回调为起点，补充控制应答的迁移写法。`−` 为原代码，`+` 为替换行。头文件和类定义放在文件顶部，注册语句放在初始化函数内、`Connect()` 之前。
-
-```diff
-  #include <memory>
-- #include "robot_sdk/sdk_client.hpp"
-+ #include "robot_sdk/dog_handler.hpp"  // 四足机器人接口及回调声明
-
-- struct Data : robot_sdk::IDataCallback { /* ... */ };
-- struct Ack : robot_sdk::IControlCallback { /* ... */ };
-+ struct Data : robot_sdk::IDogDataCallback {};    // 接收状态和传感器数据
-+ struct Ack : robot_sdk::IDogControlCallback {};  // 接收控制应答
-
-  robot_sdk::SDKClient client;  // 连接与设备查询仍由 client 负责
-  auto data = std::make_shared<Data>();
-  auto ack = std::make_shared<Ack>();
-- client.SetDataCallback(data);
-- client.SetControlCallback(ack);
-+ auto dog = client.GetDogHandler();  // 从同一客户端取得 DogHandler
-+ dog->SetDataCallback(data);         // 在连接前注册数据回调
-+ dog->SetControlCallback(ack);       // 在连接前注册应答回调
+::: details 展开只读示例源码（C++17）
+```cpp
+<!--@include: ../../.vitepress/snippets/robot-state.cpp-->
 ```
+:::
 
-示例用空类突出基类和注册位置的变化。迁移时保留业务回调实现。完整示例见[速度上报与回调注册](./06-03-data-reporting.md#speed-measurement)。
-
-[旧版只读示例](https://github.com/zsibot/genisom_robot_sdk/blob/v0.2.3/example/quick_start.cpp) · [新版只读示例](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/quick_start.cpp) · [四足接口声明](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_handler.hpp) · [连接恢复说明](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/docs/zh/sdk_connection_zh.md)
+[官方只读示例 quick_start.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/example/quick_start.cpp) · [速度上报与回调注册](./06-03-data-reporting.md#speed-measurement)
 
 ### 升级后如何核对 {#verify-upgrade}
 

@@ -4,7 +4,7 @@
 
 ## About This Documentation
 
-This guide covers the Genisom M1 series. Read [Operation and Maintenance](./md/02-operation-and-maintenance.md) before first use. For mounting drawings, models, and example code, see [Downloads](./md/downloads.md).
+This guide covers the Genisom M1 series. Read [Operation and Maintenance](./md/02-operation-and-maintenance.md) before first use. For mounting drawings, models, and SDK archives, see [Downloads](./md/downloads.md).
 
 This guide uses [Robot SDK v1.0.1](./md/sdk-version-compatibility.md#sdk-migration). [`SDKClient`](./md/06-01-connection-and-device-info.md#sdkclient) handles connections and version queries. Obtain the [quadruped handler](./md/06-sdk-api-reference.md#sdk-versions) with `client.GetDogHandler()`. Register the data callback on that handler before connecting to receive the first state report.
 
@@ -31,7 +31,7 @@ This guide uses [Robot SDK v1.0.1](./md/sdk-version-compatibility.md#sdk-migrati
 | [1. Product introduction and specifications](./md/01-product-introduction-and-specifications.md) | Design, specifications, sensors, and software capabilities by model | When choosing a model or learning about the product |
 | [2. Operation and maintenance](./md/02-operation-and-maintenance.md) | Preparation, power, remote control, motion modes, safety, battery replacement, charging, and maintenance | Before first use |
 | [3. System components, hardware interfaces, and mechanical design](./md/03-system-components-and-hardware-interfaces.md) | System components, networking, the expansion compartment, video interfaces, [aviation connector pinouts](./md/03-system-components-and-hardware-interfaces.md#aviation-connector-pinouts), [mounting drawings, payload references, and the exterior model](./md/03-system-components-and-hardware-interfaces.md#payload-model-downloads), and the [M1 URDF model](https://github.com/zsibot/genisom_model/tree/main/genisom_m1) | Before connecting to the network or installing a payload |
-| [Downloads](./md/downloads.md) | SDK archives, examples, headers, URDF, dimensions, and exterior models | When setting up a project or locating design files |
+| [Downloads](./md/downloads.md) | SDK archives, repositories, URDF, dimensions, and exterior models | When setting up a project or locating design files |
 | [Genisom M1 System and SDK Version Compatibility](./md/sdk-version-compatibility.md) | RK3588, app, SDK, S100, and Orin NX compatibility, plus [migration from v0.2.3 to v1.0.1](./md/sdk-version-compatibility.md#sdk-migration) | When checking component versions or choosing an SDK |
 | [4. M1 SDK quickstart](./md/04-sdk-quickstart.md) | Development environment, SDK layout, connection, building and running examples, and custom projects | Before running the SDK for the first time |
 | [5. Genisom M1 SDK Control Workflow](./md/05-sdk-control-flow-and-task-handling.md) | Call results, synchronous and asynchronous calls, control ownership, and switching between remote and idle states | Before writing a control application |

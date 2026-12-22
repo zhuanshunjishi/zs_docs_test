@@ -2,7 +2,7 @@
 
 ## Missing shared memory or read permission {#source}
 
-Confirm that the shell is on the robot’s motion computer. Check `/dev/shm/spline_shm` there and verify that the firmware supplies the SPLINE service, the service is running and the login account has read access. The matching service provides the object. [Environment checks](./lowlevel-setup.md#check)
+Confirm that the shell is on the robot’s motion computer. Check `/dev/shm/spline_shm` there and verify that the firmware supplies the SPLINE service, the service is running and the login account has read access. The matching service provides the object. [Environment checks](./lowlevel-overview.md#check)
 
 ## Unexpected or unchanging joint feedback {#readings}
 
@@ -20,4 +20,4 @@ Indices locate feedback in each data structure. Keep the physical side fixed and
 
 ## Model zero and the physical reading differ {#zero}
 
-Check units, joint name, the geometry at A and the direction of change at B. Raw values and model angles use different references. See the [front right ABAD example](./lowlevel-zero.md#example).
+Check units, joint name, the geometry at A and the direction of change at B. Raw values and model angles use different references. See the [front right ABAD example](./joint-map.md#example).

@@ -115,16 +115,17 @@
 | 函数名 | `SetRemote` |
 | 函数原型 | `void SetRemote(const std::array<float32_t, 4> &joy_stick, const std::array<float32_t, 14> &button)` |
 | 功能概述 | 发送连续运动输入和按键状态 |
-| 参数 | `joy_stick` 的 4 个值依次为前后、旋转、左右平移、头部角度。`button` 包含 14 个按钮值 |
+| 参数 | `joy_stick` 的 4 个值依次为前后、左右、旋转、头部角度。`button` 包含 14 个按钮值 |
 | 返回值 | 无 |
 | 备注 | 摇杆绝对值大于 1 时会自动归一化到 `[-1, 1]`。停止运动时发送全 0 摇杆值 |
 
-上表按开源 SDK 的[接口定义](https://github.com/zsibot/genisom_L1_sdk/blob/main/docs/zh/api.md#L84)和[通信协议](https://github.com/zsibot/genisom_L1_sdk/blob/main/docs/protocol/protocol.md#L42-L45)排列。在[平衡站立模式](./06-02-real-time-sensor-data.md#controlmode)下控制头部姿态时，请按对应机型和固件的说明核对输入含义。
+上表采用 L1 V0.1 基准版的摇杆顺序。使用[公开 SDK（f7ccbf3）](https://github.com/zsibot/genisom_L1_sdk/blob/f7ccbf393e96f1205af8cce8070c5886f9641428/docs/zh/api.md#L84)时，请核对该版本第 2、3 项的定义，两项顺序与上表相反。在[平衡站立模式](./06-02-real-time-sensor-data.md#controlmode)下控制头部姿态时，请按对应机型和固件的说明核对输入含义。
 
-在 [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L108-L144) 和 [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L87-L123) 中，示例按终端收到的字符处理输入。**按 `c` 发送全零摇杆值。** 松开方向键时，请勿依赖自动归零。开发自己的应用时，应单独实现输入超时处理。
+**仅在 V0.1 基准版配套键盘示例中**，连续 200 ms 未收到方向键（`w`、`s`、`a`、`d`、`q`、`e`）输入时，示例会自动发送全零摇杆值。按 `c` 可立即发送全零摇杆值。自行开发应用时，需在程序中实现输入超时归零。
 
 以下代码片段演示应用中的 `SetRemote()` 调用。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"
 #include <array>
@@ -162,6 +163,7 @@ int main()
     return robot.GetFunctionMode() == FunctionMode::FM_REMOTE ? 0 : 2;
 }
 ```
+:::
 
 ## 推荐调用顺序
 

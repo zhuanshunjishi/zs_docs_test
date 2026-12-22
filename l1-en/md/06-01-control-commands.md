@@ -115,16 +115,17 @@ After requesting control, use `GetFunctionMode()` ([speed and mode queries](./06
 | Function Name | `SetRemote` |
 | Function Prototype | `void SetRemote(const std::array<float32_t, 4> &joy_stick, const std::array<float32_t, 14> &button)` |
 | Function Overview | Send continuous movement input and key-button status |
-| Parameters | The four `joy_stick` values are forward/backward, rotation, lateral movement and head angle, in that order. `button` contains 14 button values. |
+| Parameters | The four `joy_stick` values are forward/backward, left/right, rotation, and head angle, in that order. `button` contains 14 button values. |
 | Return value | None |
 | Notes | Joystick values with an absolute value greater than 1 are automatically normalized to `[-1, 1]`. Send `0` for all joystick axes to stop motion. |
 
-The order above follows the public [SDK protocol](https://github.com/zsibot/genisom_L1_sdk/blob/main/docs/protocol/protocol.md#L42-L45). For head orientation in [balance standing mode](./06-02-real-time-sensor-data.md#controlmode), check the input mapping for your model and firmware.
+The table follows the L1 V0.1 reference documentation. The [public SDK at f7ccbf3](https://github.com/zsibot/genisom_L1_sdk/blob/f7ccbf393e96f1205af8cce8070c5886f9641428/docs/protocol/protocol.md#L42-L45) lists the second and third axes in the opposite order. Check the mapping for your SDK version. For head orientation in [balance standing mode](./06-02-real-time-sensor-data.md#controlmode), check the input mapping for your model and firmware.
 
-The [remote_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/remote_control.cpp#L108-L144) and [sdk_control.cpp](https://github.com/zsibot/genisom_L1_sdk/blob/main/example/sdk_control.cpp#L87-L123) examples process characters received from the terminal. **Press `c` to send zero on all joystick axes.** Avoid relying on key release to reset the input. Implement input timeout handling in your own application.
+**The 200 ms timeout applies only to the keyboard example supplied with the V0.1 reference version.** After 200 ms without input from `w`, `s`, `a`, `d`, `q`, or `e`, that example sends zero on all four axes. Press `c` to send zeros immediately. Implement an input timeout that resets all axes to zero in your own application.
 
 The following code illustrates how an application calls `SetRemote()`.
 
+::: details Show C++ example
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"
 #include <array>
@@ -162,6 +163,7 @@ int main()
     return robot.GetFunctionMode() == FunctionMode::FM_REMOTE ? 0 : 2;
 }
 ```
+:::
 
 ## Recommended Call Order
 
