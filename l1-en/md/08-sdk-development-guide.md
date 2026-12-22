@@ -124,7 +124,7 @@ reset
 | Development goal | Interface | Where to run it | Starting point |
 | --- | --- | --- | --- |
 | Read state, change posture, supply continuous motion input, and control tasks | HighLevel `ZsibotExecutor` ([executor setup](./06-01-control-commands.md#create-sdk-executor)) | Linux development computer running on x86_64 or aarch64 | Start with the official HighLevel examples |
-| Read raw motor feedback and check joint zero | [LowLevel shared memory](./lowlevel-overview.md) | Onboard motion computer | [Check the header and data source](./lowlevel-setup.md#build) |
+| Read raw motor feedback and check joint zero | [LowLevel shared memory](./lowlevel-overview.md) | Onboard motion computer | [Check the header and data source](./lowlevel-overview.md#build) |
 
 ## Build and header dependencies {#dependencies}
 

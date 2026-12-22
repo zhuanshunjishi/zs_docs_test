@@ -51,12 +51,12 @@ genisom_robot_sdk-1.0.1/
 
 | File or Directory | Purpose |
 | --- | --- |
-| [`sdk_client.hpp`](./downloads.md#source) | [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient), connections, device queries, and handler access |
-| [`dog_handler.hpp`](./downloads.md#source) | [`DogHandler`](./07-sdk-api-reference.md#sdk-versions), quadruped methods and callback registration |
-| [`dog_callback.hpp`](./downloads.md#source) | [`IDogDataCallback` and `IDogControlCallback`](./08-callbacks-data-types-and-status-reference.md#callback-model) |
-| [`sdk_connection.hpp`](./downloads.md#source) | Connection states and automatic reconnection settings |
-| [`sdk_error.hpp`](./downloads.md#source) | SDK-specific error codes |
-| [`sdk_type.hpp`](./downloads.md#source) | Enumerations, states, and data structures |
+| [`sdk_client.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_client.hpp) | [`SDKClient`](./07-01-connection-and-device-info.md#sdkclient), connections, device queries, and handler access |
+| [`dog_handler.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_handler.hpp) | [`DogHandler`](./07-sdk-api-reference.md#sdk-versions), quadruped methods and callback registration |
+| [`dog_callback.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/dog_callback.hpp) | [`IDogDataCallback` and `IDogControlCallback`](./08-callbacks-data-types-and-status-reference.md#callback-model) |
+| [`sdk_connection.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_connection.hpp) | Connection states and automatic reconnection settings |
+| [`sdk_error.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_error.hpp) | SDK-specific error codes |
+| [`sdk_type.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp) | Enumerations, states, and data structures |
 | `lib/x86_64` | Shared library for x86_64 Linux |
 | `lib/aarch64` | Shared library for ARM64 Linux |
 | `example` | Buildable C++ examples |
@@ -176,6 +176,7 @@ In [quick_start.cpp](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/exa
 ## Minimal Connection Program
 
 Save the code below as `l2_demo/main.cpp` and follow the [CMake project instructions](#creating-a-cmake-project). After the handshake, the program reads the device type and serial number with [`GetDeviceInfo()`](./07-01-connection-and-device-info.md#version-and-device-information), retrieves the robot system version with [`SystemVersion()`](./07-01-connection-and-device-info.md#version-and-device-information), and disconnects.
+::: details Show C++ example
 ```cpp
 #include <iostream>
 #include "robot_sdk/sdk_client.hpp"
@@ -204,6 +205,7 @@ int main(int argc, char** argv) {
     return 0;
 }
 ```
+:::
 
 ## Creating a CMake Project
 

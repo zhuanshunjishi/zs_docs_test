@@ -210,6 +210,7 @@ std::error_code SetSpeed(
 
 本例只验证控制权交接，程序不会发送运动命令。同步调用和等待都在应用线程执行。表中的时限由示例自行设置。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <chrono>
 #include <condition_variable>
@@ -301,6 +302,7 @@ int main(int argc, char** argv) {
     return ok && !ec ? 0 : 1;
 }
 ```
+:::
 
 ## Lowlevel 关节控制 {#lowlevel}
 

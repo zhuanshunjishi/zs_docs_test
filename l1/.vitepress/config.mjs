@@ -1,16 +1,26 @@
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
 import { buildLinkPreviews } from '../../.vitepress/build-link-previews.mjs'
+import { buildArchive } from '../../.vitepress/build-archive.mjs'
 import previews from './theme/LinkPreviewPages.json'
+
+// Both languages use the same assets, including Windows checkouts without symlinks.
+const assets = fileURLToPath(new URL('../assets/', import.meta.url)).replaceAll('\\', '/')
 
 export default defineConfig({
   lang: 'zh-CN',
   title: '智身钢镚L1 SDK 开发文档',
   description: '钢镚L1 系列的使用指南、SDK 开发说明和接口参考',
   base: docsBase('l1'),
+  vite: {
+    resolve: {
+      alias: [{ find: /^(?:\.\/)?\.{1,2}\/assets\/images\//, replacement: assets + 'images/' }],
+    },
+  },
   // 中英文原稿保留在本地，站点构建及搜索排除这两篇。
   srcExclude: ['md/l1-zero-case.md', 'md/11-l1-base-secondary-development.md'],
   markdown: {
@@ -25,21 +35,22 @@ export default defineConfig({
     }],
   },
   async buildEnd(config) {
-    const { srcDir, outDir } = config
+    const { outDir } = config
     // 保留直接下载和点击产品图时使用的原文件路径。
     await Promise.all(
       ['downloads', 'images/products'].map((directory) =>
-        cp(join(srcDir, 'assets', directory), join(outDir, 'assets', directory), {
+        cp(join(assets, directory), join(outDir, 'assets', directory), {
           recursive: true,
         }),
       ),
     )
     await buildLinkPreviews(config, previews[config.site.lang === 'en' ? 'l1-en' : 'l1'])
+    await buildArchive(config)
   },
   themeConfig: {
     nav: docsNav('l1'),
     sidebar: [
-      { text: '首页', link: '/' },
+      { text: 'L1 文档首页', link: '/', docFooterText: '首页' },
       {
         text: '产品与配件',
         items: [
@@ -61,7 +72,7 @@ export default defineConfig({
           { text: '硬件、软件与结构架构', link: '/md/03-system-architecture' },
           {
             text: 'HighLevel 开发',
-            collapsed: true,
+            collapsed: false,
             items: [
               { text: 'SDK 开发与运行指南', link: '/md/08-sdk-development-guide' },
               { text: '官方示例使用说明', link: '/md/09-official-examples' },
@@ -72,13 +83,9 @@ export default defineConfig({
             text: 'LowLevel 开发',
             collapsed: false,
             items: [
-              { text: 'LowLevel 开发概述', link: '/md/lowlevel-overview' },
-              { text: '开发环境与部署', link: '/md/lowlevel-setup' },
+              { text: 'LowLevel 开发概述与环境准备', link: '/md/lowlevel-overview' },
               { text: '工程目录与核心文件', link: '/md/lowlevel-files' },
-              { text: '数据结构与接口说明', link: '/md/lowlevel-interfaces' },
-              { text: '关节编号与索引对照', link: '/md/joint-map' },
-              { text: '关节状态读取', link: '/md/lowlevel-state' },
-              { text: '关节零位测定与排查', link: '/md/lowlevel-zero' },
+              { text: '关节映射、状态读取与零位测定', link: '/md/joint-map' },
               { text: '常见问题', link: '/md/lowlevel-faq' },
             ],
           },

@@ -131,6 +131,7 @@ sudo apt install -y python3-opencv
 
 ### Python Example
 
+::: details Show Python example
 ```python
 import os
 import time
@@ -179,6 +180,7 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+:::
 
 Press `q` to exit the script. Support for `CAP_PROP_BUFFERSIZE` ([OpenCV buffer property](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html#:~:text=CAP_PROP_BUFFERSIZE)) depends on your OpenCV and FFmpeg backend. If latency keeps increasing, try the GStreamer pipeline in the next section.
 
@@ -196,6 +198,7 @@ Look for `GStreamer: YES` in the output. If it shows `NO`, your OpenCV build can
 
 ### Python Example
 
+::: details Show Python example
 ```python
 import cv2
 
@@ -233,6 +236,7 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+:::
 
 `drop=true max-buffers=1` ([GStreamer queue properties](https://gstreamer.freedesktop.org/documentation/app/appsink.html#appsink:max-buffers)) drops queued frames so real-time display and vision processing can work with recent frames.
 

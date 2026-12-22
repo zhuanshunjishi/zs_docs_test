@@ -1,13 +1,13 @@
 # Genisom M1 SDK Control Workflow
 
 <script setup>
-import OwnershipGif from '../../m1/.vitepress/theme/OwnershipGif.vue'
-import overviewLight from '../diagrams/control-ownership-overview.gif'
-import overviewDark from '../diagrams/control-ownership-overview-dark.gif'
-import sequenceLight from '../diagrams/control-ownership-sequence.gif'
-import sequenceDark from '../diagrams/control-ownership-sequence-dark.gif'
-import stateflowLight from '../diagrams/control-ownership-stateflow.gif'
-import stateflowDark from '../diagrams/control-ownership-stateflow-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import overviewLight from '../../.vitepress/theme/diagrams/control-ownership-overview-en-light.png'
+import overviewDark from '../../.vitepress/theme/diagrams/control-ownership-overview-en-dark.png'
+import sequenceLight from '../../.vitepress/theme/diagrams/control-ownership-sequence-en-light.png'
+import sequenceDark from '../../.vitepress/theme/diagrams/control-ownership-sequence-en-dark.png'
+import stateflowLight from '../../.vitepress/theme/diagrams/control-ownership-stateflow-en-light.png'
+import stateflowDark from '../../.vitepress/theme/diagrams/control-ownership-stateflow-en-dark.png'
 </script>
 
 [Documentation overview](../index.md) | [M1 SDK quickstart](./04-sdk-quickstart.md) | [SDK API reference](./06-sdk-api-reference.md) | [Callbacks, data types, and status reference](./07-callbacks-data-types-and-status-reference.md)
@@ -77,8 +77,8 @@ Keep [SDK callbacks](./07-callbacks-data-types-and-status-reference.md#threads) 
 
 Only one client holds ordinary control at a time. Observers can receive state and fault data and use the [software emergency stop](./06-02-robot-control.md#softemergencystop). `RobotState::control_source` identifies the source category. When multiple SDK processes connect, `CTRL_SOURCE_SDK` alone cannot identify the owner.
 
-<OwnershipGif
-  diagram="overview" :light="overviewLight" :dark="overviewDark" :steps="7" :height="2008"
+<StaticDiagram
+  :light="overviewLight" :dark="overviewDark" :width="2304" :height="2320"
   alt="SDK-first and app-first connections side by side. After the app disconnects, the SDK waits for availability, requests control and checks the acknowledgment."
 />
 
@@ -97,15 +97,15 @@ The gateway can still reject the SDK request if the app stays connected after re
 
 ### Control handover sequence {#handover}
 
-<OwnershipGif
-  diagram="sequence" :light="sequenceLight" :dark="sequenceDark" :steps="10" :height="1722"
+<StaticDiagram
+  :light="sequenceLight" :dark="sequenceDark" :width="2304" :height="2068"
   alt="Ten steps between the SDK, robot and app. Stop regular commands on OnControlLost. OnControlAvailable allows a request and OnTakeControlAck reports the result."
 />
 
 ### SDK Control States
 
-<OwnershipGif
-  diagram="stateflow" :light="stateflowLight" :dark="stateflowDark" :steps="6" :height="1492"
+<StaticDiagram
+  :light="stateflowLight" :dark="stateflowDark" :width="2320" :height="1800"
   alt="The SDK starts as controller or observer. A request leaves the SDK observing until granted. Denial, app takeover or confirmed release returns it to observer mode."
 />
 

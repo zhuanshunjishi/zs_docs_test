@@ -131,6 +131,7 @@ sudo apt install -y python3-opencv
 
 ### Python 示例
 
+::: details 展开 Python 示例源码
 ```python
 import os
 import time
@@ -179,6 +180,7 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+:::
 
 运行脚本后按 `q` 退出。`CAP_PROP_BUFFERSIZE`（[OpenCV 缓冲属性](https://docs.opencv.org/4.x/d4/d15/group__videoio__flags__base.html#:~:text=CAP_PROP_BUFFERSIZE)） 是否生效取决于当前 OpenCV 和 FFmpeg 后端；出现画面累积延迟时，可改用下一节的 GStreamer 管道。
 
@@ -196,6 +198,7 @@ python3 -c "import cv2; print(cv2.getBuildInformation())" | grep GStreamer
 
 ### Python 示例
 
+::: details 展开 Python 示例源码
 ```python
 import cv2
 
@@ -233,6 +236,7 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+:::
 
 `drop=true max-buffers=1`（[GStreamer 缓冲队列](https://gstreamer.freedesktop.org/documentation/app/appsink.html#appsink:max-buffers)） 会丢弃积压帧，适合优先保证实时性的显示和视觉处理场景。
 

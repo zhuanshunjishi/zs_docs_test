@@ -1,0 +1,85 @@
+/* Leave room for the logo, document title and SDK version above the mobile breakpoint. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .VPNavBar .VPNavBarSearch {
+    padding-left: 12px;
+  }
+
+  .VPNavBar .VPNavBarMenu :is(.VPNavBarMenuLink, .docs-version) {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBar .wrapper {
+    padding-inline: 16px;
+  }
+
+  .VPNavBar .VPNavBarTitle .title {
+    font-size: 14px;
+    line-height: 16px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 879px) {
+  .VPNavBar .DocSearch-Button-Keys {
+    display: none;
+  }
+
+  .VPNavBar .DocSearch-Button-Placeholder {
+    padding-right: 0;
+  }
+}
+
+/* VitePress wraps the standalone home link in its own untitled group.
+   Keep its place in the page sequence for the Previous and Next links. */
+#VPSidebarNav > .group:first-of-type + .group {
+  border-top: 0;
+}
+
+@media (min-width: 960px) {
+  #VPSidebarNav > .group:first-of-type {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .Layout > .VPSidebar {
+    padding-top: 16px;
+  }
+
+  #VPSidebarNav > .group:first-of-type > .level-0 {
+    padding-bottom: 0;
+  }
+
+  #VPSidebarNav > .group:first-of-type + .group {
+    padding-top: 8px;
+  }
+
+  #VPSidebarNav > .group:first-of-type .link {
+    gap: 9px;
+    min-height: 40px;
+    color: var(--vp-c-text-2);
+  }
+
+  #VPSidebarNav > .group:first-of-type .link::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-left: 3px;
+    border-left: 1.5px solid;
+    border-bottom: 1.5px solid;
+    transform: rotate(45deg);
+  }
+
+  #VPSidebarNav > .group:first-of-type .link:hover,
+  #VPSidebarNav > .group:first-of-type .link:focus-visible,
+  #VPSidebarNav > .group:first-of-type .is-active .link {
+    color: var(--vp-c-brand-1);
+  }
+
+  #VPSidebarNav > .group:first-of-type .link .text {
+    color: inherit;
+    font-weight: 500;
+  }
+}

@@ -42,6 +42,7 @@ SDK 在会话获准后启动接收线程。回调只复制数据或更新标志�
 
 下面的校验函数在应用工作线程中使用。传入同一会话的元数据和反馈快照，验证长度、顺序、名称唯一性及关节位置和速度的有限性。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <cmath>
 #include <string>
@@ -75,6 +76,7 @@ bool matchesLayout(const robot_sdk::LowlevelMetadata& meta,
     return true;
 }
 ```
+:::
 
 校验通过后，还需要核对数据时效、关节使能、错误状态及本次调试条件。`sequence` 是会回绕的帧序号。用单调时钟记录本机接收时间，并在新会话开始时清空上次的快照。
 

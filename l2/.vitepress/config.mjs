@@ -4,6 +4,7 @@ import { defineConfig } from 'vitepress'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
 import { buildLinkPreviews } from '../../.vitepress/build-link-previews.mjs'
+import { buildArchive } from '../../.vitepress/build-archive.mjs'
 import { readPreviewPages } from './preview-pages.mjs'
 
 const base = docsBase('l2')
@@ -19,11 +20,12 @@ export default defineConfig({
       recursive: true,
     })
     await buildLinkPreviews(config, await readPreviewPages(srcDir))
+    await buildArchive(config)
   },
   themeConfig: {
     nav: docsNav('l2'),
     sidebar: [
-      { text: '首页', link: '/' },
+      { text: 'L2 文档首页', link: '/', docFooterText: '首页' },
       {
         text: '产品与设备',
         items: [

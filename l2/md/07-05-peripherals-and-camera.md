@@ -186,6 +186,7 @@ struct LedCommand {
 
 连接前创建 `auto result = std::make_shared<LedResult>();`，在四足处理器上调用 `dog->SetControlCallback(result)`。本例的 `result` 只对应一次请求。若工程已有控制回调，将应答处理合并到现有对象中。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <chrono>
 #include <condition_variable>
@@ -248,6 +249,7 @@ bool sendLed(DogHandler& dog, const std::shared_ptr<LedResult>& result,
     return matches;
 }
 ```
+:::
 
 确认控制权并收到 [`SetLedAutoMode(false)`](#setledautomode) 的手动模式应答后，在应用线程中请求橙色闪烁。应答字段匹配后还要观察设备灯效。
 

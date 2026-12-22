@@ -4,8 +4,7 @@
       "title": "下载汇总",
       "topics": [
         "模型与技术资料",
-        "代码仓库",
-        "示例源码与构建文件"
+        "代码仓库"
       ],
       "anchors": {
         "下载汇总": {
@@ -19,22 +18,10 @@
         "repositories": {
           "title": "代码仓库",
           "index": 2
-        },
-        "examples": {
-          "title": "示例源码与构建文件",
-          "index": 3
-        },
-        "images": {
-          "title": "产品原图",
-          "index": 4
-        },
-        "lowlevel": {
-          "title": "LowLevel 头文件与接口文档",
-          "index": 5
         }
       },
       "sectionGrid": {
-        "columns": 3,
+        "columns": 2,
         "rows": 2
       }
     },
@@ -1113,33 +1100,73 @@
       }
     },
     "md/joint-map": {
-      "title": "关节编号与索引对照",
+      "title": "关节映射、状态读取与零位测定",
       "topics": [
-        "按腿名读取髋外展角",
-        "同一条腿上的关节",
-        "角度、角速度与力矩"
+        "关节编号与索引对照",
+        "关节状态读取",
+        "关节零位测定与排查"
       ],
       "anchors": {
+        "关节映射、状态读取与零位测定": {
+          "title": "关节映射、状态读取与零位测定",
+          "index": 0
+        },
         "关节编号与索引对照": {
           "title": "关节编号与索引对照",
-          "index": 0
+          "index": 1
         },
         "legs": {
           "title": "按腿名读取髋外展角",
-          "index": 1
+          "index": 2
         },
         "joints": {
           "title": "同一条腿上的关节",
-          "index": 2
+          "index": 3
+        },
+        "关节状态读取": {
+          "title": "关节状态读取",
+          "index": 4
+        },
+        "read": {
+          "title": "读取右前腿髋外展角",
+          "index": 5
+        },
+        "logic": {
+          "title": "同一关节的反馈字段",
+          "index": 6
         },
         "values": {
           "title": "角度、角速度与力矩",
-          "index": 3
+          "index": 7
+        },
+        "source": {
+          "title": "对照开源定义",
+          "index": 8
+        },
+        "关节零位测定与排查": {
+          "title": "关节零位测定与排查",
+          "index": 9
+        },
+        "reference": {
+          "title": "用 A 点建立基准",
+          "index": 10
+        },
+        "direction": {
+          "title": "用 B 点核对方向",
+          "index": 11
+        },
+        "example": {
+          "title": "右前腿 ABAD 算例",
+          "index": 12
+        },
+        "diagnosis": {
+          "title": "如何排查偏差",
+          "index": 13
         }
       },
       "sectionGrid": {
-        "columns": 2,
-        "rows": 2
+        "columns": 4,
+        "rows": 4
       }
     },
     "md/lowlevel-faq": {
@@ -1180,7 +1207,8 @@
       "title": "工程目录与核心文件",
       "topics": [
         "SDK 文件",
-        "从共享内存找到一个角度"
+        "LowLevel 核心文件与代码联动",
+        "数据结构与接口说明"
       ],
       "anchors": {
         "工程目录与核心文件": {
@@ -1191,197 +1219,94 @@
           "title": "SDK 文件",
           "index": 1
         },
-        "trace": {
-          "title": "从共享内存找到一个角度",
+        "files": {
+          "title": "LowLevel 核心文件与代码联动",
           "index": 2
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-interfaces": {
-      "title": "数据结构与接口说明",
-      "topics": [
-        "命令区与状态区",
-        "关节反馈字段",
-        "共享内存入口"
-      ],
-      "anchors": {
+        },
         "数据结构与接口说明": {
           "title": "数据结构与接口说明",
-          "index": 0
+          "index": 3
         },
         "layout": {
           "title": "命令区与状态区",
-          "index": 1
+          "index": 4
         },
         "feedback": {
           "title": "关节反馈字段",
-          "index": 2
+          "index": 5
         },
         "objects": {
           "title": "共享内存入口",
-          "index": 3
+          "index": 6
+        },
+        "trace": {
+          "title": "从共享内存找到一个角度",
+          "index": 7
         }
       },
       "sectionGrid": {
-        "columns": 2,
-        "rows": 2
+        "columns": 3,
+        "rows": 3
       }
     },
     "md/lowlevel-overview": {
-      "title": "LowLevel 开发概述",
+      "title": "LowLevel 开发概述与环境准备",
       "topics": [
         "数据从哪里来",
+        "开发环境与部署",
         "按任务选择入口"
       ],
       "anchors": {
         "lowlevel-开发概述": {
-          "title": "LowLevel 开发概述",
+          "title": "LowLevel 开发概述与环境准备",
           "index": 0
         },
         "source": {
           "title": "数据从哪里来",
           "index": 1
         },
-        "start": {
-          "title": "按任务选择入口",
-          "index": 2
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-setup": {
-      "title": "开发环境与部署",
-      "topics": [
-        "核对开源 SDK 文件",
-        "检查头文件",
-        "检查运控板上的数据源"
-      ],
-      "anchors": {
         "开发环境与部署": {
           "title": "开发环境与部署",
-          "index": 0
-        },
-        "check": {
-          "title": "检查运控板上的数据源",
-          "index": 1
+          "index": 2
         },
         "build": {
           "title": "核对开源 SDK 文件",
-          "index": 2
+          "index": 3
         },
         "verify": {
           "title": "检查头文件",
-          "index": 3
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-state": {
-      "title": "关节状态读取",
-      "topics": [
-        "读取右前腿髋外展角",
-        "同一关节的反馈字段",
-        "对照开源定义"
-      ],
-      "anchors": {
-        "关节状态读取": {
-          "title": "关节状态读取",
-          "index": 0
-        },
-        "read": {
-          "title": "读取右前腿髋外展角",
-          "index": 1
-        },
-        "logic": {
-          "title": "同一关节的反馈字段",
-          "index": 2
-        },
-        "source": {
-          "title": "对照开源定义",
-          "index": 3
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-zero": {
-      "title": "关节零位测定与排查",
-      "topics": [
-        "用 A 点建立基准",
-        "用 B 点核对方向",
-        "右前腿 ABAD 算例"
-      ],
-      "anchors": {
-        "关节零位测定与排查": {
-          "title": "关节零位测定与排查",
-          "index": 0
-        },
-        "reference": {
-          "title": "用 A 点建立基准",
-          "index": 1
-        },
-        "direction": {
-          "title": "用 B 点核对方向",
-          "index": 2
-        },
-        "example": {
-          "title": "右前腿 ABAD 算例",
-          "index": 3
-        },
-        "diagnosis": {
-          "title": "如何排查偏差",
           "index": 4
+        },
+        "check": {
+          "title": "检查运控板上的数据源",
+          "index": 5
+        },
+        "start": {
+          "title": "按任务选择入口",
+          "index": 6
         }
       },
       "sectionGrid": {
         "columns": 3,
-        "rows": 2
+        "rows": 3
       }
     },
     "md/sdk-overview": {
       "title": "SDK 开发概述",
-      "topics": [
-        "通信原理对比",
-        "同一关节的两种读法",
-        "SDK 核心文件与代码联动"
-      ],
+      "topics": [],
       "anchors": {
         "sdk-开发概述": {
           "title": "SDK 开发概述",
           "index": 0
         },
         "communication": {
-          "title": "通信原理对比",
-          "index": 1
-        },
-        "same-joint": {
-          "title": "同一关节的两种读法",
-          "index": 2
-        },
-        "files": {
-          "title": "SDK 核心文件与代码联动",
-          "index": 3
-        },
-        "fields": {
-          "title": "LowLevel 字段如何对应到关节",
-          "index": 4
+          "title": "SDK 通信原理图",
+          "index": 0
         }
       },
       "sectionGrid": {
-        "columns": 3,
-        "rows": 2
+        "columns": 1,
+        "rows": 1
       }
     }
   },
@@ -1390,8 +1315,7 @@
       "title": "Downloads",
       "topics": [
         "Models and drawings",
-        "Repositories",
-        "Example source and build files"
+        "Repositories"
       ],
       "anchors": {
         "downloads": {
@@ -1405,22 +1329,10 @@
         "repositories": {
           "title": "Repositories",
           "index": 2
-        },
-        "examples": {
-          "title": "Example source and build files",
-          "index": 3
-        },
-        "images": {
-          "title": "Product images",
-          "index": 4
-        },
-        "lowlevel": {
-          "title": "LowLevel header and API reference",
-          "index": 5
         }
       },
       "sectionGrid": {
-        "columns": 3,
+        "columns": 2,
         "rows": 2
       }
     },
@@ -2495,33 +2407,73 @@
       }
     },
     "md/joint-map": {
-      "title": "Joint Index Mapping",
+      "title": "Joint Mapping, State and Zero Reference",
       "topics": [
-        "Read the abduction angle by leg",
-        "Joints on one leg",
-        "Angle, angular velocity and torque"
+        "Joint Index Mapping",
+        "Read Joint State",
+        "Joint Zero Mapping"
       ],
       "anchors": {
+        "joint-mapping-state-and-zero-reference": {
+          "title": "Joint Mapping, State and Zero Reference",
+          "index": 0
+        },
         "joint-index-mapping": {
           "title": "Joint Index Mapping",
-          "index": 0
+          "index": 1
         },
         "legs": {
           "title": "Read the abduction angle by leg",
-          "index": 1
+          "index": 2
         },
         "joints": {
           "title": "Joints on one leg",
-          "index": 2
+          "index": 3
+        },
+        "read-joint-state": {
+          "title": "Read Joint State",
+          "index": 4
+        },
+        "read": {
+          "title": "Read the front right abduction angle",
+          "index": 5
+        },
+        "logic": {
+          "title": "Feedback fields for one joint",
+          "index": 6
         },
         "values": {
           "title": "Angle, angular velocity and torque",
-          "index": 3
+          "index": 7
+        },
+        "source": {
+          "title": "Definitions in the SDK",
+          "index": 8
+        },
+        "joint-zero-mapping": {
+          "title": "Joint Zero Mapping",
+          "index": 9
+        },
+        "reference": {
+          "title": "Establish a reference at A",
+          "index": 10
+        },
+        "direction": {
+          "title": "Check direction at B",
+          "index": 11
+        },
+        "example": {
+          "title": "Front right ABAD example",
+          "index": 12
+        },
+        "diagnosis": {
+          "title": "Diagnose a mismatch",
+          "index": 13
         }
       },
       "sectionGrid": {
-        "columns": 2,
-        "rows": 2
+        "columns": 4,
+        "rows": 4
       }
     },
     "md/lowlevel-faq": {
@@ -2562,7 +2514,8 @@
       "title": "Project Files",
       "topics": [
         "SDK files",
-        "Trace a joint angle"
+        "LowLevel files and code paths",
+        "Data Structures and API"
       ],
       "anchors": {
         "project-files": {
@@ -2573,197 +2526,94 @@
           "title": "SDK files",
           "index": 1
         },
-        "trace": {
-          "title": "Trace a joint angle",
+        "files": {
+          "title": "LowLevel files and code paths",
           "index": 2
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-interfaces": {
-      "title": "Data Structures and API",
-      "topics": [
-        "Command and state areas",
-        "Joint feedback fields",
-        "Shared memory objects"
-      ],
-      "anchors": {
+        },
         "data-structures-and-api": {
           "title": "Data Structures and API",
-          "index": 0
+          "index": 3
         },
         "layout": {
           "title": "Command and state areas",
-          "index": 1
+          "index": 4
         },
         "feedback": {
           "title": "Joint feedback fields",
-          "index": 2
+          "index": 5
         },
         "objects": {
           "title": "Shared memory objects",
-          "index": 3
+          "index": 6
+        },
+        "trace": {
+          "title": "Trace a joint angle",
+          "index": 7
         }
       },
       "sectionGrid": {
-        "columns": 2,
-        "rows": 2
+        "columns": 3,
+        "rows": 3
       }
     },
     "md/lowlevel-overview": {
-      "title": "LowLevel Overview",
+      "title": "LowLevel Overview and Setup",
       "topics": [
         "Where feedback comes from",
+        "Setup and Deployment",
         "Choose a task"
       ],
       "anchors": {
         "lowlevel-overview": {
-          "title": "LowLevel Overview",
+          "title": "LowLevel Overview and Setup",
           "index": 0
         },
         "source": {
           "title": "Where feedback comes from",
           "index": 1
         },
-        "start": {
-          "title": "Choose a task",
-          "index": 2
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-setup": {
-      "title": "Setup and Deployment",
-      "topics": [
-        "Check the SDK repository files",
-        "Check the header",
-        "Check the onboard data source"
-      ],
-      "anchors": {
         "setup-and-deployment": {
           "title": "Setup and Deployment",
-          "index": 0
-        },
-        "check": {
-          "title": "Check the onboard data source",
-          "index": 1
+          "index": 2
         },
         "build": {
           "title": "Check the SDK repository files",
-          "index": 2
+          "index": 3
         },
         "verify": {
           "title": "Check the header",
-          "index": 3
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-state": {
-      "title": "Read Joint State",
-      "topics": [
-        "Read the front right abduction angle",
-        "Feedback fields for one joint",
-        "Definitions in the SDK"
-      ],
-      "anchors": {
-        "read-joint-state": {
-          "title": "Read Joint State",
-          "index": 0
-        },
-        "read": {
-          "title": "Read the front right abduction angle",
-          "index": 1
-        },
-        "logic": {
-          "title": "Feedback fields for one joint",
-          "index": 2
-        },
-        "source": {
-          "title": "Definitions in the SDK",
-          "index": 3
-        }
-      },
-      "sectionGrid": {
-        "columns": 2,
-        "rows": 2
-      }
-    },
-    "md/lowlevel-zero": {
-      "title": "Joint Zero Mapping",
-      "topics": [
-        "Establish a reference at A",
-        "Check direction at B",
-        "Front right ABAD example"
-      ],
-      "anchors": {
-        "joint-zero-mapping": {
-          "title": "Joint Zero Mapping",
-          "index": 0
-        },
-        "reference": {
-          "title": "Establish a reference at A",
-          "index": 1
-        },
-        "direction": {
-          "title": "Check direction at B",
-          "index": 2
-        },
-        "example": {
-          "title": "Front right ABAD example",
-          "index": 3
-        },
-        "diagnosis": {
-          "title": "Diagnose a mismatch",
           "index": 4
+        },
+        "check": {
+          "title": "Check the onboard data source",
+          "index": 5
+        },
+        "start": {
+          "title": "Choose a task",
+          "index": 6
         }
       },
       "sectionGrid": {
         "columns": 3,
-        "rows": 2
+        "rows": 3
       }
     },
     "md/sdk-overview": {
       "title": "SDK Overview",
-      "topics": [
-        "Communication paths",
-        "Read the same joint",
-        "SDK files and code paths"
-      ],
+      "topics": [],
       "anchors": {
         "sdk-overview": {
           "title": "SDK Overview",
           "index": 0
         },
         "communication": {
-          "title": "Communication paths",
-          "index": 1
-        },
-        "same-joint": {
-          "title": "Read the same joint",
-          "index": 2
-        },
-        "files": {
-          "title": "SDK files and code paths",
-          "index": 3
-        },
-        "fields": {
-          "title": "Trace a LowLevel joint field",
-          "index": 4
+          "title": "SDK communication diagram",
+          "index": 0
         }
       },
       "sectionGrid": {
-        "columns": 3,
-        "rows": 2
+        "columns": 1,
+        "rows": 1
       }
     }
   }

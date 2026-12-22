@@ -4,14 +4,14 @@
 
 <script setup>
 import ModelCapabilities from '../.vitepress/theme/ModelCapabilities.vue'
-import OwnershipGif from '../.vitepress/theme/OwnershipGif.vue'
-import sendLight from '../assets/sdk/sdk-send-command.gif'
-import sendDark from '../assets/sdk/sdk-send-command-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import sendLight from '../../.vitepress/theme/diagrams/sdk-send-command-zh-light.png'
+import sendDark from '../../.vitepress/theme/diagrams/sdk-send-command-zh-dark.png'
 </script>
 
 ## 调用对象与版本 {#sdk-versions}
 
-使用 [Robot SDK v1.0.1](./downloads.md#headers) 时，`SDKClient` 负责连接和设备查询。用 `auto dog = client.GetDogHandler();` 获取与该连接关联的 `DogHandler` 对象。应用通过 `dog` 注册回调、配置上报和提交控制请求。使用 `dog` 期间请保持 `client` 存活。
+使用 [Robot SDK v1.0.1](./downloads.md#repositories) 时，`SDKClient` 负责连接和设备查询。用 `auto dog = client.GetDogHandler();` 获取与该连接关联的 `DogHandler` 对象。应用通过 `dog` 注册回调、配置上报和提交控制请求。使用 `dog` 期间请保持 `client` 存活。
 
 | 用途 | v0.2.3 | v1.0.1 |
 | --- | --- | --- |
@@ -62,9 +62,9 @@ import sendDark from '../assets/sdk/sdk-send-command-dark.gif'
 
 以 `StandUp()` 比较异步提交和同步等待。两条路径都要继续核对设备应答和姿态。[如何判断命令是否完成](./05-sdk-control-flow-and-task-handling.md#调用结果的三个层次)
 
-<OwnershipGif
-  id="command-flow" diagram="sdk-send-command"
-  :light="sendLight" :dark="sendDark" :steps="8" :height="1744"
+<StaticDiagram
+  id="command-flow"
+  :light="sendLight" :dark="sendDark" :width="2304" :height="2180"
   alt="StandUp() 命令下发流程。左侧异步调用先返回入队结果，WriteHandler 再报告发送结果。右侧同步调用返回发送结果或超时。OnStandUp() 确认机器人收到命令，新的 RobotState 用于确认姿态。"
 />
 

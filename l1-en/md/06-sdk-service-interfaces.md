@@ -51,6 +51,7 @@ To use a different IP address or port, pass it to the `ZsibotExecutor` ([executo
 
 This code illustrates how an application calls the SDK. For a custom project, save it as your own `main.cpp` and follow the [CMake integration steps](./08-sdk-development-guide.md#cmake-integration).
 
+::: details Show C++ example
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"
 #include <chrono>
@@ -97,6 +98,7 @@ int main()
     return robot.GetFunctionMode() == FunctionMode::FM_REMOTE ? 0 : 3;
 }
 ```
+:::
 
 ## Usage Notes
 

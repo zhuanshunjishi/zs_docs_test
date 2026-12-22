@@ -340,6 +340,7 @@ using FaultDatas = std::vector<FaultData>;
 - `fault_count` 为空表示还没有故障快照。数值为 `0` 表示收到过空集合。
 - `request_granted` 仅记录本次主动申请的结果。释放应答到达、失权或连接中断时清除该标记。申请或释放失败时，仍需核对结果。实际控制还要检查状态时效、工作模式和[控制权交接](./07-02-robot-control.md#handoff)。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <chrono>
 #include <memory>
@@ -420,3 +421,4 @@ std::shared_ptr<Monitor> registerMonitor(SDKClient& client) {
     return monitor;
 }
 ```
+:::

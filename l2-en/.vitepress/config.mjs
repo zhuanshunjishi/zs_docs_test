@@ -9,6 +9,7 @@ const config = englishConfig(
   'User guides, SDK development, and API reference for the Genisom L2 series.',
   {
     '首页': 'Home',
+    'L2 文档首页': 'L2 Docs Home',
     '下载汇总': 'Downloads',
     '产品与设备': 'Product and Operation',
     '产品介绍与规格': 'Product Introduction and Specifications',

@@ -79,7 +79,7 @@ Check that `file -L` reports `ELF 64-bit` and the expected architecture. If it r
 | [`sdk_connection.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_connection.hpp) | Connection events, session recovery, and transport reconnection |
 | [`sdk_type.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_type.hpp) · [`sdk_error.hpp`](https://github.com/zsibot/genisom_robot_sdk/blob/v1.0.1/include/robot_sdk/sdk_error.hpp) | Device types, state structures, fault codes, and SDK errors |
 | `lib/<arch>/` | `librobot_sdk.so` points to `librobot_sdk.so.1.0.1` |
-| [`example/`](./downloads.md#examples) | Example source files and the CMake build script |
+| [`example/`](./08-examples-and-troubleshooting.md) | Example source files and the CMake build script |
 
 </div>
 
@@ -186,6 +186,7 @@ Save this program as `m1_demo/main.cpp` in a separate project. It takes the moti
 3. **Connect and identify the robot.** When [`Connect()`](./06-01-connection-and-device-info.md#connect) succeeds, check the model with [`GetDeviceInfo()`](./06-01-connection-and-device-info.md#version-and-device-information).
 4. **Wait for the first report and disconnect.** The callback uses `std::call_once` to notify the main thread only once. After receiving the notification or timing out, the main thread calls [`Disconnect(true)`](./06-01-connection-and-device-info.md#disconnect) and checks its return value.
 
+::: details Show C++ example
 ```cpp
 #include <chrono>
 #include <future>
@@ -240,6 +241,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 ```
+:::
 
 Setting the third argument of `Connect()` to `true` makes the main thread wait for the handshake. The five-second `wait_for` timeout applies to the first report. [`ConnectionConfig`](./06-01-connection-and-device-info.md#connection-config) controls the connection timeout.
 
@@ -247,6 +249,7 @@ Setting the third argument of `Connect()` to `true` makes the main thread wait f
 
 Save this file as `m1_demo/CMakeLists.txt` alongside `main.cpp`. The project uses `CMAKE_SYSTEM_PROCESSOR` to select the architecture and links the v1.0.1 shared library.
 
+::: details Show CMake example
 ```cmake
 cmake_minimum_required(VERSION 3.8)
 project(m1_demo LANGUAGES CXX)
@@ -270,6 +273,7 @@ target_compile_features(m1_demo PRIVATE cxx_std_17)
 target_link_libraries(m1_demo PRIVATE robot_sdk Threads::Threads)
 set_target_properties(m1_demo PROPERTIES BUILD_RPATH "${SDK_LIB_DIR}")
 ```
+:::
 
 Run these commands in `m1_demo/`. If you opened a new terminal, set [`SDK_ROOT`](#sdk-root) and [`ROBOT_IP`](#connect-to-the-robot) again first.
 
@@ -285,6 +289,6 @@ The program prints the device type, SDK version, and system version. `First robo
 
 ## Next
 
-- Find [examples and headers](./downloads.md#examples) on the Downloads page.
+- See [example programs](./08-examples-and-troubleshooting.md) and the [header files in the SDK directory](#sdk-root).
 - To inspect device state, see [versions and device information](./06-01-connection-and-device-info.md#version-and-device-information) and the [`RobotState` fields](./07-callbacks-data-types-and-status-reference.md#robotstate).
 - Before developing a control application, review [control ownership](./05-sdk-control-flow-and-task-handling.md#acquiring-and-releasing-control) and the [API reference](./06-sdk-api-reference.md).

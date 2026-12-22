@@ -2,13 +2,10 @@
   --vp-code-lang-color: var(--vp-c-text-2);
 }
 
-/* VitePress wraps the standalone Home link in an untitled group. */
-#VPSidebarNav .group:first-of-type .link .text {
-  font-weight: 700;
-}
-
-#VPSidebarNav .group:first-of-type .is-link:not(.is-active) > .item > .link:not(:hover) .text {
-  color: var(--vp-c-text-1);
+/* Use the sidebar's end padding for the two longer LowLevel chapter titles. */
+.VPSidebar .level-2 .link:is([href$="/lowlevel-overview.html"], [href$="/joint-map.html"]) .text {
+  margin-inline-end: -9px;
+  text-wrap: balance;
 }
 
 .vp-doc .dimension-diagram {

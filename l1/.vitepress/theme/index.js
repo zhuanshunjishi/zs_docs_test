@@ -4,6 +4,7 @@ import LinkPreview from '../../../.vitepress/theme/LinkPreview.vue'
 import pages from './LinkPreviewPages.json'
 import { modelPreview } from './model-previews.js'
 import { useSpecificationTableDrag } from './specification-table-drag.js'
+import '../../../.vitepress/theme/compact-nav.css'
 import './style.css'
 
 export default {

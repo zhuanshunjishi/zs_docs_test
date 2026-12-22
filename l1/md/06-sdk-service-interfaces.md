@@ -51,6 +51,7 @@ SDK 头文件、预编译静态库、版本说明和两个 HighLevel 示例见 [
 
 以下代码演示应用如何调用 SDK。创建自定义工程时，可将这段代码保存为自己的 `main.cpp`，再按 [CMake 集成步骤](./08-sdk-development-guide.md#cmake-集成)编译。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include "zsibot_sdk/zsibot_api.h"
 #include <chrono>
@@ -97,6 +98,7 @@ int main()
     return robot.GetFunctionMode() == FunctionMode::FM_REMOTE ? 0 : 3;
 }
 ```
+:::
 
 ## 使用注意事项
 

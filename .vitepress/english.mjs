@@ -8,6 +8,7 @@ export function englishConfig(chineseConfig, product, description, labels) {
     return {
       ...item,
       text: labels[item.text],
+      ...(item.docFooterText && { docFooterText: labels[item.docFooterText] }),
       ...(item.items && { items: item.items.map(translateItem) }),
     }
   }

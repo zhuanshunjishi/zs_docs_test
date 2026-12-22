@@ -10,6 +10,7 @@ v1.0.1 通过 `client.GetDogHandler()` 取得四足处理器。在该对象上�
 
 `dog`、`data` 和 `ack` 在同一个 `main()` 中创建。先注册回调，再调用 [`Connect()`](./07-01-connection-and-device-info.md#connect)。`1000` 是同步发送超时（毫秒），配置应答另等 2 秒。
 
+::: details 展开 C++ 示例源码
 ```cpp
 #include <atomic>
 #include <chrono>
@@ -101,6 +102,7 @@ int main(int argc, char** argv) {
     return measured && disabled && !ec ? 0 : 1;
 }
 ```
+:::
 
 `ack_hz=-1` 表示在等待窗口内尚未收到配置应答，`0` 表示关闭。开启时先核对应答频率，再核对[实际到达率](#speed-measurement)。若连接中断或状态改变，请丢弃该次测量，重新核对订阅状态。
 

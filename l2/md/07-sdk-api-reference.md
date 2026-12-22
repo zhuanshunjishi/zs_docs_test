@@ -5,9 +5,9 @@ pageClass: l2-api
 # L2 SDK 接口参考
 
 <script setup>
-import OwnershipGif from '../.vitepress/theme/OwnershipGif.vue'
-import sendLight from '../assets/sdk/sdk-send-command.gif'
-import sendDark from '../assets/sdk/sdk-send-command-dark.gif'
+import StaticDiagram from '../../.vitepress/theme/StaticDiagram.vue'
+import sendLight from '../../.vitepress/theme/diagrams/sdk-send-command-zh-light.png'
+import sendDark from '../../.vitepress/theme/diagrams/sdk-send-command-zh-dark.png'
 </script>
 
 [返回文档总览](../index.md) | [SDK 快速开始](./06-sdk-quickstart.md) | [回调、数据类型与状态](./08-callbacks-data-types-and-status-reference.md) | [L2 SDK 控制流程](./09-control-ownership-tasks-and-peripherals.md)
@@ -18,7 +18,7 @@ import sendDark from '../assets/sdk/sdk-send-command-dark.gif'
 
 ### 按版本选择调用对象 {#sdk-versions}
 
-使用同一版本的 [v1.0.1 头文件与动态库](./downloads.md#source)。`SDKClient` 管理连接，`client.GetDogHandler()` 返回四足处理器。使用 `DogHandler` 期间保持客户端存活。旧回调类的替换方式见[迁移示例](./sdk-version-compatibility.md#callback-migration)。
+使用同一版本的 [v1.0.1 头文件与动态库](./downloads.md#sdk)。`SDKClient` 管理连接，`client.GetDogHandler()` 返回四足处理器。使用 `DogHandler` 期间保持客户端存活。旧回调类的替换方式见[迁移示例](./sdk-version-compatibility.md#callback-migration)。
 
 | SDK 版本 | 连接与设备信息 | 四足机器人控制与回调 |
 | --- | --- | --- |
@@ -27,9 +27,9 @@ import sendDark from '../assets/sdk/sdk-send-command-dark.gif'
 
 v1.0.1 还可在客户端注册[连接状态事件](./07-01-connection-and-device-info.md#connection-events)，在四足处理器上使用 [Lowlevel 关节控制](./07-02-robot-control.md#lowlevel)。
 
-<OwnershipGif
-  id="command-flow" diagram="sdk-send-command"
-  :light="sendLight" :dark="sendDark" :steps="8" :height="1744"
+<StaticDiagram
+  id="command-flow"
+  :light="sendLight" :dark="sendDark" :width="2304" :height="2180"
   alt="StandUp() 命令下发流程。左侧异步调用先返回入队结果，WriteHandler 再报告发送结果。右侧同步调用返回发送结果或超时。OnStandUp() 确认机器人收到命令，新的 RobotState 用于确认姿态。"
 />
 

@@ -124,7 +124,7 @@ reset
 | 开发目标 | 使用接口 | 运行位置 | 建议起点 |
 | --- | --- | --- | --- |
 | 状态读取、姿态切换、连续运动和任务控制 | HighLevel `ZsibotExecutor`（[执行器构造](./06-01-control-commands.md#创建-sdk-执行器)） | Linux x86_64 或 aarch64 开发主机 | 先运行官方 HighLevel 示例 |
-| 读取电机原始反馈、核对零位 | [LowLevel 共享内存](./lowlevel-overview.md) | 机器人运控板 | [核对头文件和数据源](./lowlevel-setup.md#build) |
+| 读取电机原始反馈、核对零位 | [LowLevel 共享内存](./lowlevel-overview.md) | 机器人运控板 | [核对头文件和数据源](./lowlevel-overview.md#build) |
 
 ## 工程文件如何联动 {#dependencies}
 

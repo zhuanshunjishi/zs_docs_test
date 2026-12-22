@@ -4,7 +4,7 @@
 
 ## Example Program Directory
 
-The [Robot SDK v1.0.1 package](./downloads.md#examples) includes these 13 quadruped examples. Start with `quick_start`. Other examples may change reporting, lights, ownership, or motion.
+The [Robot SDK v1.0.1 package](./downloads.md#repositories) includes these 13 quadruped examples. Start with `quick_start`. Other examples may change reporting, lights, ownership, or motion.
 
 | Source file | Purpose |
 | --- | --- |
