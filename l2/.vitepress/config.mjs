@@ -1,6 +1,7 @@
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
+import { downloadVite, linkLocalPdfs } from '../../.vitepress/downloads/serve.mjs'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
 
@@ -11,10 +12,12 @@ export default defineConfig({
   title: '智身钢镚 L2 SDK 开发文档',
   description: '智身钢镚 L2 系列的设备使用、SDK 开发和接口参考',
   base,
+  vite: downloadVite('l2'),
   async buildEnd({ srcDir, outDir }) {
-    await cp(join(srcDir, 'assets', 'downloads'), join(outDir, 'assets', 'downloads'), {
+    await cp(join(srcDir.replace(/-en$/, ''), 'assets', 'downloads'), join(outDir, 'assets', 'downloads'), {
       recursive: true,
     })
+    await linkLocalPdfs(outDir, 'l2')
   },
   themeConfig: {
     nav: docsNav('l2'),
@@ -24,6 +27,7 @@ export default defineConfig({
         items: [
           { text: '产品介绍与规格', link: '/md/01-product-introduction-and-specifications' },
           { text: '配件与设备组成', link: '/md/02-accessories' },
+          { text: '下载汇总', link: '/md/downloads' },
           { text: '首次使用', link: '/md/11-first-use' },
           { text: '硬件接口与系统架构', link: '/md/03-hardware-interfaces-and-system-architecture' },
           { text: 'L2 设备操作与安全使用', link: '/md/04-device-controller-and-app-guide' },

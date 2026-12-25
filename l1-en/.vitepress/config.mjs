@@ -10,6 +10,7 @@ export default defineConfig(englishConfig(
     '产品与配件': 'Products and Accessories',
     '产品规格对比': 'Product Specifications',
     '配件列表': 'Accessories',
+    '下载汇总': 'Downloads',
     '上手与操作': 'Getting Started',
     '设备操作、遥控器与 App': 'Robot, Controller, and App Operation',
     'SDK 开发': 'SDK Development',

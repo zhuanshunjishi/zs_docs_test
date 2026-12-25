@@ -9,6 +9,7 @@ export default defineConfig(englishConfig(
   {
     '产品与设备': 'Product and Operation',
     '产品介绍与规格': 'Product Introduction and Specifications',
+    '下载汇总': 'Downloads',
     '设备使用与维护': 'Operation and Maintenance',
     '系统组成、硬件接口与结构设计资料': 'System Components, Hardware Interfaces, and Mechanical Design',
     'SDK 开发': 'SDK Development',

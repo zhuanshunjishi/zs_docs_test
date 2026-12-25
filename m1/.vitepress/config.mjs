@@ -1,6 +1,7 @@
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
+import { downloadVite, linkLocalPdfs } from '../../.vitepress/downloads/serve.mjs'
 import { docsBase } from '../../.vitepress/docs-base.mjs'
 import { docsNav } from '../../.vitepress/docs-nav.mjs'
 
@@ -9,10 +10,12 @@ export default defineConfig({
   title: '智身铜锤 M1 SDK 开发文档',
   description: '智身铜锤 M1 系列的设备使用、SDK 开发和接口参考',
   base: docsBase('m1'),
+  vite: downloadVite('m1'),
   async buildEnd({ srcDir, outDir }) {
-    await cp(join(srcDir, 'assets', 'downloads'), join(outDir, 'assets', 'downloads'), {
+    await cp(join(srcDir.replace(/-en$/, ''), 'assets', 'downloads'), join(outDir, 'assets', 'downloads'), {
       recursive: true,
     })
+    await linkLocalPdfs(outDir, 'm1')
   },
   themeConfig: {
     nav: docsNav('m1'),
@@ -21,6 +24,7 @@ export default defineConfig({
         text: '产品与设备',
         items: [
           { text: '产品介绍与规格', link: '/md/01-product-introduction-and-specifications' },
+          { text: '下载汇总', link: '/md/downloads' },
           { text: '设备使用与维护', link: '/md/02-operation-and-maintenance' },
           { text: '系统组成、硬件接口与结构设计资料', link: '/md/03-system-components-and-hardware-interfaces' },
         ],
